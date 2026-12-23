@@ -135,6 +135,22 @@ test("the parts of the summary open the menu on their setting", async ({ page })
   );
 });
 
+test("the credits open in a new tab from the footer and from the menu", async ({ page }) => {
+  const url = "https://github.com/abhishekkundu25/fettle#credits";
+  await page
+    .context()
+    .route("https://github.com/**", (route) => route.fulfill({ body: "credits" }));
+  await open(page);
+  const fromFooter = page.waitForEvent("popup");
+  await page.getByRole("link", { name: "credits" }).click();
+  await expect(await fromFooter).toHaveURL(url);
+  await page.keyboard.press("Escape");
+  await page.keyboard.type("credits");
+  const fromMenu = page.context().waitForEvent("page");
+  await page.keyboard.press("Enter");
+  await expect(await fromMenu).toHaveURL(url);
+});
+
 test("a mode chosen from the results is waiting when the menu closes", async ({ page }) => {
   await open(page);
   await run(page);

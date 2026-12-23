@@ -36,6 +36,7 @@ const TEXT_KEYS: readonly SettingKey[] = [
 const WORST = 5;
 const DRILL_WORDS = 50;
 const NOTICE_MS = 5000;
+const CREDITS = "https://github.com/abhishekkundu25/fettle#credits";
 /** Below this the keys were mashed, and would teach the model nonsense. */
 const COUNTS_FROM = 0.5;
 const FROM_SETTINGS: Source = { kind: "settings" };
@@ -111,7 +112,13 @@ export function startApp(root: HTMLElement): void {
       { class: "app-foot app-chrome" },
       button("app-key", () => menu.open(), key("esc"), " menu"),
       testKeys,
-      button("app-key app-weak", showWeakSpots, "weak spots"),
+      h(
+        "span",
+        { class: "app-more" },
+        button("app-key app-weak", showWeakSpots, "weak spots"),
+        // A new tab: the results on screen are not kept.
+        h("a", { class: "app-key", href: CREDITS, target: "_blank", rel: "noopener" }, "credits"),
+      ),
     ),
   );
 
@@ -135,6 +142,12 @@ export function startApp(root: HTMLElement): void {
         label: "new test",
         keywords: "restart again start",
         run: () => begin(FROM_SETTINGS),
+      },
+      {
+        id: "credits",
+        label: "credits",
+        keywords: "licence license sources about github",
+        run: () => window.open(CREDITS, "_blank", "noopener"),
       },
       { id: "export", label: "export data", keywords: "save backup download", run: saveFile },
       { id: "import", label: "import data", keywords: "load restore upload", run: openFile },
