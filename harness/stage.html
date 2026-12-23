@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>stage harness</title>
+    <link rel="stylesheet" href="/src/styles/tokens.css" />
+    <link rel="stylesheet" href="/src/styles/base.css" />
+    <style>
+      main {
+        padding: 18vh var(--gutter) var(--s6);
+      }
+      footer {
+        display: flex;
+        gap: var(--s4);
+        margin: var(--s7) auto 0;
+        max-width: var(--measure);
+        color: var(--sub);
+      }
+      footer input {
+        border-bottom: 1px solid var(--line);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div id="stage"></div>
+      <footer>
+        <input id="other" aria-label="Another field" />
+        <button type="button" id="button">A button</button>
+      </footer>
+    </main>
+    <script type="module" src="/harness/stage.ts"></script>
+  </body>
+</html>

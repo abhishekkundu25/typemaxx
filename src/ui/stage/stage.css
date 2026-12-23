@@ -1,0 +1,229 @@
+.stage {
+  width: 100%;
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+
+/* ── Live numbers ── */
+
+.stage-live {
+  display: flex;
+  gap: var(--s5);
+  align-items: baseline;
+  margin-bottom: var(--s3);
+  font-size: var(--fs-l);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  contain: layout style;
+}
+.stage-live--off {
+  visibility: hidden;
+}
+.stage-count {
+  color: var(--accent);
+  font-weight: 600;
+}
+.stage-pad {
+  color: var(--line);
+}
+.stage-of,
+.stage-speed {
+  color: var(--sub);
+  font-weight: 400;
+}
+.stage-speed {
+  opacity: 0;
+  transition: opacity var(--calm) var(--out);
+}
+.stage-speed--on {
+  opacity: 1;
+}
+.stage-wpm {
+  display: inline-block;
+  min-width: 3ch;
+  text-align: right;
+  color: var(--text);
+}
+
+/* ── Words ── */
+
+.stage-view {
+  /* Room at the sides for the caret at either end of a line. */
+  --stage-slack: 0.5em;
+  position: relative;
+  margin-inline: calc(var(--stage-slack) * -1);
+  height: 3lh;
+  overflow: clip;
+  font-family: var(--font-type);
+  font-size: var(--type-size);
+  line-height: round(1.7em, 1px);
+  /* Every character is as wide in a word as on its own, so positions can be added up. */
+  font-kerning: none;
+  font-variant-ligatures: none;
+  color: var(--sub);
+}
+@media (max-width: 30rem) {
+  .stage-view {
+    font-size: calc(var(--type-size) * 0.82);
+  }
+}
+.stage-sheet {
+  position: absolute;
+  inset: 0 var(--stage-slack);
+  transition: opacity var(--quick) var(--out);
+}
+.stage-words {
+  position: absolute;
+  inset: 0 0 auto;
+  transition: transform var(--quick) var(--out);
+}
+.stage-line {
+  position: absolute;
+  left: 0;
+  white-space: pre;
+  contain: layout style;
+}
+.stage-probe {
+  position: absolute;
+  white-space: pre;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.stage-line span {
+  text-decoration: underline 0.08em transparent;
+  text-underline-offset: 0.24em;
+  text-decoration-skip-ink: none;
+}
+.stage-line .stage-hot {
+  --heat: 1;
+  text-decoration-color: color-mix(in oklab, var(--heat-color) 65%, transparent);
+}
+.stage-line .stage-ok {
+  color: var(--text);
+}
+.stage-line .stage-bad {
+  color: var(--error);
+  text-decoration-color: currentColor;
+}
+.stage-line .stage-missed {
+  text-decoration-color: var(--error);
+}
+.stage-line .stage-extra {
+  color: var(--error);
+  text-decoration: line-through 0.06em currentColor;
+}
+
+/* ── Caret ── */
+
+.stage-caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--stage-cell, 1ch);
+  height: 1lh;
+  transform-origin: 0 0;
+  transition: transform 90ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  will-change: transform;
+}
+.stage-caret::before {
+  content: "";
+  position: absolute;
+  inset: 0.24em 0 0.2em;
+  background: var(--accent);
+}
+[data-caret="line"] > * > .stage-caret::before {
+  right: auto;
+  width: max(2px, 0.08em);
+  margin-left: calc(max(2px, 0.08em) / -2);
+  border-radius: 1px;
+}
+[data-caret="block"] > * > .stage-caret::before {
+  background: color-mix(in oklab, var(--accent) 12%, transparent);
+  border: max(1.5px, 0.06em) solid var(--accent);
+  border-radius: 3px;
+}
+[data-caret="underline"] > * > .stage-caret::before {
+  top: auto;
+  height: max(2px, 0.09em);
+}
+[data-caret="off"] > * > .stage-caret {
+  display: none;
+}
+[data-glide="off"] .stage-caret,
+.stage-words.stage-still,
+.stage-caret.stage-still {
+  transition: none;
+}
+[data-phase="ready"] > .stage-view:focus-within .stage-caret::before {
+  animation: stage-blink 1.1s ease-in-out 0.5s infinite alternate;
+}
+[data-phase="done"] .stage-caret {
+  visibility: hidden;
+}
+@keyframes stage-blink {
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.1;
+  }
+}
+
+/* ── Field and focus ── */
+
+/* Laid over the words, so that a tap reaches it and the phone scrolls to the words. At 16px and
+   up iOS does not zoom in. */
+.stage-field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  font-size: max(16px, 1rem);
+  opacity: 0;
+  cursor: default;
+}
+.stage-hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  font: 400 var(--fs-l) / 1.5 var(--font-ui);
+  color: var(--text);
+  opacity: 0;
+  transition: opacity var(--quick) var(--out);
+}
+.stage-hint span {
+  padding: var(--s2) var(--s4);
+  background: var(--bg);
+}
+.stage-hint-touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .stage-hint .stage-hint-keys {
+    display: none;
+  }
+  .stage-hint-touch {
+    display: inline;
+  }
+}
+/* The delay hides a loss of focus that lasts a moment, as when the menu closes. */
+.stage--away .stage-hint {
+  opacity: 1;
+  transition-delay: 250ms;
+}
+.stage--away .stage-sheet {
+  opacity: 0.22;
+  transition-delay: 250ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-words,
+  .stage-caret {
+    transition: none;
+  }
+  [data-phase="ready"] > .stage-view:focus-within .stage-caret::before {
+    animation: none;
+  }
+}
