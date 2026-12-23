@@ -1,0 +1,379 @@
+.menu {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  /* Between page and panel, where --sub still reads at 4.5:1 in every theme. */
+  background: color-mix(in oklab, var(--raise) 70%, var(--bg));
+  color: var(--text);
+  line-height: 1.25;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  --menu-row: clamp(1.5rem, 3.2vh, 1.875rem);
+  --menu-fs: clamp(0.8125rem, 0.95vw, 0.9375rem);
+  --menu-pad: 0.75rem;
+  --menu-gap: 0.44em;
+}
+.menu[open] {
+  animation: menu-in 140ms var(--out);
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+/* The bar beside the selected row is the focus mark here. */
+.menu:focus-visible {
+  outline: 0;
+  border-radius: 0;
+}
+/* The page behind is what the settings are judged by, so nothing dims it. */
+.menu::backdrop {
+  background: transparent;
+}
+.menu-sheet {
+  max-width: 100rem;
+  margin: 0 auto;
+  padding: clamp(0.75rem, 1.8vh, 1.125rem) clamp(0.25rem, 1.2vw, 1.25rem)
+    clamp(0.75rem, 2vh, 1.25rem);
+}
+
+.menu-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s4);
+  padding: 0 var(--menu-pad);
+}
+.menu-filter {
+  flex: 0 1 17rem;
+  min-width: 0;
+  height: 2rem;
+  font: 400 1.125rem / 2rem var(--font-type);
+  color: var(--text);
+  caret-color: var(--accent);
+  user-select: text;
+}
+/* The caret in the field and the bar beside the selected row show where the keys go. */
+.menu-filter:focus-visible {
+  outline: 0;
+}
+.menu-filter::placeholder {
+  color: var(--sub);
+  opacity: 1;
+}
+.menu-hint {
+  display: flex;
+  gap: 0 var(--s4);
+  color: var(--sub);
+  font-size: var(--fs-s);
+  white-space: nowrap;
+}
+.menu-key b {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.menu-key[data-key="esc"],
+.menu-key[data-key="enter"] {
+  cursor: pointer;
+}
+/* Without a keyboard the words alone are the buttons. */
+@media (pointer: coarse) {
+  .menu-key b,
+  .menu-key[data-key="↑↓"],
+  .menu-key[data-key="←→"] {
+    display: none;
+  }
+  .menu-key {
+    padding: var(--s2) 0;
+    color: var(--text);
+  }
+}
+
+.menu-list {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto auto;
+  grid-template-areas: "themes themes themes" "test feel actions";
+  justify-content: space-between;
+  gap: clamp(0.5rem, 1.6vh, 0.875rem) 0;
+}
+.menu-themes {
+  grid-area: themes;
+}
+.menu-test {
+  grid-area: test;
+  /* As wide as its longest row, so a mode with fewer rows does not pull the next column in. */
+  min-width: 37.5em;
+  font-size: var(--menu-fs);
+  --menu-label: 6.6em;
+}
+.menu-feel {
+  grid-area: feel;
+  --menu-label: 9.6em;
+}
+.menu-actions {
+  grid-area: actions;
+  width: 10.8em;
+  font-size: var(--menu-fs);
+}
+
+.menu-cursor {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 1px;
+  background: var(--accent);
+  transform-origin: 0 0;
+  transition: transform 90ms var(--out);
+}
+
+.menu-row {
+  display: flex;
+  align-items: baseline;
+  min-height: var(--menu-row);
+  padding: 0 var(--menu-pad);
+  border-radius: 0 var(--r-s) var(--r-s) 0;
+  font-size: var(--menu-fs);
+  color: var(--sub);
+  cursor: pointer;
+  scroll-margin-block: var(--s3);
+}
+.menu-actions .menu-row {
+  align-items: center;
+}
+.menu-row[hidden],
+.menu-cursor[hidden] {
+  display: none;
+}
+.menu-row[aria-selected="true"] {
+  /* Fainter than --wash, which would take --accent under 4.5:1 in the light themes. */
+  background: color-mix(in oklab, var(--text) 4.5%, transparent);
+  color: color-mix(in oklab, var(--sub) 65%, var(--text));
+}
+.menu-row[data-out],
+.menu-option[data-out],
+.menu-tile[data-out] {
+  opacity: 0.28;
+}
+.menu-row[data-out] {
+  pointer-events: none;
+}
+
+.menu-label {
+  flex: none;
+  width: var(--menu-label, auto);
+}
+.menu-actions .menu-label {
+  flex: 1;
+}
+.menu-options {
+  display: flex;
+  margin: 0.125rem calc(-1 * var(--menu-gap));
+}
+.menu-option {
+  display: grid;
+  align-content: center;
+  height: calc(var(--menu-row) - 0.25rem);
+  padding: 0 var(--menu-gap);
+  border-radius: var(--r-s);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+/* Holds the room the bold form needs, so choosing never moves a neighbour. */
+.menu-option::after {
+  content: attr(data-text) / "";
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
+}
+.menu-option[data-on] {
+  color: var(--text);
+  font-weight: 600;
+}
+.menu-row[aria-selected="true"] .menu-option[data-on] {
+  color: var(--accent);
+}
+.menu-row .menu-option[data-target][data-target] {
+  background: var(--accent);
+  color: var(--bg);
+}
+@media (hover: hover) {
+  .menu-option:hover {
+    color: var(--text);
+  }
+}
+
+.menu-themes .menu-row {
+  padding-block: 0.5rem;
+}
+.menu-themes .menu-label {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.menu-themes .menu-options {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(18, minmax(0, 1fr));
+  gap: 0.375rem;
+  margin: 0;
+}
+.menu-tile {
+  display: grid;
+  place-items: center;
+  height: clamp(2.75rem, 6.6vh, 3.75rem);
+  border-radius: var(--r-s);
+  font-size: clamp(0.625rem, 0.78vw, 0.8125rem);
+  line-height: 1.2;
+  text-align: center;
+}
+.menu-tile [data-second] {
+  display: block;
+}
+.menu-tile i {
+  display: inline-block;
+  vertical-align: -0.25em;
+  width: 1.5px;
+  height: 1.25em;
+  margin: 0 0.5px -0.1em;
+}
+.menu-tile[data-on] {
+  outline: 1px solid var(--sub);
+  outline-offset: 2px;
+}
+.menu-tile[data-shown] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.menu-row[aria-selected="true"] .menu-label {
+  color: var(--text);
+}
+.menu-row[data-asking][data-asking] {
+  background: none;
+}
+.menu-row[data-asking] .menu-label {
+  color: var(--error);
+}
+
+/* Two columns: what a test is on the left, how it feels on the right, actions under both. */
+@media (max-width: 1279px) {
+  .menu-list {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "themes themes" "test feel" "actions actions";
+    column-gap: 1.5rem;
+  }
+  .menu-options {
+    flex-wrap: wrap;
+  }
+  .menu-tile [data-second] {
+    display: inline;
+  }
+  .menu-actions {
+    width: auto;
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(2, auto);
+    grid-auto-columns: 1fr;
+  }
+  .menu-themes .menu-options {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+  }
+  .menu-tile {
+    height: 2.25rem;
+    font-size: 0.75rem;
+  }
+}
+
+/* One column that scrolls inside itself, with the words still in view above it. */
+@media (max-width: 999px) {
+  .menu {
+    --menu-row: 2.25rem;
+    --menu-fs: 0.9375rem;
+  }
+  .menu-sheet {
+    display: flex;
+    flex-direction: column;
+    height: 56dvh;
+    padding-bottom: 0;
+  }
+  .menu-head {
+    flex: none;
+    padding-bottom: var(--s1);
+  }
+  .menu-list {
+    display: block;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    padding-bottom: var(--s4);
+    margin-top: var(--s1);
+  }
+  .menu-test,
+  .menu-feel {
+    min-width: 0;
+    --menu-label: 9.6em;
+    margin-top: var(--s3);
+  }
+  .menu-actions {
+    display: block;
+    margin-top: var(--s3);
+  }
+  /* What does not match only costs scrolling here. */
+  .menu-list .menu-row[data-out] {
+    display: none;
+  }
+}
+
+@media (max-width: 599px) {
+  .menu-head {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .menu-filter {
+    flex: 1 1 10rem;
+  }
+  .menu-test,
+  .menu-feel {
+    --menu-label: 7em;
+  }
+  /* No room for eighteen names: the tiles keep their colours and the row names the one shown. */
+  .menu-themes .menu-row {
+    display: block;
+    padding-top: 0.375rem;
+  }
+  .menu-themes .menu-label {
+    position: static;
+    clip-path: none;
+    display: block;
+    width: auto;
+    padding-bottom: 0.375rem;
+  }
+  .menu-themes .menu-label::after {
+    content: "  " attr(data-value);
+    white-space: pre;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .menu-tile {
+    height: 2.5rem;
+  }
+  .menu-tile {
+    white-space: nowrap;
+  }
+  .menu-tile span span {
+    font-size: 0;
+  }
+  .menu-tile span span::after {
+    content: "a" / "";
+    font-size: 0.8125rem;
+  }
+}

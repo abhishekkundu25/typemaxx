@@ -1,0 +1,42 @@
+/* Registered so that a theme change cross-fades: every colour on the page is one of these seven
+   or mixed from them, so nothing else needs a transition. Off until the first theme is painted. */
+@property --bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0f2b2f;
+}
+@property --raise {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #16383c;
+}
+@property --sub {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #75a09f;
+}
+@property --text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #eaf3ee;
+}
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ff9a76;
+}
+@property --error {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ff6b81;
+}
+@property --hot {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffb03a;
+}
+html[data-theme-fades] {
+  transition-property: --bg, --raise, --sub, --text, --accent, --error, --hot;
+  transition-duration: 160ms;
+  transition-timing-function: ease-out;
+}
