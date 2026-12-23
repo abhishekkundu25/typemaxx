@@ -1,15 +1,9 @@
 import { describe, expect, test } from "vitest";
+import english1k from "../data/words/english-1k.txt?raw";
 import { DEFAULTS, type Settings } from "../settings/schema.ts";
 import { WORDS } from "./text.fixture.ts";
 import { createText, type Library, type Random } from "./text.ts";
-import {
-  type GramStat,
-  gram,
-  ms,
-  type Stroke,
-  type WeaknessModel,
-  type WeakSpot,
-} from "./types.ts";
+import { type GramStat, ms, type Stroke, type WeaknessModel } from "./types.ts";
 import { seeded, type Typist, typeAs } from "./weakness.fixture.ts";
 import { EMPTY_MODEL, learn, parseModel, pinpoint, rank } from "./weakness.ts";
 
@@ -23,10 +17,11 @@ function practise(
   typist: Typist,
   runs: number,
   random: Random,
+  library = LIBRARY,
 ): WeaknessModel {
   let now = model;
   for (let i = 0; i < runs; i++) {
-    const { words } = createText(settings, LIBRARY, now, random);
+    const { words } = createText(settings, library, now, random);
     now = learn(now, words, typeAs(typist, words, random));
   }
   return now;
@@ -349,10 +344,61 @@ describe("simulated typists, slow at two pairs and missing one triple", () => {
   });
 });
 
+describe("simulated typists, 20 runs of 50 words", () => {
+  const PLANTED: Typist = {
+    slow: { th: 1.7, er: 1.7, in: 1.7 },
+    misses: { ing: 0.25, ion: 0.25 },
+  };
+  const planted = ["th", "er", "in", "ing", "ion"];
+  const words = english1k.trim().split(" ");
+  const library: Library = { words, vocabulary: words, quotes: [] };
+  // Three times the twenty of the spec: groups of twenty differ too much to say anything.
+  const targetsOf = (typist: Typist) =>
+    Array.from({ length: 60 }, (_, i) => {
+      const random = seeded(i + 1);
+      const model = practise(EMPTY_MODEL, { ...PLAIN, count: 50 }, typist, 20, random, library);
+      return createText(ADAPT, library, model, random).targets as readonly string[];
+    });
+
+  test("with no weakness, at least 80% get no target at all", () => {
+    const calm = targetsOf({}).filter((targets) => targets.length === 0);
+    expect(calm.length / 60).toBeGreaterThanOrEqual(0.8);
+  });
+
+  test("with five, at least 85% of the targets are among them and four are found", () => {
+    const targets = targetsOf(PLANTED).flat();
+    const right = targets.filter((gram) => planted.includes(gram));
+    expect(right.length / targets.length).toBeGreaterThanOrEqual(0.85);
+    expect(right.length / 60).toBeGreaterThanOrEqual(4);
+  });
+});
+
 describe("parsing a stored model", () => {
   test("a learned model survives storage unchanged", () => {
     const model = practise(EMPTY_MODEL, PLAIN, { slow: { ou: 1.9 } }, 3, seeded(1));
     expect(parseModel(JSON.parse(JSON.stringify(model)))).toEqual(model);
+  });
+
+  test("a model stored by version 0.2 parses, ranks and gives its targets", () => {
+    const stored = JSON.parse(
+      `{"version":1,"grams":{
+        "t":{"seen":96,"missRate":0.0214,"pace":176.4,"startPace":188.1},
+        "h":{"seen":61,"missRate":0.0301,"pace":243.9,"startPace":251},
+        "e":{"seen":131,"missRate":0.0118,"pace":171.2,"startPace":180.5},
+        "o":{"seen":88,"missRate":0.0202,"pace":180.3},
+        "a":{"seen":40,"missRate":0,"pace":0},
+        "th":{"seen":38,"missRate":0.0402,"pace":331.7,"startPace":340.2},
+        "he":{"seen":35,"missRate":0,"pace":172.8,"startPace":175},
+        "to":{"seen":14,"missRate":0,"pace":181.9,"startPace":184},
+        "sh":{"seen":9,"missRate":0,"pace":178.8,"startPace":179},
+        "the":{"seen":29,"missRate":0.0113,"pace":505.6,"startPace":520.3},
+        "hot":{"seen":2,"missRate":0.5,"pace":361}}}`,
+    );
+    const model = parseModel(stored);
+    expect(model).toEqual(stored);
+    const ranked = rank(model);
+    expect(ranked).toHaveLength(10);
+    expect(pinpoint(ranked, 6).map((s) => s.gram)).toEqual(["th"]);
   });
 
   test.each([
@@ -406,34 +452,66 @@ describe("parsing a stored model", () => {
 });
 
 describe("pinpointing", () => {
-  const spot = (g: string, drag: number, seen = 20): WeakSpot => ({
-    gram: gram(g),
-    heat: drag > 0 ? 0.5 : 0,
-    drag: ms(drag),
-    cost: ms(drag),
-    stat: { seen, missRate: 0, pace: ms(200 + drag) },
-  });
-  const named = (...spots: WeakSpot[]) => pinpoint(spots, 5).map((s) => s.gram);
+  const named = (grams: Record<string, GramStat>, limit = 5) =>
+    pinpoint(rank(typicalWith(grams)), limit).map((s) => s.gram);
+  /** A hundred typical pairs. */
+  const many = Object.fromEntries(
+    [..."abcdefghijklmnopqrst"].flatMap((a) => [..."abcde"].map((b) => [`${a}${b}`, stat(200)])),
+  );
 
   test("a slow pair is named once, not as its letters and triples too", () => {
     expect(
-      named(
-        spot("the", 62, 25),
-        spot("th", 60, 60),
-        spot("oth", 58, 9),
-        spot("h", 40, 90),
-        spot("sh", 0),
-      ),
+      named({
+        the: stat(590, 0, 25),
+        th: stat(360, 0, 60),
+        oth: stat(580, 0, 9),
+        tha: stat(585, 0, 12),
+        h: stat(310, 0, 90),
+        sh: stat(200),
+      }),
     ).toEqual(["th"]);
   });
 
   test("weaknesses with nothing in common all get their place, up to the limit", () => {
-    const three = [spot("br", 60), spot("ou", 50), spot("x", 40)];
-    expect(named(...three)).toEqual(["br", "ou", "x"]);
-    expect(pinpoint(three, 2)).toHaveLength(2);
+    const three = { br: stat(360), ou: stat(350), ck: stat(340) };
+    expect(named(three).sort()).toEqual(["br", "ck", "ou"]);
+    expect(named(three, 2)).toHaveLength(2);
   });
 
-  test("a gram that costs nothing is not a weakness", () => {
-    expect(named(spot("he", 0), spot("re", -20))).toEqual([]);
+  test("a common gram with less drag comes before a rare one with more", () => {
+    const model = typicalWith({ in: stat(330), zz: stat(480) });
+    const ranked = rank(model, { limit: 2 });
+    expect(ranked.map((s) => s.gram)).toEqual(["zz", "in"]);
+    expect(pinpoint(rank(model), 5).map((s) => s.gram)).toEqual(["in", "zz"]);
+  });
+
+  test("a costly gram is not lost behind many rare ones that are worse", () => {
+    const rare = Object.fromEntries(
+      [..."bcdfghjklm"].flatMap((a) => [..."xqzv"].map((b) => [`${a}${b}`, stat(600)])),
+    );
+    expect(named({ ...many, ...rare, in: stat(340) })[0]).toBe("in");
+  });
+
+  test("a symbol English does not use can still be a weakness", () => {
+    expect(named({ "()": stat(420, 0.2) })).toEqual(["()"]);
+    expect(named({ "=": stat(0, 0.4) })).toEqual(["="]);
+  });
+
+  test("a gram that is no slower than others, or met too rarely to say, is no weakness", () => {
+    expect(named({ ou: stat(180), re: stat(210) })).toEqual([]);
+    expect(named({ ou: stat(230) })).toEqual([]);
+    expect(named({ ou: stat(500, 0.5, 4) })).toEqual([]);
+  });
+
+  test("the more grams compete, the more evidence one of them needs", () => {
+    expect(named({ ou: stat(300, 0, 15) })).toEqual(["ou"]);
+    expect(named({ ...many, ou: stat(300, 0, 15) })).toEqual([]);
+    expect(named({ ...many, ou: stat(300, 0, 40) })).toEqual(["ou"]);
+  });
+
+  test("a letter is timed only after another one, so a slow start proves nothing", () => {
+    const slow = { j: stat(330, 0, 40) };
+    expect(named({ ...slow, oj: stat(330, 0, 3) })).toEqual([]);
+    expect(named({ ...slow, oj: stat(330, 0, 12), ej: stat(330, 0, 12) })).toEqual(["j"]);
   });
 });

@@ -7,6 +7,7 @@ import {
   type WeaknessModel,
   type WeakSpot,
 } from "./types.ts";
+import { usage } from "./usage.ts";
 
 export const EMPTY_MODEL: WeaknessModel = { version: 1, grams: {} };
 
@@ -31,8 +32,32 @@ const MIN_SHARED_PAIRS = 15;
 
 /** Cooler than this is noise, not a weakness. */
 const MIN_HEAT = 0.1;
-/** Ranked grams looked at when pinpointing: room for many triples that repeat one weak pair. */
-const CANDIDATES = 30;
+/** Fewer sightings than this name no weakness, however bad: one long hesitation would do it. */
+const MIN_SIGHTINGS = 5;
+/** Sightings a moving average over `MEMORY` is worth once it has forgotten its start. */
+const MAX_SIGHTINGS = 2 * MEMORY - 1;
+/** Spread of the time between two keys, as a log-normal: 0.25 to 0.35 in practice. */
+const SPREAD = 0.3;
+/** Pairs differ by about this much, as a log, in hands without any weakness. */
+const NATURAL_GAP = 0.15;
+/** Everybody misses at least this often, also a typist who has not yet. */
+const LEAST_MISSES = 0.01;
+/**
+ * How many times over the evidence must outweigh the number of grams that compete to look weak.
+ * Set with the simulation in weakness.test.ts: 150 typists, 20 runs of 50 words of english 1k,
+ * without a weakness and with five.
+ *
+ * | Safety | none weak: no target | five weak: targets that are planted | found |
+ * |--------|----------------------|-------------------------------------|-------|
+ * | 2      | 83%                  | 97%                                 | 4.3   |
+ * | 5      | 95%                  | 98%                                 | 4.2   |
+ * | 10     | 99%                  | 99%                                 | 4.1   |
+ *
+ * At 5, groups of 20 typists went from 80 to 100% and from 4.0 to 4.3. Without a bar everybody
+ * got six targets. What limits the last column is luck: a gram met 25 times and missed one time
+ * in four is often missed three times only.
+ */
+const SAFETY = 5;
 /** A longer gram this much worse than one inside it is a weakness of its own. */
 const CLEARLY_WORSE = 1.3;
 /** A gram met inside a longer one more often than this cannot be told apart from it. */
@@ -77,10 +102,9 @@ export function rank(
   options: { readonly length?: 1 | 2 | 3; readonly limit?: number } = {},
 ): readonly WeakSpot[] {
   const entries = Object.entries(model.grams);
-  const typical = typicalPaces(entries);
-  const stroke = typical[1];
+  const typical = typicalOf(entries);
+  const { stroke } = typical;
   if (stroke === 0) return [];
-  const usualMiss = usualMissRate(entries);
 
   const spots: WeakSpot[] = [];
   for (const [key, stat] of entries) {
@@ -88,35 +112,37 @@ export function rank(
     if (stat.seen < MIN_SEEN || (options.length !== undefined && length !== options.length)) {
       continue;
     }
-    const usual = length === 1 ? stroke : typical[length === 2 ? 2 : 3] * naturalSlowness(key);
-    const slow = stat.pace === 0 ? 0 : stat.pace - usual;
+    const slow = stat.pace === 0 ? 0 : stat.pace - typical.pace(key);
     const n = evidence(stat);
     const timed = n * (1 - stat.missRate);
-    const misses = Math.max(0, stat.missRate * n - Math.max(FREE_SLIPS, usualMiss * n));
+    const misses = Math.max(0, stat.missRate * n - Math.max(FREE_SLIPS, typical.missRate * n));
     const drag = (timed * slow + misses * MISS_STROKES * stroke) / (n + PRIOR);
     const heat = drag <= 0 ? 0 : 1 - 2 ** (-drag / stroke / HALF_HEAT);
-    spots.push({ gram: key as Gram, heat, stat, drag: ms(drag), cost: ms(0) });
+    const gram = key as Gram;
+    spots.push({ gram, heat, stat, drag: ms(drag), cost: ms(drag * usage(gram)) });
   }
   return spots.sort((a, b) => b.drag - a.drag || b.stat.seen - a.stat.seen).slice(0, options.limit);
 }
 
 /**
- * The few weaknesses behind a ranking, worst first. One slow pair drags its letters and every
- * triple around it up the ranking; this names the pair and leaves the rest out.
+ * The few weaknesses behind a ranking, the one that costs most in everyday English first. Empty
+ * when nothing stands out from what luck alone would give.
+ *
+ * One slow pair drags its letters and every triple around it up the ranking; this names the pair
+ * and leaves the rest out. That needs the ranking whole and worst first, as `rank` gives it.
  */
 export function pinpoint(
   ranked: readonly WeakSpot[],
   limit: number,
   eligible: (gram: Gram) => boolean = () => true,
 ): readonly WeakSpot[] {
+  const isClear = createJudge(ranked);
   let chosen: WeakSpot[] = [];
-  let considered = 0;
   for (const spot of ranked) {
-    if (spot.heat < MIN_HEAT || considered === CANDIDATES) break;
+    if (spot.heat < MIN_HEAT) break;
     // Worst first, so a longer gram met after its part is no worse than the part alone.
     if (chosen.some((c) => spot.gram.includes(c.gram))) continue;
-    if (!eligible(spot.gram)) continue;
-    considered++;
+    if (!isClear(spot) || !eligible(spot.gram)) continue;
     const longer = chosen.filter((c) => c.gram.includes(spot.gram));
     const share = (c: WeakSpot) => c.stat.seen / spot.stat.seen;
     if (longer.length > 0) {
@@ -126,16 +152,63 @@ export function pinpoint(
       const explained = longer.reduce((sum, c) => sum + c.drag * share(c), 0);
       if (elsewhere === undefined ? explained > spot.drag / 2 : elsewhere < spot.drag / 2) continue;
     }
-    // As bad, and met elsewhere: it is the cause, so it takes the slot of the longer one.
+    // Hardly worse, and met elsewhere: it is the cause, so it takes the slot of the longer one.
     const caused = longer.filter(
-      (c) => c.drag < CLEARLY_WORSE * spot.drag && share(c) < INSEPARABLE,
+      (c) => share(c) < INSEPARABLE && (c.drag < CLEARLY_WORSE * spot.drag || !isClear(c, spot)),
     );
     chosen = [...chosen.filter((c) => !caused.includes(c)), spot];
   }
-  return chosen.sort((a, b) => b.drag - a.drag).slice(0, limit);
+  return chosen.sort((a, b) => b.cost - a.cost || b.drag - a.drag).slice(0, limit);
 }
 
-/** Mean drag of the next longer grams that hold this one, apart from the one it is met in most. */
+/**
+ * Tells a weakness from luck. A gram that is nothing special looks as bad as `surprise` says about
+ * once in e^surprise (Chernoff's bound, for log-normal times and for misses). Many grams compete,
+ * and the unluckiest of them always looks bad, so the bar rises with their number. With `part`,
+ * the question is whether the gram is worse than that part of it explains.
+ */
+function createJudge(ranked: readonly WeakSpot[]): (spot: WeakSpot, part?: WeakSpot) => boolean {
+  const typical = typicalOf(ranked.map((s) => [s.gram, s.stat]));
+  const usualMiss = Math.max(LEAST_MISSES, typical.missRate);
+  const rivals = { 1: 0, 2: 0, 3: 0 };
+  /** Times each letter came after another. At the start of a word it is seen, but never timed. */
+  const followed = new Map<string, number>();
+  for (const { gram, stat } of ranked) {
+    rivals[lengthOf(gram)]++;
+    if (gram.length !== 2) continue;
+    const letter = gram.charAt(1);
+    followed.set(letter, (followed.get(letter) ?? 0) + stat.seen);
+  }
+
+  return ({ gram, stat }, part) => {
+    if (stat.seen < MIN_SIGHTINGS) return false;
+    const { missRate, pace } = stat;
+    const length = lengthOf(gram);
+    const inherited = part ? Math.max(0, part.stat.pace - typical.pace(part.gram)) : 0;
+    const usualPace = typical.pace(gram) + inherited;
+    const usualMisses = Math.max(usualMiss, part?.stat.missRate ?? 0);
+
+    // A ranking of letters alone cannot say how often they were timed.
+    const met = length === 1 && rivals[2] > 0 ? (followed.get(gram) ?? 0) : stat.seen;
+    const timed = Math.min(met, MAX_SIGHTINGS) * (1 - missRate);
+    const gap = pace > 0 ? Math.max(0, Math.log(pace / usualPace) - NATURAL_GAP) : 0;
+    // The time of a triple is the sum of two, which spreads less than one does.
+    const spread = SPREAD ** 2 / Math.max(1, length - 1);
+    const surprise =
+      (timed * gap ** 2) / (2 * spread) +
+      Math.min(stat.seen, MAX_SIGHTINGS) * missSurprise(missRate, usualMisses);
+    return surprise >= Math.log(rivals[length] * SAFETY);
+  };
+}
+
+/** Per sighting: the Kullback-Leibler divergence of the miss rate from the usual one. */
+function missSurprise(rate: number, usual: number): number {
+  if (rate <= usual) return 0;
+  const hits = rate === 1 ? 0 : (1 - rate) * Math.log((1 - rate) / (1 - usual));
+  return rate * Math.log(rate / usual) + hits;
+}
+
+/** Drag of the next longer grams that hold this one, pooled, apart from the one it is met in most. */
 function dragElsewhere(
   { gram: part }: WeakSpot,
   longer: readonly WeakSpot[],
@@ -144,15 +217,19 @@ function dragElsewhere(
   const home = longer.reduce((a, b) => (b.stat.seen > a.stat.seen ? b : a));
   let drag = 0;
   let seen = 0;
-  for (const { gram: whole, drag: cost, stat } of ranked) {
+  for (const spot of ranked) {
+    const { gram: whole, stat } = spot;
     if (whole.length !== part.length + 1) continue;
     // The time of a letter is the way into it, so only pairs that end in it say anything.
     if (part.length === 1 ? !whole.endsWith(part) : !whole.includes(part)) continue;
     if (home.gram.includes(whole)) continue;
-    drag += cost * stat.seen;
+    // Each is held near typical for its own thin evidence. Together they have more, so that is
+    // undone here and applied once to the sum.
+    const n = evidence(stat);
+    drag += ((spot.drag * (n + PRIOR)) / n) * stat.seen;
     seen += stat.seen;
   }
-  return seen === 0 ? undefined : drag / seen;
+  return seen === 0 ? undefined : drag / (seen + PRIOR);
 }
 
 /** Storage and import boundary. Anything malformed is dropped, never thrown. */
@@ -249,13 +326,38 @@ function blend(old: GramStat | undefined, run: Attempts, length: number): GramSt
 
 const evidence = (stat: GramStat) => Math.min(stat.seen, MEMORY);
 
-/** Typical pace by gram length: the weighted median, so half of what is typed is faster. */
-function typicalPaces(entries: readonly [string, GramStat][]): Record<1 | 2 | 3, number> {
+const lengthOf = (key: string): 1 | 2 | 3 => (key.length === 1 ? 1 : key.length === 2 ? 2 : 3);
+
+interface Typical {
+  /** Pace of this typist's typical letter, 0 when none was ever timed. */
+  readonly stroke: number;
+  /** Share of letters missed. */
+  readonly missRate: number;
+  /** What a gram would take if it were nothing special. */
+  pace(key: string): number;
+}
+
+/** The middle of what this typist types: half of it is faster, by the weighted median. */
+function typicalOf(entries: readonly (readonly [string, GramStat])[]): Typical {
   const timed: Record<1 | 2 | 3, GramStat[]> = { 1: [], 2: [], 3: [] };
+  let misses = 0;
+  let letters = 0;
   for (const [key, stat] of entries) {
-    if (stat.pace > 0) timed[key.length === 1 ? 1 : key.length === 2 ? 2 : 3].push(stat);
+    if (stat.pace > 0) timed[lengthOf(key)].push(stat);
+    if (key.length !== 1) continue;
+    misses += stat.missRate * evidence(stat);
+    letters += evidence(stat);
   }
-  return { 1: weightedMedian(timed[1]), 2: weightedMedian(timed[2]), 3: weightedMedian(timed[3]) };
+  const middle = {
+    1: weightedMedian(timed[1]),
+    2: weightedMedian(timed[2]),
+    3: weightedMedian(timed[3]),
+  };
+  return {
+    stroke: middle[1],
+    missRate: letters === 0 ? 0 : misses / letters,
+    pace: (key) => middle[lengthOf(key)] * naturalSlowness(key),
+  };
 }
 
 function weightedMedian(stats: GramStat[]): number {
@@ -267,17 +369,6 @@ function weightedMedian(stats: GramStat[]): number {
     if (below >= half) return stat.pace;
   }
   return 0;
-}
-
-function usualMissRate(entries: readonly [string, GramStat][]): number {
-  let misses = 0;
-  let all = 0;
-  for (const [key, stat] of entries) {
-    if (key.length !== 1) continue;
-    misses += stat.missRate * evidence(stat);
-    all += evidence(stat);
-  }
-  return all === 0 ? 0 : misses / all;
 }
 
 function naturalSlowness(key: string): number {

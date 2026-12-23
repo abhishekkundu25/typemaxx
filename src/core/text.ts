@@ -24,7 +24,12 @@ const BATCH = 60;
 const WINDOW = 4;
 
 /** Letters the model must have seen before adapt trusts it: about one short run. */
-const ENOUGH_LETTERS = 100;
+const SOME_LETTERS = 100;
+/**
+ * Letters after which no target means that nothing stands out: about 450 words. By then the
+ * simulation in weakness.test.ts has found two in three planted weaknesses.
+ */
+const ENOUGH_LETTERS = 2000;
 const MAX_TARGETS = 6;
 /** With fewer words than this to hold it, a gram could not come up without repeating a word. */
 const MIN_HOLDERS = WINDOW + 1;
@@ -39,19 +44,25 @@ const COMMON_BIAS = 10;
 /** Adapt fills in with words from this far down the chosen list. */
 const COMMON_WORDS = 1000;
 
-/** A drill block: the gram on its own, then words that hold it. */
-const BARE = 2;
+/** A drill block is the gram on its own once, then this many words that hold it. */
 const HELD = 3;
 
 const NUMBER_SHARE = 0.1;
 const OPERATOR_SHARE = 0.12;
 
-/** The text for the current settings. In adapt mode the model picks the targets. */
+/** What a text in a training mode is for: its training, or a rest from it. */
+export type Turn = "focus" | "ordinary";
+
+/**
+ * The text for the current settings. On a focus turn in adapt the model picks the targets. Without
+ * any, and on an ordinary turn, the text is what words mode gives, and `note` says why.
+ */
 export function createText(
   settings: Settings,
   library: Library,
   model: WeaknessModel,
   random: Random,
+  turn: Turn = "focus",
 ): TestText {
   if (settings.mode === "quote") {
     const quote = pickQuote(library.quotes, settings.quoteLength, random);
@@ -61,11 +72,10 @@ export function createText(
     }
   }
 
-  const adapt = settings.mode === "adapt";
-  const targets = adapt ? chooseTargets(model, library.vocabulary) : [];
+  const { targets, note } = aimOf(settings.mode, turn, model, library.vocabulary);
   const picker = createPicker(random);
   const symbols = createSymbols(settings, random);
-  const words = adapt ? library.words.slice(0, COMMON_WORDS) : library.words;
+  const words = targets.length > 0 ? library.words.slice(0, COMMON_WORDS) : library.words;
   const plain = () => picker.any(words);
   const stream =
     targets.length > 0
@@ -87,12 +97,13 @@ export function createText(
     words: Array.from({ length: count }, (_, i) => write(count - 1 - i)),
     limit: { kind: "text" },
     targets: targets.map((t) => t.gram),
+    ...(note && { note }),
   };
 }
 
 /**
- * A text that trains exactly the given grams: each on its own, then inside real words.
- * Every gram gets at least one block of five, so many grams make it longer than `count`.
+ * A text that trains exactly the given grams: each on its own once, then inside real
+ * words. Every gram gets at least one block of four, so many grams make it longer than `count`.
  */
 export function createDrill(
   grams: readonly Gram[],
@@ -103,13 +114,13 @@ export function createDrill(
   const targets = [...new Set(grams.map(gram))];
   const picker = createPicker(random);
   const cycle = targets.map((target) => ({ target, pool: holders(target, library, () => 1) }));
-  const rounds = Math.ceil(count / (BARE + HELD) / Math.max(1, cycle.length));
-  const blocks = Math.max(cycle.length, Math.ceil(count / (BARE + HELD)));
-  const words = Array.from({ length: Math.max(1, rounds) }, () => cycle)
+  const blocks = Math.max(cycle.length, Math.ceil(count / (1 + HELD)));
+  const rounds = Math.ceil(blocks / Math.max(1, cycle.length));
+  const words = Array.from({ length: rounds }, () => cycle)
     .flat()
     .slice(0, blocks)
     .flatMap(({ target, pool }) => [
-      ...Array.from({ length: BARE }, () => picker.use(target)),
+      picker.use(target),
       ...Array.from({ length: HELD }, () => picker.weighted(pool) ?? picker.use(target)),
     ]);
   return { words, limit: { kind: "text" }, targets };
@@ -197,14 +208,30 @@ function pickQuote(
 
 // ── Adapt ────────────────────────────────────────────────────────────────────
 
-/** Up to six weak spots that real words hold. */
-function chooseTargets(model: WeaknessModel, vocabulary: readonly string[]): readonly WeakSpot[] {
+/** What a text trains, or why it trains nothing. Modes that never train have no reason to give. */
+interface Aim {
+  readonly targets: readonly WeakSpot[];
+  readonly note?: NonNullable<TestText["note"]>;
+}
+
+function aimOf(
+  mode: Settings["mode"],
+  turn: Turn,
+  model: WeaknessModel,
+  vocabulary: readonly string[],
+): Aim {
+  if (mode !== "adapt" && mode !== "push") return { targets: [] };
+  if (turn === "ordinary") return { targets: [], note: "ordinary" };
+  if (mode === "push") return { targets: [] };
+
   const ranked = rank(model);
   let letters = 0;
   for (const spot of ranked) if (spot.gram.length === 1) letters += spot.stat.seen;
-  if (letters < ENOUGH_LETTERS) return [];
+  if (letters < SOME_LETTERS) return { targets: [], note: "learning" };
   const lines = `${vocabulary.join("\n").toLowerCase()}\n`;
-  return pinpoint(ranked, MAX_TARGETS, (gram) => hasLines(lines, gram, MIN_HOLDERS));
+  const targets = pinpoint(ranked, MAX_TARGETS, (gram) => hasLines(lines, gram, MIN_HOLDERS));
+  if (targets.length > 0) return { targets };
+  return { targets, note: letters < ENOUGH_LETTERS ? "learning" : "steady" };
 }
 
 function hasLines(lines: string, part: string, atLeast: number): boolean {

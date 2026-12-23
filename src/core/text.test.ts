@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { DEFAULTS, SCHEMA, type Settings } from "../settings/schema.ts";
 import { WORDS } from "./text.fixture.ts";
-import { createDrill, createText, type Library } from "./text.ts";
+import { createDrill, createText, type Library, type Turn } from "./text.ts";
 import { type GramStat, gram, ms, type TestText, type WeaknessModel } from "./types.ts";
 import { seeded } from "./weakness.fixture.ts";
 import { EMPTY_MODEL } from "./weakness.ts";
@@ -53,6 +53,8 @@ const WEAK = modelWith({
   ck: stat(300),
   pl: stat(330),
   v: stat(290),
+  ev: stat(285),
+  iv: stat(285),
   wh: stat(280),
 });
 
@@ -214,11 +216,11 @@ describe("quotes", () => {
   });
 });
 
-describe("adapt", () => {
-  const variants = [false, true].flatMap((punctuation) =>
-    [false, true].map((numbers) => ({ punctuation, numbers })),
-  );
+const variants = [false, true].flatMap((punctuation) =>
+  [false, true].map((numbers) => ({ punctuation, numbers })),
+);
 
+describe("adapt", () => {
   test.each(variants)("70%% of words hold a target and each target appears, %o", (over) => {
     for (const library of [LIBRARY, CODE_LIBRARY]) {
       const words = library === LIBRARY ? "english" : "javascript";
@@ -267,7 +269,7 @@ describe("adapt", () => {
     expect(mean(withOu)).toBeLessThan(mean(every) * 0.75);
   });
 
-  test("targets come worst first, at most six, and only grams that words hold", () => {
+  test("targets come most costly in English first, at most six, and only grams that words hold", () => {
     const model = modelWith({
       qz: stat(900, 0.8),
       "()": stat(900, 0.8),
@@ -276,7 +278,7 @@ describe("adapt", () => {
       sh: stat(260),
     });
     const { targets } = createText(ADAPT, LIBRARY, model, seeded(1));
-    expect(targets).toEqual(["ing", "ou", "pl", "ec", "ck", "v"]);
+    expect(targets).toEqual(["ing", "ou", "v", "ec", "pl", "ck"]);
   });
 
   test("grams that travel together share a slot", () => {
@@ -298,8 +300,8 @@ describe("adapt", () => {
     expect(
       targets({ th: stat(330, 0, 60), h: stat(320, 0, 150), sh: stat(325), ch: stat(320) }),
     ).toEqual(["h"]);
-    // Both are weak, and the pair mostly outside the triple.
-    expect(targets({ our: stat(400, 0.6, 20), ou: stat(400, 0, 200) })).toEqual(["our", "ou"]);
+    // Both are weak, and the pair mostly outside the triple. It is also the more common one.
+    expect(targets({ our: stat(400, 0.6, 20), ou: stat(400, 0, 200) })).toEqual(["ou", "our"]);
   });
 
   test("with too little evidence it gives varied words from the list and no targets", () => {
@@ -313,18 +315,69 @@ describe("adapt", () => {
   });
 });
 
+describe("what a text without targets is for", () => {
+  const calm = modelWith({});
+  const seenOften = (model: WeaknessModel): WeaknessModel => ({
+    version: 1,
+    grams: Object.fromEntries(
+      Object.entries(model.grams).map(([k, s]) => [k, { ...s, seen: s.seen * 10 }]),
+    ),
+  });
+  const make = (over: Partial<Settings>, model: WeaknessModel, turn?: Turn) =>
+    createText(settings({ count: 50, ...over }), LIBRARY, model, seeded(7), turn);
+
+  test("still learning, nothing stands out, an ordinary turn, or no note with targets", () => {
+    expect(make({ mode: "adapt" }, EMPTY_MODEL).note).toBe("learning");
+    expect(make({ mode: "adapt" }, calm).note).toBe("learning");
+    expect(make({ mode: "adapt" }, seenOften(calm)).note).toBe("steady");
+    expect(make({ mode: "adapt" }, WEAK, "ordinary").note).toBe("ordinary");
+    const focus = make({ mode: "adapt" }, WEAK, "focus");
+    expect(focus.targets).toHaveLength(6);
+    expect(focus).not.toHaveProperty("note");
+  });
+
+  test.each(variants)("each of them is exactly the text of words mode, %o", (over) => {
+    for (const model of [EMPTY_MODEL, seenOften(calm)]) {
+      const words = make({ ...over, mode: "words" }, model);
+      const { note, ...text } = make({ ...over, mode: "adapt" }, model);
+      expect(text).toEqual(words);
+    }
+    const words = make({ ...over, mode: "words" }, WEAK);
+    expect(make({ ...over, mode: "adapt" }, WEAK, "ordinary")).toEqual({
+      ...words,
+      note: "ordinary",
+    });
+  });
+
+  test("push gives the text of words mode, and says when the turn is ordinary", () => {
+    const words = make({ mode: "words" }, WEAK);
+    expect(make({ mode: "push" }, WEAK)).toEqual(words);
+    expect(make({ mode: "push" }, WEAK, "ordinary")).toEqual({ ...words, note: "ordinary" });
+  });
+
+  test.each(["time", "words", "quote", "custom"] as const)("%s has no turns", (mode) => {
+    const [focus, ordinary] = (["focus", "ordinary"] as const).map((turn) => {
+      const { more, ...text } = make({ mode }, WEAK, turn);
+      return text;
+    });
+    expect(ordinary).toEqual(focus);
+    expect(ordinary).not.toHaveProperty("note");
+  });
+});
+
 describe("drill", () => {
-  test("each gram in turn: twice bare, then three words that hold it", () => {
+  test("each gram in turn: once bare, then three words that hold it", () => {
     const grams = ["ou", "ing"].map(gram);
-    const { words, targets, limit, more } = createDrill(grams, LIBRARY, 25, seeded(1));
-    expect(words).toHaveLength(25);
+    const { words, targets, limit, more, note } = createDrill(grams, LIBRARY, 24, seeded(1));
+    expect(words).toHaveLength(24);
     expect(targets).toEqual(grams);
     expect(limit).toEqual({ kind: "text" });
     expect(more).toBeUndefined();
-    for (let block = 0; block < 5; block++) {
+    expect(note).toBeUndefined();
+    for (let block = 0; block < 6; block++) {
       const target = grams[block % 2] ?? "";
-      const [a, b, ...held] = words.slice(block * 5, block * 5 + 5);
-      expect([a, b]).toEqual([target, target]);
+      const [bare, ...held] = words.slice(block * 4, block * 4 + 4);
+      expect(bare).toBe(target);
       expect(new Set(held).size).toBe(3);
       for (const word of held) {
         expect(word).toContain(target);
@@ -335,7 +388,7 @@ describe("drill", () => {
 
   test("a gram no word holds is drilled bare, digits and punctuation included", () => {
     const { words } = createDrill(["7", "();", "qz"].map(gram), LIBRARY, 10, seeded(1));
-    expect(words).toEqual(["7", "();", "qz"].flatMap((g) => Array(5).fill(g)));
+    expect(words).toEqual(["7", "();", "qz"].flatMap((g) => Array(4).fill(g)));
   });
 
   test("words from a code list serve grams English does not have", () => {
@@ -346,7 +399,7 @@ describe("drill", () => {
   test("every picked gram is drilled, even when that takes more than the asked length", () => {
     const grams = ["th", "he", "in", "er", "an"].map(gram);
     const { words } = createDrill(grams, LIBRARY, 10, seeded(1));
-    expect(words).toHaveLength(25);
+    expect(words).toHaveLength(20);
     for (const g of grams) expect(words).toContain(g);
     expect(createDrill([], LIBRARY, 10, seeded(1)).words).toEqual([]);
   });
