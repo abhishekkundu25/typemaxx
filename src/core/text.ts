@@ -223,16 +223,40 @@ function chooseTargets(model: WeaknessModel, vocabulary: readonly string[]): rea
     considered++;
     const longer = chosen.filter((c) => c.gram.includes(spot.gram));
     const share = (c: WeakSpot) => c.stat.seen / spot.stat.seen;
-    // The shorter gram is as bad and is met elsewhere too: it is the cause, so it takes the slot.
+    if (longer.length > 0) {
+      // Is it hard in other company too? If not, the longer gram is the weakness, and this one
+      // only looks slow because it is mostly met there: "h" when "th" is what is hard.
+      const elsewhere = dragElsewhere(spot, longer, ranked);
+      const explained = longer.reduce((sum, c) => sum + c.drag * share(c), 0);
+      if (elsewhere === undefined ? explained > spot.drag / 2 : elsewhere < spot.drag / 2) continue;
+    }
+    // As bad, and met elsewhere: it is the cause, so it takes the slot of the longer one.
     const caused = longer.filter(
       (c) => c.drag < CLEARLY_WORSE * spot.drag && share(c) < INSEPARABLE,
     );
-    // Otherwise it needs a slot only for what the longer grams do not account for.
-    const explained = longer.reduce((sum, c) => sum + c.drag * share(c), 0);
-    if (caused.length === 0 && explained > spot.drag / 2) continue;
     chosen = [...chosen.filter((c) => !caused.includes(c)), spot];
   }
   return chosen.sort((a, b) => b.drag - a.drag).slice(0, MAX_TARGETS);
+}
+
+/** Mean drag of the next longer grams that hold this one, apart from the one it is met in most. */
+function dragElsewhere(
+  { gram: part }: WeakSpot,
+  longer: readonly WeakSpot[],
+  ranked: readonly WeakSpot[],
+): number | undefined {
+  const home = longer.reduce((a, b) => (b.stat.seen > a.stat.seen ? b : a));
+  let drag = 0;
+  let seen = 0;
+  for (const { gram: whole, drag: cost, stat } of ranked) {
+    if (whole.length !== part.length + 1) continue;
+    // The time of a letter is the way into it, so only pairs that end in it say anything.
+    if (part.length === 1 ? !whole.endsWith(part) : !whole.includes(part)) continue;
+    if (home.gram.includes(whole)) continue;
+    drag += cost * stat.seen;
+    seen += stat.seen;
+  }
+  return seen === 0 ? undefined : drag / seen;
 }
 
 function hasLines(lines: string, part: string, atLeast: number): boolean {

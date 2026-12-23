@@ -98,6 +98,8 @@ export type Movement =
 
 /** Fixing a slip costs about this many times the gram's own pace. Only weighs pace against misses. */
 const MISS_IN_PACES = 3;
+/** Hands vary by this much from run to run. Less than that is not progress, nor a step back. */
+const NOISE = 0.03;
 
 export function movement(before: WeakSpot | undefined, after: WeakSpot | undefined): Movement {
   if (!after) return { kind: "unknown" };
@@ -106,7 +108,7 @@ export function movement(before: WeakSpot | undefined, after: WeakSpot | undefin
   if (b.seen === a.seen) return { kind: "untouched" };
   const pace = Math.round(b.pace) - Math.round(a.pace);
   const misses = Math.round(b.missRate * 100) - Math.round(a.missRate * 100);
-  const paceCost = Math.abs(pace) < 2 ? 0 : pace;
+  const paceCost = Math.abs(pace) < Math.max(2, a.pace * NOISE) ? 0 : pace;
   const missCost = (misses / 100) * MISS_IN_PACES * a.pace;
   if (paceCost === 0 && missCost === 0) return { kind: "steady" };
   const byPace = Math.abs(paceCost) >= Math.abs(missCost);

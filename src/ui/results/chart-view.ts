@@ -1,5 +1,5 @@
 import type { Sample } from "../../core/types.ts";
-import { h } from "../keyboard/dom.ts";
+import { h } from "../dom.ts";
 import { nearest, type Point, smoothPath, speedAxis, timeAxis } from "./chart.ts";
 import { chartWords, plural, tenth, whole } from "./wording.ts";
 

@@ -1,0 +1,52 @@
+import { type Ms, ms, type RunRecord, type WeaknessModel } from "./core/types.ts";
+import { parseModel } from "./core/weakness.ts";
+import { parseSettings, type Settings } from "./settings/schema.ts";
+
+/** Everything fettle knows about one typist, and the shape of an export file. */
+export interface Profile {
+  readonly settings: Settings;
+  readonly model: WeaknessModel;
+  readonly history: readonly RunRecord[];
+}
+
+/** Enough for a year of daily practice, and small enough for localStorage. */
+const KEPT = 2000;
+
+export const keepRun = (history: readonly RunRecord[], run: RunRecord): readonly RunRecord[] =>
+  [...history, run].slice(-KEPT);
+
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
+const amount = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0;
+const share = (v: unknown): v is number => amount(v) && v <= 1;
+
+function parseRun(raw: unknown): RunRecord[] {
+  if (!isRecord(raw)) return [];
+  const { when, label, wpm, raw: rawSpeed, accuracy, consistency, duration } = raw;
+  if (typeof label !== "string" || !amount(when) || !amount(wpm) || !amount(rawSpeed)) return [];
+  if (!share(accuracy) || !share(consistency) || !amount(duration)) return [];
+  const length: Ms = ms(duration);
+  return [{ when, label, wpm, raw: rawSpeed, accuracy, consistency, duration: length }];
+}
+
+/** Storage boundary: broken entries are dropped, the rest are kept in order. */
+export const parseHistory = (raw: unknown): readonly RunRecord[] =>
+  Array.isArray(raw) ? raw.flatMap(parseRun).slice(-KEPT) : [];
+
+export const exportProfile = (profile: Profile): string =>
+  JSON.stringify({ app: "fettle", version: 1, ...profile });
+
+/** Undefined when the text is not an export of ours. */
+export function importProfile(text: string): Profile | undefined {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+  if (!isRecord(raw) || raw.app !== "fettle" || raw.version !== 1) return undefined;
+  return {
+    settings: parseSettings(raw.settings),
+    model: parseModel(raw.model),
+    history: parseHistory(raw.history),
+  };
+}

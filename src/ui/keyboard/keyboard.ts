@@ -1,5 +1,5 @@
 import "./keyboard.css";
-import { h } from "./dom.ts";
+import { h } from "../dom.ts";
 
 /** A drawn US keyboard whose keys can carry heat (0..1) and light up when pressed. */
 export interface Keyboard {

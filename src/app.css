@@ -1,0 +1,100 @@
+#app {
+  display: grid;
+  grid-template: auto 1fr auto / minmax(0, 1fr);
+  min-height: 100dvh;
+}
+.app-head,
+.app-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--s5);
+  padding: var(--s5) var(--gutter);
+}
+.app-name {
+  font-size: var(--fs-l);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.app-notice {
+  color: var(--sub);
+}
+.app-foot {
+  color: var(--sub);
+  flex-wrap: wrap;
+  row-gap: var(--s2);
+}
+.app-key,
+.app-part {
+  min-height: 2rem;
+  transition: color var(--quick) var(--out);
+}
+.app-key:hover,
+.app-part:hover {
+  color: var(--text);
+}
+.app-key .key-hint {
+  margin: 0 0.35em 0 0;
+  color: var(--text);
+}
+.app-weak {
+  margin-left: auto;
+}
+.app-test-keys {
+  display: contents;
+}
+#app:not([data-screen="test"]) .app-test-keys,
+#app[data-screen="weak spots"] .app-weak,
+#app[data-screen="results"] .app-weak {
+  display: none;
+}
+
+.app-view {
+  display: grid;
+  align-items: center;
+}
+.app-test {
+  width: 100%;
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+  /* The words sit a little above the middle, where the eye already is. */
+  padding-bottom: 10vh;
+}
+.app-about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s4);
+  margin-bottom: var(--s6);
+  color: var(--sub);
+}
+.app-targets {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s3);
+  font-family: var(--font-type);
+  font-weight: 600;
+}
+.app-target {
+  color: var(--heat-color);
+}
+.app-test > .keyboard {
+  display: none;
+  margin: var(--s7) auto 0;
+}
+.app--keyboard .app-test > .keyboard {
+  display: block;
+}
+
+/* From the first key, only the words are left. */
+.app-chrome,
+.app-about {
+  transition: opacity var(--calm) var(--out);
+}
+.app--typing .app-chrome,
+.app--typing .app-about {
+  opacity: 0;
+}
+.app--typing {
+  cursor: none;
+}

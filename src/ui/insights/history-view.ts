@@ -1,5 +1,5 @@
 import type { RunRecord } from "../../core/types.ts";
-import { h } from "../keyboard/dom.ts";
+import { h } from "../dom.ts";
 import { nearest, rollingMean, smoothPath, speedAxis, timeAxis } from "../results/chart.ts";
 import { whole } from "../results/wording.ts";
 import { historyWords } from "./wording.ts";

@@ -1,0 +1,45 @@
+import { expect, test } from "vitest";
+import { ms, type RunRecord } from "./core/types.ts";
+import { EMPTY_MODEL } from "./core/weakness.ts";
+import { exportProfile, importProfile, keepRun, parseHistory } from "./profile.ts";
+import { DEFAULTS } from "./settings/schema.ts";
+
+const run = (when: number): RunRecord => ({
+  when,
+  label: "time 30, english",
+  wpm: 80,
+  raw: 84,
+  accuracy: 0.97,
+  consistency: 0.8,
+  duration: ms(30_000),
+});
+
+test("an export comes back as it was", () => {
+  const profile = {
+    settings: { ...DEFAULTS, theme: "moss" as const },
+    model: EMPTY_MODEL,
+    history: [run(1), run(2)],
+  };
+  expect(importProfile(exportProfile(profile))).toEqual(profile);
+});
+
+test("files that are not ours are refused", () => {
+  for (const text of ["", "nope", "null", "[]", "{}", '{"app":"fettle","version":9}']) {
+    expect(importProfile(text)).toBeUndefined();
+  }
+});
+
+test("broken runs are dropped and the good ones kept", () => {
+  expect(
+    parseHistory([run(1), null, { ...run(2), wpm: "80" }, { ...run(3), accuracy: 7 }]),
+  ).toEqual([run(1)]);
+  expect(parseHistory({ length: 3 })).toEqual([]);
+});
+
+test("history forgets its oldest runs, not its newest", () => {
+  const full = Array.from({ length: 2000 }, (_, i) => run(i));
+  const kept = keepRun(full, run(9999));
+  expect(kept).toHaveLength(2000);
+  expect(kept.at(-1)?.when).toBe(9999);
+  expect(kept[0]?.when).toBe(1);
+});

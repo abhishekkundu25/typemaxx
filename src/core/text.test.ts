@@ -290,6 +290,14 @@ describe("adapt", () => {
     expect(
       targets({ ing: stat(400, 0.6, 60), ng: stat(200, 0.35, 80), g: stat(200, 0.2, 150) }),
     ).toEqual(["ing"]);
+    // The letter is slow only after a t, however often it also starts a word.
+    expect(
+      targets({ th: stat(400, 0, 60), h: stat(330, 0, 150), sh: stat(200), ch: stat(205) }),
+    ).toEqual(["th"]);
+    // Slow after everything: the letter is the cause.
+    expect(
+      targets({ th: stat(330, 0, 60), h: stat(320, 0, 150), sh: stat(325), ch: stat(320) }),
+    ).toEqual(["h"]);
     // Both are weak, and the pair mostly outside the triple.
     expect(targets({ our: stat(400, 0.6, 20), ou: stat(400, 0, 200) })).toEqual(["our", "ou"]);
   });

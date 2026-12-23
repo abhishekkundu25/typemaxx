@@ -32,7 +32,8 @@ export interface Action {
 
 export interface Menu {
   readonly isOpen: boolean;
-  open(): void;
+  /** Opens on the given setting, or on the themes. */
+  open(at?: SettingKey): void;
   close(): void;
 }
 
@@ -511,13 +512,13 @@ export function createMenu({ settings, actions, onOpen, onClose }: MenuOptions):
 
   // ── Open and close ─────────────────────────────────────────────────────────
 
-  function open(): void {
+  function open(at: SettingKey = "theme"): void {
     if (dialog.open) return;
     returnTo = document.activeElement;
     clearFilter();
     confirming = false;
     hovered = undefined;
-    selected = "theme";
+    selected = at;
     say("");
     refreshRows();
     dialog.showModal();

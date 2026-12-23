@@ -6,7 +6,7 @@ import { applyAppearance } from "../src/ui/theme/theme.ts";
 
 declare global {
   interface Window {
-    harness: { menu: Menu; settings: Store<Settings>; log: string[]; playKey: typeof playKey };
+    menuHarness: { menu: Menu; settings: Store<Settings>; log: string[]; playKey: typeof playKey };
   }
 }
 
@@ -73,4 +73,4 @@ window.addEventListener("keydown", (event) => {
   if (event.key === "Escape") menu.open();
 });
 field.focus();
-window.harness = { menu, settings, log, playKey };
+window.menuHarness = { menu, settings, log, playKey };

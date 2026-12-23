@@ -26,18 +26,26 @@ export function createStore<T>(initial: T): Store<T> {
 
 /**
  * A store backed by one localStorage key. `parse` is the trust boundary: it gets whatever was
- * stored, or null. Storage that is missing, full or blocked degrades to memory only.
+ * stored, or null. Storage that is missing, full or blocked degrades to memory only. A change
+ * made in another tab arrives here, so the last tab to finish a run does not undo the others.
  */
 export function createSavedStore<T>(key: string, parse: (raw: unknown) => T): Store<T> {
-  let raw: unknown = null;
-  try {
-    raw = JSON.parse(localStorage.getItem(key) ?? "null");
-  } catch {}
-  const store = createStore(parse(raw));
+  const read = (): T => {
+    let raw: unknown = null;
+    try {
+      raw = JSON.parse(localStorage.getItem(key) ?? "null");
+    } catch {}
+    return parse(raw);
+  };
+  const store = createStore(read());
   store.watch((next) => {
     try {
-      localStorage.setItem(key, JSON.stringify(next));
+      const text = JSON.stringify(next);
+      if (text !== localStorage.getItem(key)) localStorage.setItem(key, text);
     } catch {}
+  });
+  addEventListener("storage", (event) => {
+    if (event.key === key || event.key === null) store.set(read());
   });
   return store;
 }

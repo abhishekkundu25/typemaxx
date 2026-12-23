@@ -5,8 +5,8 @@ const NORD = "#2e3440";
 const QUENCH = "#0f2b2f";
 
 const settings = (page: Page): Promise<Settings> =>
-  page.evaluate(() => window.harness.settings.get());
-const log = (page: Page): Promise<string[]> => page.evaluate(() => window.harness.log);
+  page.evaluate(() => window.menuHarness.settings.get());
+const log = (page: Page): Promise<string[]> => page.evaluate(() => window.menuHarness.log);
 /** The theme on the page, which can be ahead of the one in the settings. */
 const pageTheme = (page: Page): Promise<string> =>
   page.evaluate(() => document.documentElement.style.getPropertyValue("--bg"));
@@ -20,7 +20,7 @@ async function visit(page: Page, stored: Partial<Settings> = {}): Promise<void> 
     stored,
   );
   await page.goto("/harness/menu.html");
-  await page.waitForFunction(() => window.harness !== undefined);
+  await page.waitForFunction(() => window.menuHarness !== undefined);
 }
 
 async function openMenu(page: Page, stored: Partial<Settings> = {}): Promise<void> {
@@ -278,7 +278,7 @@ test("opening costs less than a frame, and keys work before the animation ends",
 }) => {
   await visit(page);
   const { worst, theme } = await page.evaluate(() => {
-    const { menu: m, settings: s } = window.harness;
+    const { menu: m, settings: s } = window.menuHarness;
     const key = (name: string) =>
       window.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true }));
     let slowest = 0;
@@ -304,7 +304,7 @@ test("a key sound is scheduled in under 5 ms", async ({ page }) => {
     for (const voice of ["click", "thock", "tick"] as const) {
       for (const correct of [true, false, true]) {
         const start = performance.now();
-        window.harness.playKey(voice, correct);
+        window.menuHarness.playKey(voice, correct);
         out.push(performance.now() - start);
         await new Promise((resolve) => setTimeout(resolve, 20));
       }

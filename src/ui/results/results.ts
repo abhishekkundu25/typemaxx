@@ -1,8 +1,8 @@
-import "../keyboard/screen.css";
+import "../screen.css";
 import "./results.css";
 import type { RunRecord, TestResult, TestText, WeakSpot } from "../../core/types.ts";
-import { button, h, key } from "../keyboard/dom.ts";
-import { createScreen } from "../keyboard/screen.ts";
+import { button, h, key } from "../dom.ts";
+import { createScreen } from "../screen.ts";
 import { createRunChart } from "./chart-view.ts";
 import {
   gapWords,
@@ -21,6 +21,8 @@ import {
 export interface ResultsOptions {
   readonly result: TestResult;
   readonly record: RunRecord;
+  /** False for a run too ragged to learn from. It is shown, and then forgotten. */
+  readonly counted: boolean;
   readonly text: TestText;
   /** Earlier runs with the same label, oldest first. The current run is not in it. */
   readonly previous: readonly RunRecord[];
@@ -73,7 +75,9 @@ export function createResults(options: ResultsOptions): HTMLElement {
   });
 
   const spotless = result.accuracy >= 1 && result.chars.correct > 0;
-  const words = standingWords(standing(result.wpm, previous));
+  const words = options.counted
+    ? standingWords(standing(result.wpm, previous))
+    : "Not counted: more misses than hits.";
   el.append(
     h(
       "h1",
@@ -134,7 +138,12 @@ function learning(options: ResultsOptions, canTrain: boolean): HTMLElement {
   const after = new Map(options.after.map((s) => [s.gram, s]));
   const weakest = worst(options.after, SHOWN);
   const train = canTrain
-    ? button("screen-main-button", options.onTrain, "practise these", key("T"))
+    ? button(
+        "screen-main-button",
+        options.onTrain,
+        weakest.length === 1 ? "practise this" : "practise these",
+        key("T"),
+      )
     : null;
 
   const { targets } = options.text;

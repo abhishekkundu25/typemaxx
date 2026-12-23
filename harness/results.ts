@@ -13,7 +13,7 @@ import {
   useTheme,
 } from "./results-fixtures.ts";
 
-type Case = Omit<ResultsOptions, "onNext" | "onRepeat" | "onTrain" | "onWeakSpots">;
+type Case = Omit<ResultsOptions, "counted" | "onNext" | "onRepeat" | "onTrain" | "onWeakSpots">;
 
 const LABEL = "time 30, english 1k";
 const before = rankedSpots();
@@ -155,6 +155,7 @@ if (!fixture) throw new Error("no such case");
 const mount = (): HTMLElement => {
   const el = createResults({
     ...fixture,
+    counted: true,
     onNext: say("next"),
     onRepeat: say("repeat"),
     onTrain: say("train"),
