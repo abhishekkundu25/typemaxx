@@ -1,0 +1,10 @@
+def return if elif else for while in not and or is import from as class self None True False try except finally raise with lambda yield pass break continue global nonlocal assert del async await match case
+== != <= >= += -= ** // -> := *args **kwargs [] {} ()
+print len range enumerate zip map filter sorted reversed sum min max abs round any all open input type isinstance issubclass hasattr getattr setattr id hash repr iter next super property staticmethod classmethod callable vars dir help eval format divmod pow ord chr hex
+int float str bool list dict set tuple bytes bytearray complex frozenset object slice
+__init__ __name__ __main__ __repr__ __str__ __len__ __iter__ __next__ __enter__ __exit__ __call__ __eq__ __getitem__ __dict__ __file__ @property @dataclass @staticmethod @classmethod @cache
+append extend insert remove pop clear index count sort reverse copy keys values items get update setdefault add discard union intersection difference
+split join strip lstrip rstrip replace startswith endswith find lower upper title capitalize encode decode isdigit isalpha splitlines partition zfill read readline readlines write close f"{name}"
+Exception ValueError TypeError KeyError IndexError AttributeError RuntimeError StopIteration FileNotFoundError ImportError ZeroDivisionError NotImplementedError KeyboardInterrupt
+os sys re json math random time datetime pathlib Path collections defaultdict Counter deque namedtuple itertools chain functools partial reduce lru_cache typing Optional Iterable Callable dataclass field logging asyncio subprocess argparse unittest pytest csv copy.deepcopy os.path.join sys.argv json.loads json.dumps math.sqrt random.choice time.sleep re.compile asyncio.run asyncio.gather logging.info datetime.now
+numpy pandas np.array pd.DataFrame requests.get venv pip

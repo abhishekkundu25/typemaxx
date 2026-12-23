@@ -1,0 +1,50 @@
+# Words that never appear in a list or a quote. "stem*" blocks every word with that beginning.
+
+# Seed: the single words of LDNOOBW's English list, CC BY 4.0, see src/data/SOURCES.md.
+acrotomophilia anal anilingus anus apeshit arsehole ass asshole assmunch autoerotic babeland
+bangbros bangbus bareback barenaked bastard bastardo bastinado bbw bdsm beaner beaners
+beastiality bestiality bimbos birdlock bitch bitches blowjob blumpkin bollocks bondage boner boob
+boobs bukkake bulldyke bullshit bunghole busty butt buttcheeks butthole camgirl camslut camwhore
+carpetmuncher cialis circlejerk clit clitoris clusterfuck cock cocks coprolagnia coprophilia
+cornhole coon coons creampie cum cumming cumshot cumshots cunnilingus cunt darkie daterape
+deepthroat dendrophilia dick dildo dingleberry dingleberries doggiestyle doggystyle dolcett
+domination dominatrix dommes dvda ecchi ejaculation erotic erotism escort eunuch fag faggot fecal
+felch fellatio feltch femdom figging fingerbang fingering fisting footjob frotting fuck fuckin
+fucking fucktards fudgepacker futanari gangbang genitals goatcx goatse gokkun goodpoop goregasm
+grope guro handjob hardcore hentai homoerotic honkey hooker horny humping incest intercourse
+jailbait jigaboo jiggaboo jiggerboo jizz juggs kike kinbaku kinkster kinky knobbing livesex
+lolita lovemaking masturbate masturbating masturbation milf mong motherfucker muffdiving nambla
+nawashi negro neonazi nigga nigger nimphomania nipple nipples nsfw nude nudity nutten nympho
+nymphomania octopussy omorashi orgasm orgy paedophile paki panties panty pedobear pedophile
+pegging penis pikey pissing pisspig playboy ponyplay poof poon poontang punany poopchute porn
+porno pornography pthc pubes pussy queaf queef quim raghead rape raping rapist rectum rimjob
+rimming sadism santorum scat schlong scissoring semen sex sexcam sexo sexy sexual sexually
+sexuality shemale shibari shit shitblimp shitty shota shrimping skeet slanteye slut smut snatch
+snowballing sodomize sodomy spastic spic splooge spooge spunk strapon strappado suck sucks
+swastika swinger threesome throating thumbzilla tit tits titties titty topless tosser towelhead
+tranny tribadism tubgirl tushy twat twink twinkie undressing upskirt urophilia vagina viagra
+vibrator vorarephilia voyeur voyeurweb voyuer vulva wank wetback whore worldsex xxx yaoi yiffy
+zoophilia
+
+# Added here: stems, inflections and neighbours of the seed.
+aphrodisiac* aroused arousal arousing arse arses arsehole* bastard* bitch* blowjob* bollock* boob*
+bra bras breast breasts booty brothel* bugger* bullshit* bum bums butch butts buttock* cock cocks cocksuck*
+concubine* condom condoms contracept* cox crap crappy cunt* damn* dickhead* dildo* dope dopey douche*
+ejaculat* erect erection* erotic* fag fags faggot* fanny fart farts farted farting feces fellat* fuck*
+genital* gigolo* goddam* harlot* hell hellish hoe hoes hooker* horny hymen impotent jackass* jerk
+jerks kink* lingerie lust lustful masturbat* menstrua* mistress mistresses motherfuck* naked nipple*
+nude* nudi* orgasm* orgies pee peed peeing penis* pimp pimps piss* porn* prick pricks promiscuous
+prostitut* pubic pussies rectal screwed scrotum seduc* sensual sex* shit* skank* slut* sperm strapless
+stripper* strippers striptease suck* testicle* topless tramp tramps turd* twat* undress* urine
+uterus vagina* viagra virgin virgins virginity vulgar wank* whore* womanizer womb
+
+# Added here: slurs and insults aimed at a person or a group.
+bimbo* coloreds coon* cretin* cripple* dago dyke dykes fatso gook* gyp gypped gypsies gypsy hag hags
+halfwit* heathen* homo homos homosexual* idiot* imbecile* injun injuns jap japs kike* kraut* lesbo*
+lunatic* midget* mongoloid* moron* mulatto* negro* nigg* oriental* paddy pansy poof* queer* redneck*
+retard* savage savages shyster* sodom* spastic* spic spics tranny* wetback* wop wops yid*
+
+# Added here: abuse, self-harm, hate and hard drugs, which nobody should meet unasked.
+abortion* adulter* anorexi* bulimi* cannabis cocaine crackhead* fascis* genocid* gestapo heroin
+holocaust incest* junkie junkies klan lynch* marijuana meth molest* morphine narcotic* nazi* opium
+overdos* paedophil* pedophil* racis* rapes raped raping rapist* suicid* swastika* terroris*

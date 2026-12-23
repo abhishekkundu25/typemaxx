@@ -1,0 +1,27 @@
+# Entries SCOWL accepts in lower case that do not belong in a typing list.
+
+# Talk and sounds. The subtitle counts are full of them.
+aah ah aha alright aw aye babe boo bro daddy dude eh gal gee gimme gonna gosh gotta ha heck hey hmm
+huh hush kinda mama mademoiselle mister momma mommy monsieur mum mummy nah oh ok okay outta papa pal
+sis thee thou thy til ugh uh um unto wanna wee whoa woo wow ya yay yeah yep yo yum
+
+# Clippings, foreign particles, stray markup and pieces of split words.
+amp cam chi con cos del der des doc don dos dunno ele hon ins intel las les lam ma mar non pas prof ref rep
+rev sim sol ti tong ups van von wan wen
+
+# Brands.
+android amazon coke dell google jeep jello twitter xerox
+
+# Names of people. A name that is mainly an everyday word ("rose", "grant", "baker") stays.
+bates beck berg bernard billy bob bobby bowman brad brooks carol chamberlain chandler charlie christian
+chuck clement cooper davenport derrick dirk drake eddy fielding fisher frank freeman gore hank harry
+hart hector hicks hogan homer jack jasper jay jean jenny jimmy jock joey john johnny johns josh ken khan
+lea lulu manning maria marge mayo meg mercer mickey mike molly newton nick noel parsons pat patty
+peter peters phoebe randy reeves rick robin rodger roger rogers sally sanders sawyer smith stein stokes
+superman sybil ted terry thatcher timothy tom tony troy trump tucker turner veronica victor warren
+wheeler willy wright
+
+# Places, peoples, faiths, parties, months and feasts: English writes them with a capital.
+afghan antarctic august baptist bologna canton catholic catholics china confederate democrat
+democrats dodgers dutch french guinea japan madras mecca morocco ottoman oxford protestant republican
+republicans roman shanghai soviet soviets surrey thanksgiving wales wellington welsh

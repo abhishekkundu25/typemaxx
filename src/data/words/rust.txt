@@ -1,0 +1,11 @@
+fn let mut pub struct enum impl trait match if else for in while loop return break continue use mod crate self Self super as const static ref move where type unsafe async await dyn extern true false
+-> => :: & &mut &self &str && || == != += ? #[derive(Debug)] #[test] #[cfg(test)] #[inline] ()
+i8 i16 i32 i64 u8 u16 u32 u64 usize isize f32 f64 bool char str String
+Vec Option Some None Result Ok Err Box Rc Arc RefCell Cell Mutex RwLock HashMap HashSet BTreeMap VecDeque Path PathBuf File Duration Ordering
+Copy Clone Debug Display Default Drop Eq PartialEq Ord PartialOrd Hash Iterator IntoIterator From Into AsRef Deref Send Sync Fn FnMut FnOnce Error Read Write Future
+println! print! eprintln! format! vec! panic! assert! assert_eq! assert_ne! todo! unreachable! dbg! write! writeln! matches!
+new from into clone iter iter_mut into_iter collect map filter filter_map flat_map fold enumerate zip chain take skip take_while any all find position sum min max count last next windows copied
+unwrap expect unwrap_or unwrap_or_else unwrap_or_default map_err and_then or_else is_some is_none is_ok is_err as_ref as_mut as_str to_string to_owned to_vec
+push push_str pop insert remove get get_mut contains contains_key entry or_insert or_default len is_empty with_capacity retain sort sort_by sort_by_key split split_whitespace trim lines chars bytes parse starts_with ends_with replace join
+lock read write borrow borrow_mut spawn send recv drop swap default fmt eq hash deref main
+String::new String::from Vec::new Box::new Rc::clone Arc::new HashMap::new std::fs std::io std::env std::collections std::fmt std::mem::swap thread::spawn cargo

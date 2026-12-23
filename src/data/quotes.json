@@ -1,0 +1,632 @@
+[
+  {
+    "text": "It is not down in any map; true places never are.",
+    "author": "Herman Melville",
+    "work": "Moby-Dick",
+    "gutenberg": 2701
+  },
+  {
+    "text": "Nothing great was ever achieved without enthusiasm.",
+    "author": "Ralph Waldo Emerson",
+    "work": "Essays",
+    "gutenberg": 16643
+  },
+  {
+    "text": "We are always getting away from the present moment.",
+    "author": "H. G. Wells",
+    "work": "The Time Machine",
+    "gutenberg": 35
+  },
+  {
+    "text": "How quick come the reasons for approving what we like!",
+    "author": "Jane Austen",
+    "work": "Persuasion",
+    "gutenberg": 105
+  },
+  {
+    "text": "I'm so glad I live in a world where there are Octobers.",
+    "author": "L. M. Montgomery",
+    "work": "Anne of Green Gables",
+    "gutenberg": 45
+  },
+  {
+    "text": "Angels can fly because they can take themselves lightly.",
+    "author": "G. K. Chesterton",
+    "work": "Orthodoxy",
+    "gutenberg": 130
+  },
+  {
+    "text": "Life starts all over again when it gets crisp in the fall.",
+    "author": "F. Scott Fitzgerald",
+    "work": "The Great Gatsby",
+    "gutenberg": 64317
+  },
+  {
+    "text": "Ask yourself whether you are happy, and you cease to be so.",
+    "author": "John Stuart Mill",
+    "work": "Autobiography",
+    "gutenberg": 10378
+  },
+  {
+    "text": "I love to sail forbidden seas, and land on barbarous coasts.",
+    "author": "Herman Melville",
+    "work": "Moby-Dick",
+    "gutenberg": 2701
+  },
+  {
+    "text": "I do not wish them to have power over men; but over themselves.",
+    "author": "Mary Wollstonecraft",
+    "work": "A Vindication of the Rights of Woman",
+    "gutenberg": 3420
+  },
+  {
+    "text": "One half of the world cannot understand the pleasures of the other.",
+    "author": "Jane Austen",
+    "work": "Emma",
+    "gutenberg": 158
+  },
+  {
+    "text": "Nothing is so painful to the human mind as a great and sudden change.",
+    "author": "Mary Shelley",
+    "work": "Frankenstein",
+    "gutenberg": 84
+  },
+  {
+    "text": "Memory, my dear Cecily, is the diary that we all carry about with us.",
+    "author": "Oscar Wilde",
+    "work": "The Importance of Being Earnest",
+    "gutenberg": 844
+  },
+  {
+    "text": "The history of every country begins in the heart of a man or a woman.",
+    "author": "Willa Cather",
+    "work": "O Pioneers!",
+    "gutenberg": 24
+  },
+  {
+    "text": "\"It's a poor sort of memory that only works backwards,\" the Queen remarked.",
+    "author": "Lewis Carroll",
+    "work": "Through the Looking-Glass",
+    "gutenberg": 12
+  },
+  {
+    "text": "What do we live for, if it is not to make life less difficult to each other?",
+    "author": "George Eliot",
+    "work": "Middlemarch",
+    "gutenberg": 145
+  },
+  {
+    "text": "The world will never starve for want of wonders; but only for want of wonder.",
+    "author": "G. K. Chesterton",
+    "work": "Tremendous Trifles",
+    "gutenberg": 8092
+  },
+  {
+    "text": "There are darknesses in life, and there are lights; you are one of the lights.",
+    "author": "Bram Stoker",
+    "work": "Dracula",
+    "gutenberg": 345
+  },
+  {
+    "text": "\"There is nothing more deceptive than an obvious fact,\" he answered, laughing.",
+    "author": "Arthur Conan Doyle",
+    "work": "The Adventures of Sherlock Holmes",
+    "gutenberg": 1661
+  },
+  {
+    "text": "Take nothing on its looks; take everything on evidence. There's no better rule.",
+    "author": "Charles Dickens",
+    "work": "Great Expectations",
+    "gutenberg": 1400
+  },
+  {
+    "text": "You have seen how a man was made a slave; you shall see how a slave was made a man.",
+    "author": "Frederick Douglass",
+    "work": "Narrative of the Life of Frederick Douglass",
+    "gutenberg": 23
+  },
+  {
+    "text": "Our words are giants when they do us an injury, and dwarfs when they do us a service.",
+    "author": "Wilkie Collins",
+    "work": "The Woman in White",
+    "gutenberg": 583
+  },
+  {
+    "text": "I should not talk so much about myself if there were anybody else whom I knew as well.",
+    "author": "Henry David Thoreau",
+    "work": "Walden",
+    "gutenberg": 205
+  },
+  {
+    "text": "I had three chairs in my house; one for solitude, two for friendship, three for society.",
+    "author": "Henry David Thoreau",
+    "work": "Walden",
+    "gutenberg": 205
+  },
+  {
+    "text": "One gets such wholesale returns of conjecture out of such a trifling investment of fact.",
+    "author": "Mark Twain",
+    "work": "Life on the Mississippi",
+    "gutenberg": 245
+  },
+  {
+    "text": "When I play with my cat who knows whether I do not make her more sport than she makes me?",
+    "author": "Michel de Montaigne",
+    "work": "Essays",
+    "gutenberg": 3600
+  },
+  {
+    "text": "It has long been an axiom of mine that the little things are infinitely the most important.",
+    "author": "Arthur Conan Doyle",
+    "work": "The Adventures of Sherlock Holmes",
+    "gutenberg": 1661
+  },
+  {
+    "text": "\"Begin at the beginning,\" the King said gravely, \"and go on till you come to the end: then stop.\"",
+    "author": "Lewis Carroll",
+    "work": "Alice's Adventures in Wonderland",
+    "gutenberg": 11
+  },
+  {
+    "text": "This is the story of what a Woman's patience can endure, and what a Man's resolution can achieve.",
+    "author": "Wilkie Collins",
+    "work": "The Woman in White",
+    "gutenberg": 583
+  },
+  {
+    "text": "When we try to pick out anything by itself, we find it hitched to everything else in the universe.",
+    "author": "John Muir",
+    "work": "My First Summer in the Sierra",
+    "gutenberg": 32540
+  },
+  {
+    "text": "I never travel without my diary. One should always have something sensational to read in the train.",
+    "author": "Oscar Wilde",
+    "work": "The Importance of Being Earnest",
+    "gutenberg": 844
+  },
+  {
+    "text": "There was nothing but land: not a country at all, but the material out of which countries are made.",
+    "author": "Willa Cather",
+    "work": "My Ántonia",
+    "gutenberg": 242
+  },
+  {
+    "text": "Noise proves nothing. Often a hen who has merely laid an egg cackles as if she had laid an asteroid.",
+    "author": "Mark Twain",
+    "work": "Following the Equator",
+    "gutenberg": 2895
+  },
+  {
+    "text": "He felt himself, and did not want to be anyone else. All he wanted now was to be better than before.",
+    "author": "Leo Tolstoy",
+    "work": "Anna Karenina",
+    "gutenberg": 1399
+  },
+  {
+    "text": "All children, except one, grow up. They soon know that they will grow up, and the way Wendy knew was this.",
+    "author": "J. M. Barrie",
+    "work": "Peter Pan",
+    "gutenberg": 16
+  },
+  {
+    "text": "Integrity without knowledge is weak and useless, and knowledge without integrity is dangerous and dreadful.",
+    "author": "Samuel Johnson",
+    "work": "Rasselas",
+    "gutenberg": 652
+  },
+  {
+    "text": "Truth is stranger than fiction, but it is because Fiction is obliged to stick to possibilities; Truth isn't.",
+    "author": "Mark Twain",
+    "work": "Following the Equator",
+    "gutenberg": 2895
+  },
+  {
+    "text": "No man knows till he has suffered from the night how sweet and how dear to his heart and eye the morning can be.",
+    "author": "Bram Stoker",
+    "work": "Dracula",
+    "gutenberg": 345
+  },
+  {
+    "text": "In his blue gardens men and girls came and went like moths among the whisperings and the champagne and the stars.",
+    "author": "F. Scott Fitzgerald",
+    "work": "The Great Gatsby",
+    "gutenberg": 64317
+  },
+  {
+    "text": "Undoubtedly philosophers are in the right, when they tell us that nothing is great or little otherwise than by comparison.",
+    "author": "Jonathan Swift",
+    "work": "Gulliver's Travels",
+    "gutenberg": 829
+  },
+  {
+    "text": "Other places do seem so cramped up and smothery, but a raft don't. You feel mighty free and easy and comfortable on a raft.",
+    "author": "Mark Twain",
+    "work": "Adventures of Huckleberry Finn",
+    "gutenberg": 76
+  },
+  {
+    "text": "In conclusion, it appears to me that nothing can be more improving to a young naturalist, than a journey in distant countries.",
+    "author": "Charles Darwin",
+    "work": "The Voyage of the Beagle",
+    "gutenberg": 944
+  },
+  {
+    "text": "If you have built castles in the air, your work need not be lost; that is where they should be. Now put the foundations under them.",
+    "author": "Henry David Thoreau",
+    "work": "Walden",
+    "gutenberg": 205
+  },
+  {
+    "text": "She had been forced into prudence in her youth, she learned romance as she grew older: the natural sequel of an unnatural beginning.",
+    "author": "Jane Austen",
+    "work": "Persuasion",
+    "gutenberg": 105
+  },
+  {
+    "text": "\"If everybody minded their own business,\" the Duchess said in a hoarse growl, \"the world would go round a deal faster than it does.\"",
+    "author": "Lewis Carroll",
+    "work": "Alice's Adventures in Wonderland",
+    "gutenberg": 11
+  },
+  {
+    "text": "Under certain circumstances there are few hours in life more agreeable than the hour dedicated to the ceremony known as afternoon tea.",
+    "author": "Henry James",
+    "work": "The Portrait of a Lady",
+    "gutenberg": 2833
+  },
+  {
+    "text": "It was one of those March days when the sun shines hot and the wind blows cold: when it is summer in the light, and winter in the shade.",
+    "author": "Charles Dickens",
+    "work": "Great Expectations",
+    "gutenberg": 1400
+  },
+  {
+    "text": "Human felicity is produced not so much by great pieces of good fortune that seldom happen, as by little advantages that occur every day.",
+    "author": "Benjamin Franklin",
+    "work": "Autobiography",
+    "gutenberg": 20203
+  },
+  {
+    "text": "We come and go, but the land is always here. And the people who love it and understand it are the people who own it - for a little while.",
+    "author": "Willa Cather",
+    "work": "O Pioneers!",
+    "gutenberg": 24
+  },
+  {
+    "text": "So convenient a thing is it to be a reasonable creature, since it enables one to find or make a reason for everything one has a mind to do.",
+    "author": "Benjamin Franklin",
+    "work": "Autobiography",
+    "gutenberg": 20203
+  },
+  {
+    "text": "The taste of the usual was like cinders in his mouth, and there were moments when he felt as if he were being buried alive under his future.",
+    "author": "Edith Wharton",
+    "work": "The Age of Innocence",
+    "gutenberg": 541
+  },
+  {
+    "text": "It is in vain to say human beings ought to be satisfied with tranquillity: they must have action; and they will make it if they cannot find it.",
+    "author": "Charlotte Brontë",
+    "work": "Jane Eyre",
+    "gutenberg": 1260
+  },
+  {
+    "text": "I like work: it fascinates me. I can sit and look at it for hours. I love to keep it by me: the idea of getting rid of it nearly breaks my heart.",
+    "author": "Jerome K. Jerome",
+    "work": "Three Men in a Boat",
+    "gutenberg": 308
+  },
+  {
+    "text": "It is a capital mistake to theorise before one has data. Insensibly one begins to twist facts to suit theories, instead of theories to suit facts.",
+    "author": "Arthur Conan Doyle",
+    "work": "The Adventures of Sherlock Holmes",
+    "gutenberg": 1661
+  },
+  {
+    "text": "Isn't it splendid to think of all the things there are to find out about? It just makes me feel glad to be alive - it's such an interesting world.",
+    "author": "L. M. Montgomery",
+    "work": "Anne of Green Gables",
+    "gutenberg": 45
+  },
+  {
+    "text": "\"I like good strong words that mean something,\" replied Jo, catching her hat as it took a leap off her head preparatory to flying away altogether.",
+    "author": "Louisa May Alcott",
+    "work": "Little Women",
+    "gutenberg": 514
+  },
+  {
+    "text": "Little as we know about the way in which we are affected by form, by colour, and light, we do know this, that they have an actual physical effect.",
+    "author": "Florence Nightingale",
+    "work": "Notes on Nursing",
+    "gutenberg": 17366
+  },
+  {
+    "text": "Delight itself, however, is a weak term to express the feelings of a naturalist who, for the first time, has wandered by himself in a Brazilian forest.",
+    "author": "Charles Darwin",
+    "work": "The Voyage of the Beagle",
+    "gutenberg": 944
+  },
+  {
+    "text": "The beautiful spring came; and when Nature resumes her loveliness, the human soul is apt to revive also. My drooping hopes came to life again with the flowers.",
+    "author": "Harriet Jacobs",
+    "work": "Incidents in the Life of a Slave Girl",
+    "gutenberg": 11030
+  },
+  {
+    "text": "There is no better, there is no more open door by which you can enter into the study of natural philosophy, than by considering the physical phenomena of a candle.",
+    "author": "Michael Faraday",
+    "work": "The Chemical History of a Candle",
+    "gutenberg": 14474
+  },
+  {
+    "text": "A ship is not a slave. You must make her easy in a seaway, you must never forget that you owe her the fullest share of your thought, of your skill, of your self-love.",
+    "author": "Joseph Conrad",
+    "work": "The Mirror of the Sea",
+    "gutenberg": 1058
+  },
+  {
+    "text": "There is no intelligence where there is no change and no need of change. Only those animals partake of intelligence that have to meet a huge variety of needs and dangers.",
+    "author": "H. G. Wells",
+    "work": "The Time Machine",
+    "gutenberg": 35
+  },
+  {
+    "text": "Consider the subtleness of the sea; how its most dreaded creatures glide under water, unapparent for the most part, and treacherously hidden beneath the loveliest tints of azure.",
+    "author": "Herman Melville",
+    "work": "Moby-Dick",
+    "gutenberg": 2701
+  },
+  {
+    "text": "Time is but the stream I go a-fishing in. I drink at it; but while I drink I see the sandy bottom and detect how shallow it is. Its thin current slides away, but eternity remains.",
+    "author": "Henry David Thoreau",
+    "work": "Walden",
+    "gutenberg": 205
+  },
+  {
+    "text": "I've dreamt in my life dreams that have stayed with me ever after, and changed my ideas: they've gone through and through me, like wine through water, and altered the colour of my mind.",
+    "author": "Emily Brontë",
+    "work": "Wuthering Heights",
+    "gutenberg": 768
+  },
+  {
+    "text": "Night is a dead monotonous period under a roof; but in the open world it passes lightly, with its stars and dews and perfumes, and the hours are marked by changes in the face of Nature.",
+    "author": "Robert Louis Stevenson",
+    "work": "Travels with a Donkey in the Cevennes",
+    "gutenberg": 535
+  },
+  {
+    "text": "Pause you who read this, and think for a moment of the long chain of iron or gold, of thorns or flowers, that would never have bound you, but for the formation of the first link on one memorable day.",
+    "author": "Charles Dickens",
+    "work": "Great Expectations",
+    "gutenberg": 1400
+  },
+  {
+    "text": "If we had a keen vision and feeling of all ordinary human life, it would be like hearing the grass grow and the squirrel's heart beat, and we should die of that roar which lies on the other side of silence.",
+    "author": "George Eliot",
+    "work": "Middlemarch",
+    "gutenberg": 145
+  },
+  {
+    "text": "It was the sweetest, most mysterious-looking place anyone could imagine. The high walls which shut it in were covered with the leafless stems of climbing roses which were so thick that they were matted together.",
+    "author": "Frances Hodgson Burnett",
+    "work": "The Secret Garden",
+    "gutenberg": 113
+  },
+  {
+    "text": "It was kind of solemn, drifting down the big, still river, laying on our backs looking up at the stars, and we didn't ever feel like talking loud, and it warn't often that we laughed - only a little kind of a low chuckle.",
+    "author": "Mark Twain",
+    "work": "Adventures of Huckleberry Finn",
+    "gutenberg": 76
+  },
+  {
+    "text": "There is an ecstasy that marks the summit of life, and beyond which life cannot rise. And such is the paradox of living, this ecstasy comes when one is most alive, and it comes as a complete forgetfulness that one is alive.",
+    "author": "Jack London",
+    "work": "The Call of the Wild",
+    "gutenberg": 215
+  },
+  {
+    "text": "The world was to me a secret which I desired to divine. Curiosity, earnest research to learn the hidden laws of nature, gladness akin to rapture, as they were unfolded to me, are among the earliest sensations I can remember.",
+    "author": "Mary Shelley",
+    "work": "Frankenstein",
+    "gutenberg": 84
+  },
+  {
+    "text": "\"I see nobody on the road,\" said Alice. \"I only wish I had such eyes,\" the King remarked in a fretful tone. \"To be able to see Nobody! And at that distance, too! Why, it's as much as I can do to see real people, by this light!\"",
+    "author": "Lewis Carroll",
+    "work": "Through the Looking-Glass",
+    "gutenberg": 12
+  },
+  {
+    "text": "Winter comes down savagely over a little town on the prairie. The wind that sweeps in from the open country strips away all the leafy screens that hide one yard from another in summer, and the houses seem to draw closer together.",
+    "author": "Willa Cather",
+    "work": "My Ántonia",
+    "gutenberg": 242
+  },
+  {
+    "text": "Every man alone is sincere. At the entrance of a second person, hypocrisy begins. We parry and fend the approach of our fellow-man by compliments, by gossip, by amusements, by affairs. We cover up our thought from him under a hundred folds.",
+    "author": "Ralph Waldo Emerson",
+    "work": "Essays",
+    "gutenberg": 16643
+  },
+  {
+    "text": "The studio was filled with the rich odour of roses, and when the light summer wind stirred amidst the trees of the garden, there came through the open door the heavy scent of the lilac, or the more delicate perfume of the pink-flowering thorn.",
+    "author": "Oscar Wilde",
+    "work": "The Picture of Dorian Gray",
+    "gutenberg": 174
+  },
+  {
+    "text": "Some books are to be tasted, others to be swallowed, and some few to be chewed and digested; that is, some books are to be read only in parts; others to be read, but not curiously; and some few to be read wholly, and with diligence and attention.",
+    "author": "Francis Bacon",
+    "work": "Essays",
+    "gutenberg": 575
+  },
+  {
+    "text": "As the streets that lead from the Strand to the Embankment are very narrow, it is better not to walk down them arm-in-arm. If you persist, lawyers' clerks will have to make flying leaps into the mud; young lady typists will have to fidget behind you.",
+    "author": "Virginia Woolf",
+    "work": "The Voyage Out",
+    "gutenberg": 144
+  },
+  {
+    "text": "The only gift is a portion of thyself. Thou must bleed for me. Therefore the poet brings his poem; the shepherd, his lamb; the farmer, corn; the miner, a gem; the sailor, coral and shells; the painter, his picture; the girl, a handkerchief of her own sewing.",
+    "author": "Ralph Waldo Emerson",
+    "work": "Essays",
+    "gutenberg": 16643
+  },
+  {
+    "text": "I lingered round them, under that benign sky: watched the moths fluttering among the heath and harebells, listened to the soft wind breathing through the grass, and wondered how any one could ever imagine unquiet slumbers for the sleepers in that quiet earth.",
+    "author": "Emily Brontë",
+    "work": "Wuthering Heights",
+    "gutenberg": 768
+  },
+  {
+    "text": "Seldom, very seldom, does complete truth belong to any human disclosure; seldom can it happen that something is not a little disguised, or a little mistaken; but where, as in this case, though the conduct is mistaken, the feelings are not, it may not be very material.",
+    "author": "Jane Austen",
+    "work": "Emma",
+    "gutenberg": 158
+  },
+  {
+    "text": "One January day, thirty years ago, the little town of Hanover, anchored on a windy Nebraska tableland, was trying not to be blown away. A mist of fine snowflakes was curling and eddying about the cluster of low drab buildings huddled on the gray prairie, under a gray sky.",
+    "author": "Willa Cather",
+    "work": "O Pioneers!",
+    "gutenberg": 24
+  },
+  {
+    "text": "There are plenty of people, in Avonlea and out of it, who can attend closely to their neighbors' business by dint of neglecting their own; but Mrs. Rachel Lynde was one of those capable creatures who can manage their own concerns and those of other folks into the bargain.",
+    "author": "L. M. Montgomery",
+    "work": "Anne of Green Gables",
+    "gutenberg": 45
+  },
+  {
+    "text": "For my part, I travel not to go anywhere, but to go. I travel for travel's sake. The great affair is to move; to feel the needs and hitches of our life more nearly; to come down off this feather-bed of civilisation, and find the globe granite underfoot and strewn with cutting flints.",
+    "author": "Robert Louis Stevenson",
+    "work": "Travels with a Donkey in the Cevennes",
+    "gutenberg": 535
+  },
+  {
+    "text": "Another glorious Sierra day in which one seems to be dissolved and absorbed and sent pulsing onward we know not where. Life seems neither long nor short, and we take no more heed to save time or make haste than do the trees and stars. This is true freedom, a good practical sort of immortality.",
+    "author": "John Muir",
+    "work": "My First Summer in the Sierra",
+    "gutenberg": 32540
+  },
+  {
+    "text": "Because children have abounding vitality, because they are in spirit fierce and free, therefore they want things repeated and unchanged. They always say, \"Do it again\"; and the grown-up person does it again until he is nearly dead. For grown-up people are not strong enough to exult in monotony.",
+    "author": "G. K. Chesterton",
+    "work": "Orthodoxy",
+    "gutenberg": 130
+  },
+  {
+    "text": "Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, \"and what is the use of a book,\" thought Alice \"without pictures or conversations?\"",
+    "author": "Lewis Carroll",
+    "work": "Alice's Adventures in Wonderland",
+    "gutenberg": 11
+  },
+  {
+    "text": "But the effect of her being on those around her was incalculably diffusive: for the growing good of the world is partly dependent on unhistoric acts; and that things are not so ill with you and me as they might have been, is half owing to the number who lived faithfully a hidden life, and rest in unvisited tombs.",
+    "author": "George Eliot",
+    "work": "Middlemarch",
+    "gutenberg": 145
+  },
+  {
+    "text": "Let your boat of life be light, packed with only what you need - a homely home and simple pleasures, one or two friends, worth the name, someone to love and someone to love you, a cat, a dog, and a pipe or two, enough to eat and enough to wear, and a little more than enough to drink; for thirst is a dangerous thing.",
+    "author": "Jerome K. Jerome",
+    "work": "Three Men in a Boat",
+    "gutenberg": 308
+  },
+  {
+    "text": "The Mole had been working very hard all the morning, spring-cleaning his little home. First with brooms, then with dusters; then on ladders and steps and chairs, with a brush and a pail of whitewash; till he had dust in his throat and eyes, and splashes of whitewash all over his black fur, and an aching back and weary arms.",
+    "author": "Kenneth Grahame",
+    "work": "The Wind in the Willows",
+    "gutenberg": 289
+  },
+  {
+    "text": "There is grandeur in this view of life, with its several powers, having been originally breathed by the Creator into a few forms or into one; and that, whilst this planet has gone circling on according to the fixed law of gravity, from so simple a beginning endless forms most beautiful and most wonderful have been, and are being evolved.",
+    "author": "Charles Darwin",
+    "work": "On the Origin of Species",
+    "gutenberg": 2009
+  },
+  {
+    "text": "I was something that lay under the sun and felt it, like the pumpkins, and I did not want to be anything more. I was entirely happy. Perhaps we feel like that when we die and become a part of something entire, whether it is sun and air, or goodness and knowledge. At any rate, that is happiness; to be dissolved into something complete and great.",
+    "author": "Willa Cather",
+    "work": "My Ántonia",
+    "gutenberg": 242
+  },
+  {
+    "text": "The face of the water, in time, became a wonderful book - a book that was a dead language to the uneducated passenger, but which told its mind to me without reserve, delivering its most cherished secrets as clearly as if it uttered them with a voice. And it was not a book to be read once and thrown aside, for it had a new story to tell every day.",
+    "author": "Mark Twain",
+    "work": "Life on the Mississippi",
+    "gutenberg": 245
+  },
+  {
+    "text": "By the side of the river he trotted as one trots, when very small, by the side of a man who holds one spell-bound by exciting stories; and when tired at last, he sat on the bank, while the river still chattered on to him, a babbling procession of the best stories in the world, sent from the heart of the earth to be told at last to the insatiable sea.",
+    "author": "Kenneth Grahame",
+    "work": "The Wind in the Willows",
+    "gutenberg": 289
+  },
+  {
+    "text": "Never in his life had he seen a river before - this sleek, sinuous, full-bodied animal, chasing and chuckling, gripping things with a gurgle and leaving them with a laugh, to fling itself on fresh playmates that shook themselves free, and were caught and held again. All was a-shake and a-shiver - glints and gleams and sparkles, rustle and swirl, chatter and bubble.",
+    "author": "Kenneth Grahame",
+    "work": "The Wind in the Willows",
+    "gutenberg": 289
+  },
+  {
+    "text": "I sit with Shakespeare and he winces not. Across the color line I move arm in arm with Balzac and Dumas, where smiling men and welcoming women glide in gilded halls. From out the caves of evening that swing between the strong-limbed earth and the tracery of the stars, I summon Aristotle and Aurelius and what soul I will, and they come all graciously with no scorn nor condescension.",
+    "author": "W. E. B. Du Bois",
+    "work": "The Souls of Black Folk",
+    "gutenberg": 408
+  },
+  {
+    "text": "Going up that river was like traveling back to the earliest beginnings of the world, when vegetation rioted on the earth and the big trees were kings. An empty stream, a great silence, an impenetrable forest. The air was warm, thick, heavy, sluggish. There was no joy in the brilliance of sunshine. The long stretches of the waterway ran on, deserted, into the gloom of overshadowed distances.",
+    "author": "Joseph Conrad",
+    "work": "Heart of Darkness",
+    "gutenberg": 219
+  },
+  {
+    "text": "It is interesting to contemplate a tangled bank, clothed with many plants of many kinds, with birds singing on the bushes, with various insects flitting about, and with worms crawling through the damp earth, and to reflect that these elaborately constructed forms, so different from each other, and dependent upon each other in so complex a manner, have all been produced by laws acting around us.",
+    "author": "Charles Darwin",
+    "work": "On the Origin of Species",
+    "gutenberg": 2009
+  },
+  {
+    "text": "No one would have believed in the last years of the nineteenth century that this world was being watched keenly and closely by intelligences greater than man's and yet as mortal as his own; that as men busied themselves about their various concerns they were scrutinised and studied, perhaps almost as narrowly as a man with a microscope might scrutinise the transient creatures that swarm and multiply in a drop of water.",
+    "author": "H. G. Wells",
+    "work": "The War of the Worlds",
+    "gutenberg": 36
+  },
+  {
+    "text": "Presently, as I went on, still gaining velocity, the palpitation of night and day merged into one continuous greyness; the sky took on a wonderful deepness of blue, a splendid luminous colour like that of early twilight; the jerking sun became a streak of fire, a brilliant arch, in space; the moon a fainter fluctuating band; and I could see nothing of the stars, save now and then a brighter circle flickering in the blue.",
+    "author": "H. G. Wells",
+    "work": "The Time Machine",
+    "gutenberg": 35
+  },
+  {
+    "text": "Fog everywhere. Fog up the river, where it flows among green aits and meadows; fog down the river, where it rolls defiled among the tiers of shipping and the waterside pollutions of a great (and dirty) city. Fog on the Essex marshes, fog on the Kentish heights. Fog creeping into the cabooses of collier-brigs; fog lying out on the yards and hovering in the rigging of great ships; fog drooping on the gunwales of barges and small boats.",
+    "author": "Charles Dickens",
+    "work": "Bleak House",
+    "gutenberg": 1023
+  },
+  {
+    "text": "And as I sat there brooding on the old, unknown world, I thought of Gatsby's wonder when he first picked out the green light at the end of Daisy's dock. He had come a long way to this blue lawn, and his dream must have seemed so close that he could hardly fail to grasp it. He did not know that it was already behind him, somewhere back in that vast obscurity beyond the city, where the dark fields of the republic rolled on under the night.",
+    "author": "F. Scott Fitzgerald",
+    "work": "The Great Gatsby",
+    "gutenberg": 64317
+  },
+  {
+    "text": "Her pleasure in the walk must arise from the exercise and the day, from the view of the last smiles of the year upon the tawny leaves, and withered hedges, and from repeating to herself some few of the thousand poetical descriptions extant of autumn, that season of peculiar and inexhaustible influence on the mind of taste and tenderness, that season which had drawn from every poet, worthy of being read, some attempt at description, or some lines of feeling.",
+    "author": "Jane Austen",
+    "work": "Persuasion",
+    "gutenberg": 105
+  },
+  {
+    "text": "Whenever I find myself growing grim about the mouth; whenever it is a damp, drizzly November in my soul; whenever I find myself involuntarily pausing before coffin warehouses, and bringing up the rear of every funeral I meet; and especially whenever my hypos get such an upper hand of me, that it requires a strong moral principle to prevent me from deliberately stepping into the street, and methodically knocking people's hats off - then, I account it high time to get to sea as soon as I can.",
+    "author": "Herman Melville",
+    "work": "Moby-Dick",
+    "gutenberg": 2701
+  },
+  {
+    "text": "One of the strange things about living in the world is that it is only now and then one is quite sure one is going to live forever and ever and ever. One knows it sometimes when one gets up at the tender solemn dawn-time and goes out and stands alone and throws one's head far back and looks up and up and watches the pale sky slowly changing and flushing and marvelous unknown things happening until the East almost makes one cry out and one's heart stands still at the strange unchanging majesty of the rising of the sun - which has been happening every morning for thousands and thousands and thousands of years.",
+    "author": "Frances Hodgson Burnett",
+    "work": "The Secret Garden",
+    "gutenberg": 113
+  }
+]

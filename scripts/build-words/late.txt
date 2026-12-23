@@ -1,0 +1,25 @@
+# Good words kept out of the first 1,000. Films and Wikipedia both dwell on war, crime, rank,
+# sport and show business, and these lists are seen too often to dwell on them as well. They
+# keep their place by frequency after that.
+
+# War and crime.
+armed army arrest arrested attack attacked attacks battle blood bomb captured combat command
+commander commanded crime criminal damage dead death deaths defeated defense die died dies dying
+drug drugs enemy fight fighting forces fought gun guns invasion jail kill killed killer killing
+kills military murder murdered navy prison shoot shooting shot soldier soldiers troops victim
+victims violence war wars weapon weapons wounded
+
+# Rank and office.
+bishop captain colonel duke emperor governor king knight lieutenant lord major majesty mayor
+minister officer officers prince princess queen royal saint secretary sergeant sir
+
+# Sport and show business.
+album albums artists award awards baseball basketball champion championship club coach episode
+film filmed films football league movie movies player players premiere season seasons singer squad
+starring studio television tournament tour
+
+# Religion.
+bible church churches god holy pope priest temple
+
+# Ranked too high: the subtitle counts split "won't" and "haven't" into pieces.
+haven won
