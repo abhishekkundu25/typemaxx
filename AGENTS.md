@@ -24,3 +24,7 @@ fettle is a static typing trainer: TypeScript and Vite, no runtime framework. Re
 ## Check
 
 `npm run typecheck && npm run lint && npm test && npm run e2e`. Run `npm run bench` alone, with nothing else running, after touching the stage or adding to the first load. `PORT=5210 npm run e2e` picks another port.
+
+## Publish
+
+Every push to `main` runs lint, unit tests and the build, then publishes `dist/` to GitHub Pages (`.github/workflows/pages.yml`). Browser tests and the benchmark do not run there: run them before pushing.

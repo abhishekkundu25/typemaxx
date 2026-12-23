@@ -2,6 +2,8 @@
 
 A typing trainer that finds the letter combinations that slow you down, then makes you practise exactly those. Everything is a key away: Escape opens one menu with modes, word lists, punctuation, numbers, 18 themes, fonts, carets and key sounds.
 
+**Try it: https://abhishekkundu25.github.io/fettle/**
+
 *To fettle: to trim the rough edges off a casting.*
 
 ![Adapt mode, training six weak combinations](docs/images/adapt.png)
