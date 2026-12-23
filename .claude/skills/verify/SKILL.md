@@ -1,9 +1,9 @@
 ---
 name: verify
-description: "Drive fettle, the typing trainer website, the way a typist does and prove a feature works in seconds. Use after any change to src/, before a commit, and when asked to verify, check or screenshot the app."
+description: "Drive typemaxx, the typing trainer website, the way a typist does and prove a feature works in seconds. Use after any change to src/, before a commit, and when asked to verify, check or screenshot the app."
 ---
 
-# Verify fettle
+# Verify typemaxx
 
 The surface is one web page. It is typed at, and everything else is behind Escape.
 
@@ -31,7 +31,7 @@ Dependencies come from `npm ci`, the browser once from `npx playwright install c
 
 ## Doctor
 
-Runs first in every check: Chromium is installed, and the server serves fettle. When it fails, nothing is driven. Fix what it names and run again.
+Runs first in every check: Chromium is installed, and the server serves typemaxx. When it fails, nothing is driven. Fix what it names and run again.
 
 ## Drive
 
@@ -45,7 +45,7 @@ export default {
 };
 ```
 
-- `open(path, { storage, ...context })` opens a page as a new visitor. `storage` fills fettle's keys: `settings`, `model`, `history`, `custom`. It is written once, so a reload finds what the app stored.
+- `open(path, { storage, ...context })` opens a page as a new visitor. `storage` fills typemaxx's keys: `settings`, `model`, `history`, `custom`. It is written once, so a reload finds what the app stored.
 - `words(page)` gives the words on the test screen. Type them with `page.keyboard.type(text, { delay })`.
 - `shot(page, name)` keeps a picture. `expect` is Playwright's.
 - A page error or a response of 400 or more fails the drive.

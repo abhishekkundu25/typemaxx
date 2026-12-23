@@ -3,7 +3,7 @@ import { type Ms, ms, type PushOutcome, type RunRecord, type WeaknessModel } fro
 import { parseModel } from "./core/weakness.ts";
 import { parseSettings, type Settings } from "./settings/schema.ts";
 
-/** Everything fettle knows about one typist, and the shape of an export file. */
+/** Everything typemaxx knows about one typist, and the shape of an export file. */
 export interface Profile {
   readonly settings: Settings;
   readonly model: WeaknessModel;
@@ -52,9 +52,9 @@ export const parseHistory = (raw: unknown): readonly RunRecord[] =>
   Array.isArray(raw) ? raw.flatMap(parseRun).slice(-KEPT) : [];
 
 export const exportProfile = (profile: Profile): string =>
-  JSON.stringify({ app: "fettle", version: 1, ...profile });
+  JSON.stringify({ app: "typemaxx", version: 1, ...profile });
 
-/** Undefined when the text is not an export of ours. */
+/** Undefined when the text is not an export of ours. Files from when the site was fettle are. */
 export function importProfile(text: string): Profile | undefined {
   let raw: unknown;
   try {
@@ -62,7 +62,8 @@ export function importProfile(text: string): Profile | undefined {
   } catch {
     return undefined;
   }
-  if (!isRecord(raw) || raw.app !== "fettle" || raw.version !== 1) return undefined;
+  if (!isRecord(raw) || raw.version !== 1) return undefined;
+  if (raw.app !== "typemaxx" && raw.app !== "fettle") return undefined;
   return {
     settings: parseSettings(raw.settings),
     model: parseModel(raw.model),

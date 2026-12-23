@@ -1,10 +1,8 @@
-# fettle
+# typemaxx
 
 A typing trainer that finds the letter combinations that slow you down, then makes you practise exactly those. Everything is a key away: Escape opens one menu with modes, word lists, punctuation, numbers, 18 themes, fonts, carets and key sounds.
 
-**Try it: https://abhishekkundu25.github.io/fettle/**
-
-*To fettle: to trim the rough edges off a casting.*
+**Try it: https://abhishekkundu25.github.io/typemaxx/**
 
 ![Adapt mode, training six weak combinations](docs/images/adapt.png)
 
@@ -38,13 +36,13 @@ In the menu, ↑↓ moves, ←→ changes, and typing finds: `1k`, `nord`, `punc
 | time, words, quote | common words against the clock or by number, or a passage from a book |
 | adapt | words around your weakest combinations, then an ordinary text, in turns. When nothing stands out it says so and gives ordinary text |
 | push | words with a marker 2 wpm above your recent speed. Stay ahead of it and do not mind the mistakes. You get three tries at the same words, then an easy run |
-| custom | your own text or code, a passage at a time. fettle remembers where you were |
+| custom | your own text or code, a passage at a time. typemaxx remembers where you were |
 
 On the weak spots screen, pick any combination to drill only that.
 
 ## How it learns
 
-After each run, fettle looks at every letter, pair and triple you typed (a *gram*) and updates two numbers: how often you miss it and how long it takes you.
+After each run, typemaxx looks at every letter, pair and triple you typed (a *gram*) and updates two numbers: how often you miss it and how long it takes you.
 
 - Only your first try at each letter counts. Pauses over 1.5 seconds do not count as slowness.
 - A gram is compared with *your* typical gram of the same length, so the list means something at any speed.

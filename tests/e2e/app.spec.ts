@@ -300,7 +300,7 @@ test("the parts of the summary open the menu on their setting", async ({ page })
 });
 
 test("the credits open in a new tab from the footer and from the menu", async ({ page }) => {
-  const url = "https://github.com/abhishekkundu25/fettle#credits";
+  const url = "https://github.com/abhishekkundu25/typemaxx#credits";
   await page
     .context()
     .route("https://github.com/**", (route) => route.fulfill({ body: "credits" }));
@@ -390,7 +390,7 @@ test("data goes out to a file, is erased after a second ask, and comes back", as
     mimeType: "application/json",
     buffer: Buffer.from("{}"),
   });
-  await expect(page.locator(".app-notice")).toContainText("not a fettle export");
+  await expect(page.locator(".app-notice")).toContainText("not a typemaxx export");
   expect(await runs()).toBe(1);
 });
 

@@ -12,7 +12,7 @@ interface ScreenOptions {
   readonly onKey: (event: KeyboardEvent) => void;
 }
 
-const TAG = "fettle-screen";
+const TAG = "typemaxx-screen";
 
 class ScreenElement extends HTMLElement {
   graceMs = 0;

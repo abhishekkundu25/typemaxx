@@ -15,7 +15,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const at = (path) => fileURLToPath(new URL(path, import.meta.url));
-const CACHE = at("../node_modules/.cache/fettle-words/");
+const CACHE = at("../node_modules/.cache/typemaxx-words/");
 const OUT = at("../src/data/");
 const USAGE = at("../src/core/usage-table.ts");
 

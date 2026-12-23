@@ -96,7 +96,7 @@ async function doctor(url) {
     throw new Error("Chromium is missing: npx playwright install chromium");
   }
   const page = await (await fetch(`${url}/`)).text();
-  if (!page.includes("<title>fettle</title>")) throw new Error(`${url} does not serve fettle`);
+  if (!page.includes("<title>typemaxx</title>")) throw new Error(`${url} does not serve typemaxx`);
 }
 
 /** What a drive gets: pages with a clean storage of their own, and a place for its pictures. */
@@ -107,7 +107,7 @@ async function drive(name, browser, url) {
   mkdirSync(evidence, { recursive: true });
   const contexts = [];
   const problems = [];
-  /** Opens a path as a new visitor. `storage` is what fettle's own keys held, without the prefix. */
+  /** Opens a path as a new visitor. `storage` is what typemaxx's own keys held, without the prefix. */
   const open = async (path = "/", { storage = {}, ...options } = {}) => {
     const context = await browser.newContext({
       viewport: { width: 1280, height: 800 },

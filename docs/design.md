@@ -1,6 +1,6 @@
 # Design
 
-fettle: to trim the rough edges off a casting. The site finds the rough edges in your typing and files them down.
+typemaxx finds the rough edges in your typing and files them down. Until version 0.3 it was called fettle, which is to trim the rough edges off a casting. The name is loud and the page stays quiet: only the name is a joke.
 
 ## The idea
 

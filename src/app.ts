@@ -39,7 +39,7 @@ const TEXT_KEYS: readonly SettingKey[] = [
 const WORST = 5;
 const DRILL_WORDS = 50;
 const NOTICE_MS = 5000;
-const CREDITS = "https://github.com/abhishekkundu25/fettle#credits";
+const CREDITS = "https://github.com/abhishekkundu25/typemaxx#credits";
 /** Below this the keys were mashed, and would teach the model nonsense. */
 const COUNTS_FROM = 0.5;
 const FROM_SETTINGS: Source = { kind: "settings" };
@@ -73,6 +73,7 @@ function labelOf(source: Source, s: Settings, text: TestText): string {
 }
 
 export function startApp(root: HTMLElement): void {
+  // The site was called fettle. What earlier visits stored is under that name, so it stays.
   const settings = createSavedStore("fettle:settings", parseSettings);
   const model = createSavedStore("fettle:model", parseModel);
   const history = createSavedStore("fettle:history", parseHistory);
@@ -118,7 +119,7 @@ export function startApp(root: HTMLElement): void {
     h(
       "header",
       { class: "app-head app-chrome" },
-      button("app-name", () => begin(FROM_SETTINGS), "fettle"),
+      button("app-name", () => begin(FROM_SETTINGS), "typemaxx"),
       notice,
     ),
     view,
@@ -406,7 +407,7 @@ export function startApp(root: HTMLElement): void {
     else {
       say(
         stillLearning(ranked)
-          ? "No weak spots yet. Every run teaches fettle more, so type a few first."
+          ? "No weak spots yet. Every run teaches typemaxx more, so type a few first."
           : "Nothing stands out right now, so there is nothing to drill.",
       );
       begin(FROM_SETTINGS);
@@ -464,7 +465,7 @@ export function startApp(root: HTMLElement): void {
       new Blob([exportProfile(profile)], { type: "application/json" }),
     );
     const day = new Date().toISOString().slice(0, 10);
-    h("a", { href: url, download: `fettle-${day}.json` }).click();
+    h("a", { href: url, download: `typemaxx-${day}.json` }).click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
@@ -472,7 +473,7 @@ export function startApp(root: HTMLElement): void {
     const picker = h("input", { type: "file", accept: ".json,application/json" });
     picker.addEventListener("change", async () => {
       const profile = importProfile((await picker.files?.[0]?.text()) ?? "");
-      if (!profile) return say("That file is not a fettle export. Nothing was changed.");
+      if (!profile) return say("That file is not a typemaxx export. Nothing was changed.");
       model.set(profile.model);
       history.set(profile.history);
       custom.set(profile.custom);
@@ -540,7 +541,7 @@ export function startApp(root: HTMLElement): void {
   dress(settings.get());
   begin(FROM_SETTINGS);
   if (history.get().length === 0) {
-    notice.textContent = "Just type. fettle learns which letters slow you down.";
+    notice.textContent = "Just type. typemaxx learns which letters slow you down.";
   }
   // Adapt and drill search the widest list. Fetch it while nothing else is going on.
   const idle = window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 1000));

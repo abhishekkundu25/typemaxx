@@ -118,7 +118,7 @@ export function createResults(options: ResultsOptions): HTMLElement {
       ? h(
           "p",
           { class: "results-unlearned" },
-          "fettle did not learn from this run. Mistakes are part of a push, so your weak spots stay as they were.",
+          "typemaxx did not learn from this run. Mistakes are part of a push, so your weak spots stay as they were.",
         )
       : learning(options, weakest),
     h(

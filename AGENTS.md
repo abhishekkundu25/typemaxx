@@ -1,6 +1,6 @@
 # AGENTS.md
 
-fettle is a static typing trainer: TypeScript and Vite, no runtime framework. Read `docs/design.md` before changing anything visible.
+typemaxx (called fettle until version 0.3) is a static typing trainer: TypeScript and Vite, no runtime framework. Read `docs/design.md` before changing anything visible.
 
 ## Where things live
 

@@ -2,7 +2,7 @@ import { WORDS } from "../../../../src/core/text.fixture.ts";
 import { seeded, typeAs } from "../../../../src/core/weakness.fixture.ts";
 import { EMPTY_MODEL, learn } from "../../../../src/core/weakness.ts";
 
-/** What fettle knows after a typist's first 20 runs of 50 words. */
+/** What typemaxx knows after a typist's first 20 runs of 50 words. */
 function past(typist) {
   const random = seeded(4);
   let model = EMPTY_MODEL;

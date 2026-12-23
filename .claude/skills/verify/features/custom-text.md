@@ -1,6 +1,6 @@
 # Custom text
 
-A page to paste a text or code into. fettle types it back a passage at a time and remembers the place.
+A page to paste a text or code into. typemaxx types it back a passage at a time and remembers the place.
 
 ## Sub-features
 

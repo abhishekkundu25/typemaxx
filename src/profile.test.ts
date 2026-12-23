@@ -25,13 +25,21 @@ test("an export comes back as it was", () => {
   expect(importProfile(exportProfile(profile))).toEqual(profile);
 });
 
-test("an export from before custom texts still imports", () => {
+test("an export from fettle, before custom texts, still imports", () => {
   const old = { app: "fettle", version: 1, settings: DEFAULTS, model: EMPTY_MODEL, history: [] };
   expect(importProfile(JSON.stringify(old))?.custom).toEqual(NO_CUSTOM);
 });
 
 test("files that are not ours are refused", () => {
-  for (const text of ["", "nope", "null", "[]", "{}", '{"app":"fettle","version":9}']) {
+  for (const text of [
+    "",
+    "nope",
+    "null",
+    "[]",
+    "{}",
+    '{"app":"typemaxx","version":9}',
+    '{"app":"other","version":1}',
+  ]) {
     expect(importProfile(text)).toBeUndefined();
   }
 });
