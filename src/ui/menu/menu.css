@@ -174,9 +174,6 @@
 }
 .menu-actions .menu-label {
   flex: 1;
-}
-/* Only the question an action asks is long enough to need a second line. */
-.menu-actions .menu-row:not([data-asking]) .menu-label {
   white-space: nowrap;
 }
 .menu-options {
@@ -267,6 +264,8 @@
 }
 .menu-row[data-asking] .menu-label {
   color: var(--error);
+  /* The question is longer than any label. */
+  white-space: normal;
 }
 
 /* Two columns: what a test is on the left, how it feels on the right, actions under both. */

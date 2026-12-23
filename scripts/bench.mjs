@@ -3,7 +3,7 @@
  * npm run bench. Exits 1 when a budget is broken.
  *
  * Keystroke time runs from the first listener of `beforeinput` to the last, which is all of our
- * script for a key: session, letters, caret, sound off, drawn keyboard on.
+ * script for a key: session, letters, caret, sound off, drawn keyboard on, pace marker running.
  */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -107,7 +107,12 @@ try {
     await page.addInitScript(() => {
       localStorage.setItem(
         "fettle:settings",
-        JSON.stringify({ mode: "words", count: 100, keyboard: true }),
+        JSON.stringify({ mode: "push", count: 100, keyboard: true }),
+      );
+      const run = { when: 1, label: "words 100, english", accuracy: 1, consistency: 1 };
+      localStorage.setItem(
+        "fettle:history",
+        JSON.stringify([{ ...run, wpm: 80, raw: 80, duration: 60_000 }]),
       );
       const spent = [];
       let from = 0;
@@ -150,6 +155,7 @@ try {
     const right = await page.locator(".stage-ok").count();
     const spent = await page.evaluate(() => window.spent);
     if (spent.length !== KEYS || right === 0) throw new Error("the keys did not reach the stage");
+    if ((await page.locator(".stage-marker").count()) !== 1) throw new Error("no marker ran");
     spent.sort((a, b) => a - b);
     p95s.push(spent[Math.floor(KEYS * 0.95)]);
     maxima.push(spent.at(-1));

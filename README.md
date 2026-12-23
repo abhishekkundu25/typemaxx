@@ -8,6 +8,8 @@ A typing trainer that finds the letter combinations that slow you down, then mak
 
 ![Adapt mode, training six weak combinations](docs/images/adapt.png)
 
+![Push mode, with the marker ahead of the caret](docs/images/push.png)
+
 ![The Escape menu in the ultramarine theme](docs/images/menu.png)
 
 ## Run it
@@ -25,13 +27,20 @@ npm run preview    # serve dist/ locally
 |---|---|
 | any letter | starts the test |
 | Esc | opens and closes the menu, on every screen |
-| Tab | restarts, or starts the next test from the results |
+| Tab | restarts, or starts what the results say comes next |
 | T, R, W on the results | practise your weak spots, repeat the same words, open weak spots |
 | Shift+Tab | leaves a drill |
 
-In the menu, ↑↓ moves, ←→ changes, and typing finds: `1k`, `nord`, `punct`, `adapt`.
+In the menu, ↑↓ moves, ←→ changes, and typing finds: `1k`, `nord`, `punct`, `adapt`, `paste`.
 
-**Modes:** time, words, quote and adapt. Adapt builds its text around your weakest combinations. On the weak spots screen, pick any combination to drill only that.
+| Mode | What you type |
+|---|---|
+| time, words, quote | common words against the clock or by number, or a passage from a book |
+| adapt | words around your weakest combinations, then an ordinary text, in turns. When nothing stands out it says so and gives ordinary text |
+| push | words with a marker 2 wpm above your recent speed. Stay ahead of it and do not mind the mistakes. You get three tries at the same words, then an easy run |
+| custom | your own text or code, a passage at a time. fettle remembers where you were |
+
+On the weak spots screen, pick any combination to drill only that.
 
 ## How it learns
 
@@ -40,26 +49,31 @@ After each run, fettle looks at every letter, pair and triple you typed (a *gram
 - Only your first try at each letter counts. Pauses over 1.5 seconds do not count as slowness.
 - A gram is compared with *your* typical gram of the same length, so the list means something at any speed.
 - Cost is the extra time per occurrence: the slowness, plus the miss rate times what a miss costs to fix. With little evidence it is pulled towards typical, so one slip does not top the list.
+- A gram is a weak spot only when luck does not explain it: the more grams compete, the more evidence one of them needs.
+- The weak spot that costs you most time in everyday English comes first, so a common pair beats a rare triple.
 - Recent runs count more. As a gram gets easier it cools down and adapt moves on.
 - When a pair is the real problem, its letters and the triples around it are left out: you train "th", not "h", "the" and "oth".
-- Runs with more misses than hits are shown but not learned.
+- Runs with more misses than hits are shown but not learned. Push runs are not learned either: their mistakes were invited.
 
-Your data stays in your browser's storage. Export, import and erase are in the menu.
+What the evidence says about typing practice, and where it is thin: [docs/research/typing-practice.md](docs/research/typing-practice.md).
+
+Your data, your own text included, stays in your browser's storage. Export, import and erase are in the menu.
 
 ## Checks
 
 ```sh
+node .claude/skills/verify/scripts/verify.mjs --all   # a few seconds, while you work
 npm run typecheck && npm run lint && npm test
 npx playwright install chromium   # once
 npm run e2e
 npm run bench                     # speed budgets on the production build
 ```
 
-Benchmark on an Apple silicon Mac with 12 cores, headless Chromium, 5 runs of 300 keys: 95% of keys take at most 0.3 ms of script, the slowest 0.5 ms. First load is 28 KB of JavaScript, gzipped.
+Benchmark on an Apple silicon Mac with 12 cores, headless Chromium, 5 runs of 300 keys: 95% of keys take at most 0.3 ms of script, the slowest 0.5 ms. First load is 36 KB of JavaScript, gzipped.
 
 ## Credits
 
-- The English word lists are adapted from [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave and are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). They also draw on [wikipedia-word-frequency](https://github.com/IlyaSemenov/wikipedia-word-frequency) and [SCOWL](http://wordlist.aspell.net/). Changes and full notices: [src/data/SOURCES.md](src/data/SOURCES.md).
+- The English word lists, and the table of how often each combination occurs, are adapted from [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave and are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). They also draw on [wikipedia-word-frequency](https://github.com/IlyaSemenov/wikipedia-word-frequency) and [SCOWL](http://wordlist.aspell.net/). Changes and full notices: [src/data/SOURCES.md](src/data/SOURCES.md).
 - Quotes come from books in the public domain in the United States, checked against Project Gutenberg.
 - Fonts: Spline Sans, Spline Sans Mono, JetBrains Mono, IBM Plex Mono and Commit Mono, all under the SIL Open Font License, packaged by Fontsource.
 - The nord, dracula, gruvbox, catppuccin, rosé pine, tokyo night, solarized and github themes follow those projects' palettes, adjusted for contrast.

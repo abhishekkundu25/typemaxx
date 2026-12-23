@@ -24,14 +24,15 @@ Spline Sans for the interface, Spline Sans Mono for the words. They are one fami
 
 - The caret and the scrolling lines follow a spring (`src/ui/stage/glide.ts`) that keeps its speed when the next key comes, so steady typing is one steady glide. It never passes the letter, is there within 170 ms of the last key, and stays within two letters even at 200 words a minute. Only `transform` moves.
 - A typed letter changes at once: it takes the caret's colour and cools to `--text` behind it in 420 ms. Wrong letters do not cool, they are red and stay red.
-- "Smooth typing" off, or reduced motion, turns all of that off together.
+- The pace marker is a tint of `--text` behind one letter: no edge, no hue, because the accent is the caret and amber is heat. It moves evenly, never scrolls the words, and is clipped with its line. A tick above the letter was tried and read as an accent on it.
+- "Smooth typing" off, or reduced motion, turns all of that off together, and the marker steps from letter to letter.
 - Screens change with one short move (fade plus at most 8px, `--calm`, `--out`). Results may take one longer moment: the chart line draws in and the speed is already readable while it does.
 - Nothing loops, except the caret's blink while waiting.
 - `prefers-reduced-motion` removes movement and keeps every state readable.
 
 ## Floors
 
-- 4.5:1 for `--sub`, `--accent`, `--error` and `--hot` on `--bg`; 7:1 for `--text`. A test holds every theme to it.
+- 4.5:1 for `--sub`, `--accent`, `--error` and `--hot` on `--bg`; 7:1 for `--text`. A test holds every theme to it. The one letter under the pace marker may fall below, to 3.7:1 at worst, for the moment the marker is on it.
 - Colour is never the only signal: errors are underlined too, heat is accompanied by a number or position.
 - Works from 360px wide. No horizontal page scroll. Visible focus everywhere.
 - British English in copy ("practise" is the verb, "practice" the noun).
