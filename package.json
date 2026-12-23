@@ -1,0 +1,33 @@
+{
+  "name": "fettle",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "bench": "node scripts/bench.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "happy-dom": "^21.0.4",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/spline-sans": "^5.3.1",
+    "@fontsource-variable/spline-sans-mono": "^5.3.1",
+    "@fontsource/commit-mono": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2"
+  }
+}

@@ -1,0 +1,35 @@
+# Design
+
+fettle: to trim the rough edges off a casting. The site finds the rough edges in your typing and files them down.
+
+## The idea
+
+One idea carries the whole interface: **heat is weakness**. A gram you fumble runs hot. Practise it and it cools to the colour of ordinary text. The same scale (`--heat` 0..1 → `--heat-color`) colours the target grams in the words you are about to type, the keys on the drawn keyboard, the bars on the weak spots screen and the before/after on the results. Heat colour is never used for anything else, and errors have their own colour.
+
+The default theme, Quench, is hot metal going into cold water: deep teal ground, coral caret, amber heat.
+
+## Voice of the page
+
+- **Typing is the page.** On the test screen there are the words, a one-line summary of the current test above them, and the key hints at the bottom. From the first key until the end or a mouse move, everything but the words, caret and live numbers fades out.
+- **Keyboard first.** Every action has a key, and the key is shown where the action is. A mouse works everywhere too.
+- **Large type does the work.** Hierarchy comes from size and from `--text` against `--sub`, in two weights (400 and 600). No boxes around things that spacing already groups. No card grids, badges, gradients, glows, glass or drop shadows; the menu is the only floating surface.
+- **Sentence case or lower case, plain verbs.** Labels are what the thing is: "accuracy", "weak spots", "practise these". No tracked-out capitals, no eyebrow labels, no decorative icons, no emoji, no exclamation marks.
+- **Numbers use tabular figures** (`font-variant-numeric: tabular-nums`) and never shift the layout as they change.
+
+## Type
+
+Spline Sans for the interface, Spline Sans Mono for the words. They are one family, so the typed text and the page around it agree. The typing font and size are settings; use `--font-type` and `--type-size` for anything the user types and for every gram shown as a gram.
+
+## Motion
+
+- The caret glides on `transform` only. It must arrive before the next key: 80 to 100 ms, ease-out.
+- Screens change with one short move (fade plus at most 8px, `--calm`, `--out`). Results may take one longer moment: the chart line draws in and the speed is already readable while it does.
+- Nothing loops, except the caret's blink while waiting.
+- `prefers-reduced-motion` removes movement and keeps every state readable.
+
+## Floors
+
+- 4.5:1 for `--sub`, `--accent`, `--error` and `--hot` on `--bg`; 7:1 for `--text`. A test holds every theme to it.
+- Colour is never the only signal: errors are underlined too, heat is accompanied by a number or position.
+- Works from 360px wide. No horizontal page scroll. Visible focus everywhere.
+- British English in copy ("practise" is the verb, "practice" the noun).

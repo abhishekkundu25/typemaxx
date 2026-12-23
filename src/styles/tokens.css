@@ -1,0 +1,49 @@
+/* The seven theme colours arrive on <html> from applyAppearance. The values here are the
+   default theme, so the first paint is right before any script runs. */
+:root {
+  --bg: #0f2b2f;
+  --raise: #16383c;
+  --sub: #75a09f;
+  --text: #eaf3ee;
+  --accent: #ff9a76;
+  --error: #ff6b81;
+  --hot: #ffb03a;
+
+  --line: color-mix(in oklab, var(--sub) 28%, transparent);
+  --wash: color-mix(in oklab, var(--text) 7%, transparent);
+  /* Heat: set --heat (0..1) on an element and use --heat-color. Cold is sub, worst is hot. */
+  --heat: 0;
+
+  --font-ui: "Spline Sans Variable", system-ui, sans-serif;
+  --font-type: "Spline Sans Mono Variable", ui-monospace, monospace;
+  --type-size: 1.75rem;
+
+  --fs-s: 0.8125rem;
+  --fs-m: 0.9375rem;
+  --fs-l: 1.25rem;
+  --fs-xl: 2rem;
+  --fs-hero: clamp(4.5rem, 14vw, 9rem);
+
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2.5rem;
+  --s7: 4rem;
+  --gutter: clamp(1rem, 4vw, 3rem);
+  --measure: 60rem;
+
+  --r-s: 4px;
+  --r-m: 10px;
+
+  /* Everything that appears uses --out. Nothing the typist waits for is slower than --quick. */
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  --quick: 120ms;
+  --calm: 320ms;
+}
+
+.heat,
+[style*="--heat"] {
+  --heat-color: color-mix(in oklab, var(--hot) calc(var(--heat) * 100%), var(--sub));
+}
