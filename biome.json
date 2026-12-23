@@ -5,7 +5,8 @@
       "!dist",
       "!src/data/words",
       "!test-results",
-      "!playwright-report"
+      "!playwright-report",
+      "!**/*.md"
     ]
   },
   "formatter": {
