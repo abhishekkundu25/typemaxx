@@ -4,8 +4,8 @@
 
 **Blocked by:** 02, 03, 04, 05, 06
 
-**Status:** ready
+**Status:** done
 
-- [ ] End-to-end tests on the real page: first run, results, train, drill from weak spots, esc from every screen, settings persist, export and import, erase, blocked storage
-- [ ] `npm run bench` checks the budgets in the spec on the production build
-- [ ] A look at every screen in several themes and widths, and the rough edges fixed
+- [x] End-to-end tests on the real page: first run, results, train, drill from weak spots, esc from every screen, settings persist, export and import, erase, blocked storage
+- [x] `npm run bench` checks the budgets in the spec on the production build
+- [x] A look at every screen in several themes and widths, and the rough edges fixed

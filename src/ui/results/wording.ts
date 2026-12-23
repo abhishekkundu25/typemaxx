@@ -63,20 +63,6 @@ export function standingWords(s: Standing): string {
 
 // ── Weak spots ───────────────────────────────────────────────────────────────
 
-export const isWeak = (spot: WeakSpot): boolean => spot.heat > 0 && spot.drag >= 1;
-
-/** The worst spots that are not just a piece of, or a wrapper around, one already taken. */
-export function worst(spots: readonly WeakSpot[], count: number): readonly WeakSpot[] {
-  const taken: WeakSpot[] = [];
-  for (const spot of spots) {
-    if (taken.length === count) break;
-    if (!isWeak(spot)) continue;
-    if (taken.some((t) => t.gram.includes(spot.gram) || spot.gram.includes(t.gram))) continue;
-    taken.push(spot);
-  }
-  return taken;
-}
-
 export type Movement =
   /** Still without enough evidence to rank. */
   | { readonly kind: "unknown" }

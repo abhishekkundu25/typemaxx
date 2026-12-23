@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
 Rules of the session:
 - Letters past the end of a word are extras, at most 8. Space with nothing typed in the word is ignored; space inside a word skips the rest, which counts as missed.
@@ -21,8 +21,8 @@ Rules of the stage:
 - The live line shows time left or words done, and speed, updated at most 4 times a second. It respects `live`, `caret`, `glide`.
 - Leaves Tab and Escape alone: the app owns them.
 
-- [ ] Session tests cover each rule above, including erase across words, extras cap and both endings
-- [ ] Metrics tests on hand-computed runs: perfect, with corrections, with skipped letters, under one second, empty
-- [ ] `tests/e2e/stage.spec.ts` on a harness page: type a text to the end, mistakes and backspace, option-delete, line scroll, clock end, refocus on key, caret lands on the measured letter, pause ignores keys
-- [ ] A Playwright check records no forced layout in ordinary keystrokes (count calls to layout-reading getters, or trace)
-- [ ] Looks right at 360, 768 and 1440 px
+- [x] Session tests cover each rule above, including erase across words, extras cap and both endings
+- [x] Metrics tests on hand-computed runs: perfect, with corrections, with skipped letters, under one second, empty
+- [x] `tests/e2e/stage.spec.ts` on a harness page: type a text to the end, mistakes and backspace, option-delete, line scroll, clock end, refocus on key, caret lands on the measured letter, pause ignores keys
+- [x] A Playwright check records no forced layout in ordinary keystrokes (count calls to layout-reading getters, or trace)
+- [x] Looks right at 360, 768 and 1440 px

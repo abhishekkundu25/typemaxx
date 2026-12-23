@@ -1,9 +1,10 @@
 import "../screen.css";
 import "./insights.css";
 import type { Gram, RunRecord, WeakSpot } from "../../core/types.ts";
+import { pinpoint } from "../../core/weakness.ts";
 import { button, h, key } from "../dom.ts";
 import { createKeyboard } from "../keyboard/keyboard.ts";
-import { gapWords, missShare, plural, whole, worst } from "../results/wording.ts";
+import { gapWords, missShare, plural, whole } from "../results/wording.ts";
 import { createScreen } from "../screen.ts";
 import { createHistory } from "./history-view.ts";
 import { rowStep } from "./row-step.ts";
@@ -37,7 +38,7 @@ export function createInsights(options: InsightsOptions): HTMLElement {
   const { spots, history, onDrill, onBack } = options;
   const [first] = spots;
   const byGram = new Map(spots.map((s) => [s.gram as string, s]));
-  const quick = worst(spots, QUICK_PICK).map((s) => s.gram);
+  const quick = pinpoint(spots, QUICK_PICK).map((s) => s.gram);
   const picked = new Set<Gram>();
   /** The option drawn for each gram. Long lists add theirs as they are revealed. */
   const drawn = new Map<Gram, HTMLElement>();
@@ -312,7 +313,7 @@ export function createInsights(options: InsightsOptions): HTMLElement {
 
   // ── The page ──
 
-  const worstLetters = worst(letters, 3);
+  const worstLetters = pinpoint(letters, 3);
   main.append(
     h(
       "section",

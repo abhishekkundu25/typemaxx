@@ -21,3 +21,23 @@ Spec: [typing-trainer](../../specs/typing-trainer.md). Design: [design](../../de
 
 ## Departures from the plan
 
+- **Repo location.** Started in a scratch folder, moved to `~/repos/fettle` at the maintainer's request before the first commit.
+- **01.** The wave found that Playwright's browser build was not installed. It is a setup step in the README now.
+- **02.** Keystroke timing moved from the browser tests to `npm run bench`: it failed under parallel load. The layout-read check stays a test, with the trace recorder off, because the recorder itself reads scroll positions in the page.
+- **02.** Opening the menu during a run drops the run. The same words wait when it closes.
+- **03, 06.** Two definitions of "worst" met at integration. Adapt could train "h" when only "th" was slow, and results could show "the" where adapt trained "th". `pinpoint` in the core replaced both.
+- **03.** The first text made after a page load can take about 6 ms, over the 5 ms in the ticket; the median is 3 ms. It runs while no one is typing.
+- **05.** Filtering dims rows that do not match instead of hiding them, except on narrow screens, so nothing jumps.
+- **06.** Changes under 3% count as "no change". `h`, `button` and `createScreen` moved to `src/ui/`.
+- **07.** Runs with more misses than hits are shown but neither kept nor learned. Changes in one tab reach the others.
+
+## Validation at close
+
+| Check | Result |
+|---|---|
+| Typecheck, lint | clean |
+| Unit tests | 236 passed |
+| Browser tests, Chromium | 101 passed |
+| First-load JavaScript | 27.2 KB gzipped, budget 45. Limited by our own code: there is no framework |
+| Keystroke script, 5 runs of 300 keys | p95 0.2 to 0.3 ms, budget 1. Slowest 0.5 ms, budget 8. The timer's 0.1 ms step is a large part of the reading |
+| Learning, production build, simulated typist weak at six grams | all six named after three runs of 100 words, no others |

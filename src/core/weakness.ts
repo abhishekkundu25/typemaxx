@@ -29,6 +29,15 @@ const HALF_HEAT = 0.5;
 /** Pairs a run must share with the model before it can say how fast today is. */
 const MIN_SHARED_PAIRS = 15;
 
+/** Cooler than this is noise, not a weakness. */
+const MIN_HEAT = 0.1;
+/** Ranked grams looked at when pinpointing: room for many triples that repeat one weak pair. */
+const CANDIDATES = 30;
+/** A longer gram this much worse than one inside it is a weakness of its own. */
+const CLEARLY_WORSE = 1.3;
+/** A gram met inside a longer one more often than this cannot be told apart from it. */
+const INSEPARABLE = 2 / 3;
+
 const LENGTHS = [1, 2, 3] as const;
 
 const FINGERS = [
@@ -89,6 +98,61 @@ export function rank(
     spots.push({ gram: key as Gram, heat, stat, drag: ms(drag) });
   }
   return spots.sort((a, b) => b.drag - a.drag || b.stat.seen - a.stat.seen).slice(0, options.limit);
+}
+
+/**
+ * The few weaknesses behind a ranking, worst first. One slow pair drags its letters and every
+ * triple around it up the ranking; this names the pair and leaves the rest out.
+ */
+export function pinpoint(
+  ranked: readonly WeakSpot[],
+  limit: number,
+  eligible: (gram: Gram) => boolean = () => true,
+): readonly WeakSpot[] {
+  let chosen: WeakSpot[] = [];
+  let considered = 0;
+  for (const spot of ranked) {
+    if (spot.heat < MIN_HEAT || considered === CANDIDATES) break;
+    // Worst first, so a longer gram met after its part is no worse than the part alone.
+    if (chosen.some((c) => spot.gram.includes(c.gram))) continue;
+    if (!eligible(spot.gram)) continue;
+    considered++;
+    const longer = chosen.filter((c) => c.gram.includes(spot.gram));
+    const share = (c: WeakSpot) => c.stat.seen / spot.stat.seen;
+    if (longer.length > 0) {
+      // Is it hard in other company too? If not, the longer gram is the weakness, and this one
+      // only looks slow because it is mostly met there: "h" when "th" is what is hard.
+      const elsewhere = dragElsewhere(spot, longer, ranked);
+      const explained = longer.reduce((sum, c) => sum + c.drag * share(c), 0);
+      if (elsewhere === undefined ? explained > spot.drag / 2 : elsewhere < spot.drag / 2) continue;
+    }
+    // As bad, and met elsewhere: it is the cause, so it takes the slot of the longer one.
+    const caused = longer.filter(
+      (c) => c.drag < CLEARLY_WORSE * spot.drag && share(c) < INSEPARABLE,
+    );
+    chosen = [...chosen.filter((c) => !caused.includes(c)), spot];
+  }
+  return chosen.sort((a, b) => b.drag - a.drag).slice(0, limit);
+}
+
+/** Mean drag of the next longer grams that hold this one, apart from the one it is met in most. */
+function dragElsewhere(
+  { gram: part }: WeakSpot,
+  longer: readonly WeakSpot[],
+  ranked: readonly WeakSpot[],
+): number | undefined {
+  const home = longer.reduce((a, b) => (b.stat.seen > a.stat.seen ? b : a));
+  let drag = 0;
+  let seen = 0;
+  for (const { gram: whole, drag: cost, stat } of ranked) {
+    if (whole.length !== part.length + 1) continue;
+    // The time of a letter is the way into it, so only pairs that end in it say anything.
+    if (part.length === 1 ? !whole.endsWith(part) : !whole.includes(part)) continue;
+    if (home.gram.includes(whole)) continue;
+    drag += cost * stat.seen;
+    seen += stat.seen;
+  }
+  return seen === 0 ? undefined : drag / seen;
 }
 
 /** Storage and import boundary. Anything malformed is dropped, never thrown. */

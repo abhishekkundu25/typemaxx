@@ -3,7 +3,7 @@ import { measure } from "./core/metrics.ts";
 import type { Session } from "./core/session.ts";
 import { createDrill, createText, type Library } from "./core/text.ts";
 import type { Gram, RunRecord, TestText } from "./core/types.ts";
-import { EMPTY_MODEL, learn, parseModel, rank } from "./core/weakness.ts";
+import { EMPTY_MODEL, learn, parseModel, pinpoint, rank } from "./core/weakness.ts";
 import { loadWords } from "./data/library.ts";
 import { FALLBACK, libraryFor } from "./library.ts";
 import { exportProfile, importProfile, keepRun, parseHistory } from "./profile.ts";
@@ -14,7 +14,6 @@ import { createInsights } from "./ui/insights/insights.ts";
 import { createKeyboard } from "./ui/keyboard/keyboard.ts";
 import { createMenu } from "./ui/menu/menu.ts";
 import { createResults } from "./ui/results/results.ts";
-import { worst } from "./ui/results/wording.ts";
 import { playKey } from "./ui/sound/sound.ts";
 import { createStage } from "./ui/stage/stage.ts";
 import { applyAppearance } from "./ui/theme/theme.ts";
@@ -278,7 +277,7 @@ export function startApp(root: HTMLElement): void {
   }
 
   function train(): void {
-    const grams = worst(rank(model.get()), WORST).map((spot) => spot.gram);
+    const grams = pinpoint(rank(model.get()), WORST).map((spot) => spot.gram);
     if (grams.length > 0) begin({ kind: "drill", grams });
     else {
       say("No weak spots yet. Every run teaches fettle more, so type a few first.");

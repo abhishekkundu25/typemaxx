@@ -2,9 +2,16 @@ import { describe, expect, test } from "vitest";
 import { DEFAULTS, type Settings } from "../settings/schema.ts";
 import { WORDS } from "./text.fixture.ts";
 import { createText, type Library, type Random } from "./text.ts";
-import { type GramStat, ms, type Stroke, type WeaknessModel } from "./types.ts";
+import {
+  type GramStat,
+  gram,
+  ms,
+  type Stroke,
+  type WeaknessModel,
+  type WeakSpot,
+} from "./types.ts";
 import { seeded, type Typist, typeAs } from "./weakness.fixture.ts";
-import { EMPTY_MODEL, learn, parseModel, rank } from "./weakness.ts";
+import { EMPTY_MODEL, learn, parseModel, pinpoint, rank } from "./weakness.ts";
 
 const LIBRARY: Library = { words: WORDS, vocabulary: WORDS, quotes: [] };
 const PLAIN: Settings = { ...DEFAULTS, mode: "words", count: 100 };
@@ -413,4 +420,36 @@ test("learning a 120-second run into a full model takes under 10 ms", () => {
   }).sort((a, b) => a - b);
   expect(Object.keys(full.grams).length).toBeGreaterThan(3000);
   expect(times[7]).toBeLessThan(10);
+});
+
+describe("pinpointing", () => {
+  const spot = (g: string, drag: number, seen = 20): WeakSpot => ({
+    gram: gram(g),
+    heat: drag > 0 ? 0.5 : 0,
+    drag: ms(drag),
+    stat: { seen, missRate: 0, pace: ms(200 + drag) },
+  });
+  const named = (...spots: WeakSpot[]) => pinpoint(spots, 5).map((s) => s.gram);
+
+  test("a slow pair is named once, not as its letters and triples too", () => {
+    expect(
+      named(
+        spot("the", 62, 25),
+        spot("th", 60, 60),
+        spot("oth", 58, 9),
+        spot("h", 40, 90),
+        spot("sh", 0),
+      ),
+    ).toEqual(["th"]);
+  });
+
+  test("weaknesses with nothing in common all get their place, up to the limit", () => {
+    const three = [spot("br", 60), spot("ou", 50), spot("x", 40)];
+    expect(named(...three)).toEqual(["br", "ou", "x"]);
+    expect(pinpoint(three, 2)).toHaveLength(2);
+  });
+
+  test("a gram that costs nothing is not a weakness", () => {
+    expect(named(spot("he", 0), spot("re", -20))).toEqual([]);
+  });
 });

@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
 - Results: speed is the hero number. Then accuracy, raw, consistency, characters, time. A personal best is stated in words with the margin. The chart (inline SVG, no library) shows net speed, raw speed behind it and mistakes, with a readout on hover and arrow keys, and a text equivalent.
 - Weak spots on the results: the few grams that matter now, with movement from before to after in ms or miss rate, and one clear way to train them. When a run had targets, say how those did.
@@ -13,7 +13,7 @@
 - Empty and thin data states say what to do next.
 - The drawn keyboard is also used live under the words: `press` must be cheap (class toggles only).
 
-- [ ] `tests/e2e/results.spec.ts` and `insights.spec.ts` on harness pages with fixtures: rich, first run ever, personal best, no weak spots, very short run
-- [ ] Unit tests for the pure parts: chart scales, personal best, movement wording
-- [ ] Keyboard-only path through picking and starting a drill
-- [ ] Looks right at 360, 768 and 1440 px, in Quench and in one light theme
+- [x] `tests/e2e/results.spec.ts` and `insights.spec.ts` on harness pages with fixtures: rich, first run ever, personal best, no weak spots, very short run
+- [x] Unit tests for the pure parts: chart scales, personal best, movement wording
+- [x] Keyboard-only path through picking and starting a drill
+- [x] Looks right at 360, 768 and 1440 px, in Quench and in one light theme

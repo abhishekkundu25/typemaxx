@@ -77,13 +77,13 @@ test("the quick pick takes the worst five and clear drops them", async ({ page }
   await open(page, "rich");
   await expect(page.getByRole("button", { name: "practise these" })).toBeDisabled();
   await page.keyboard.press("5");
-  await expect(picks(page)).toHaveText("exp whi umb cry amp");
+  await expect(picks(page)).toHaveText("exp whi cry amp omp");
   await expect(page.locator('[role="option"][aria-selected="true"]')).toHaveCount(5);
   await page.keyboard.press("0");
   await expect(page.locator('[role="option"][aria-selected="true"]')).toHaveCount(0);
   await page.getByRole("button", { name: "worst five" }).click();
   await page.getByRole("button", { name: "practise these" }).click();
-  expect(await calls(page)).toEqual(["drill exp whi umb cry amp"]);
+  expect(await calls(page)).toEqual(["drill exp whi cry amp omp"]);
 });
 
 test("the mouse picks, unpicks and moves the subject", async ({ page }) => {

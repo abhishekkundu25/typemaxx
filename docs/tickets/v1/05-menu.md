@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
 - Prototype two different layouts in throwaway HTML in the scratch directory, screenshot them, choose by the design doc and say why in the report. Then build one.
 - Rows derive from `SCHEMA` and the actions. Rows that do nothing in the current mode (for example time in words mode) are hidden.
@@ -15,6 +15,6 @@
 - 18 themes from the ids in the schema. The eight known names follow their published palettes, adjusted only as far as the contrast floors need. The ten originals each have a point of view.
 - Fonts other than the default load on demand. Sounds: synthesised, under 5 ms to schedule, a wrong key sounds different.
 
-- [ ] Unit test: every theme meets the floors in the design doc, error and hot are distinguishable from each other and from sub, and Quench equals the values in `tokens.css`
-- [ ] Unit tests for filter matching and value stepping as pure functions
-- [ ] `tests/e2e/menu.spec.ts`: every key above, mouse, filter to a theme, live change, confirm step, focus return, no overflow at 360 px
+- [x] Unit test: every theme meets the floors in the design doc, error and hot are distinguishable from each other and from sub, and Quench equals the values in `tokens.css`
+- [x] Unit tests for filter matching and value stepping as pure functions
+- [x] `tests/e2e/menu.spec.ts`: every key above, mouse, filter to a theme, live change, confirm step, focus return, no overflow at 360 px

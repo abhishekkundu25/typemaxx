@@ -9,7 +9,6 @@ import {
   standing,
   standingWords,
   targetsWords,
-  worst,
 } from "./wording.ts";
 
 const run = (wpm: number): RunRecord => ({
@@ -99,16 +98,6 @@ test("the verdict on targets is honest and says what to do", () => {
   );
   expect(targetsWords([target("br", 200)])).toBe("No real change yet. These need a few more runs.");
   expect(targetsWords([target("br", 180)])).toBe("br got easier.");
-});
-
-test("the worst five are not five views of the same slip", () => {
-  const ranked = ["the", "th", "h", "br", "bri", "um"].map((g) => spot(g, 200, 0.1));
-  expect(worst(ranked, 5).map((s) => s.gram)).toEqual(["the", "br", "um"]);
-  expect(worst(ranked, 2).map((s) => s.gram)).toEqual(["the", "br"]);
-});
-
-test("a gram that costs nothing is not a weak spot", () => {
-  expect(worst([spot("th", 100, 0, 20, 0), { ...spot("he", 100, 0), heat: 0 }], 5)).toEqual([]);
 });
 
 test("gaps read against the typist's typical", () => {

@@ -1,12 +1,12 @@
 import "../screen.css";
 import "./results.css";
 import type { RunRecord, TestResult, TestText, WeakSpot } from "../../core/types.ts";
+import { pinpoint } from "../../core/weakness.ts";
 import { button, h, key } from "../dom.ts";
 import { createScreen } from "../screen.ts";
 import { createRunChart } from "./chart-view.ts";
 import {
   gapWords,
-  isWeak,
   movement,
   movementWords,
   percent,
@@ -15,7 +15,6 @@ import {
   targetsWords,
   tenth,
   whole,
-  worst,
 } from "./wording.ts";
 
 export interface ResultsOptions {
@@ -42,7 +41,8 @@ const SHOWN = 5;
 
 export function createResults(options: ResultsOptions): HTMLElement {
   const { result, record, text, previous, after } = options;
-  const canTrain = after.some(isWeak);
+  const weakest = pinpoint(after, SHOWN);
+  const canTrain = weakest.length > 0;
   const chart = result.samples.length > 1 ? createRunChart(result.samples, result) : null;
 
   const actions = new Map<string, () => void>([
@@ -98,7 +98,7 @@ export function createResults(options: ResultsOptions): HTMLElement {
         h("p", { class: "results-no-chart" }, "Too short to chart. Two seconds of typing will do."),
     ),
     stats(result, text),
-    learning(options, canTrain),
+    learning(options, weakest),
     h(
       "nav",
       { class: "results-actions", "aria-label": "What next" },
@@ -133,18 +133,18 @@ function stats(result: TestResult, text: TestText): HTMLElement {
   );
 }
 
-function learning(options: ResultsOptions, canTrain: boolean): HTMLElement {
+function learning(options: ResultsOptions, weakest: readonly WeakSpot[]): HTMLElement {
   const before = new Map(options.before.map((s) => [s.gram, s]));
   const after = new Map(options.after.map((s) => [s.gram, s]));
-  const weakest = worst(options.after, SHOWN);
-  const train = canTrain
-    ? button(
-        "screen-main-button",
-        options.onTrain,
-        weakest.length === 1 ? "practise this" : "practise these",
-        key("T"),
-      )
-    : null;
+  const train =
+    weakest.length > 0
+      ? button(
+          "screen-main-button",
+          options.onTrain,
+          weakest.length === 1 ? "practise this" : "practise these",
+          key("T"),
+        )
+      : null;
 
   const { targets } = options.text;
   if (targets.length > 0) {

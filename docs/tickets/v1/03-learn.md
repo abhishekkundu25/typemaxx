@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
 - `learn`: only the first char stroke at each position teaches. A miss belongs to the grams ending at that position. Pace is the sum of the gram's own transitions (a single letter: the transition into it); a transition counts only when both ends were typed right first time and it took under 1500 ms (ms from the previous stroke, no erase between). The first letter of a word teaches misses but no pace. Letters fold to lower case. Extras and separators do not teach.
 - `rank`: as the spec says (expected extra time, shrunk towards typical). `heat` spreads usefully across 0..1 and is comparable between runs, not rescaled so that the top one is always 1.
@@ -15,8 +15,8 @@
 - Punctuation follows English habits: sentences start with a capital and end with . ? or !, commas inside, now and then quotes, hyphens, semicolons. Code lists get brackets, operators and semicolons instead.
 - Quote mode picks by length and gives words plus source.
 
-- [ ] Tests for each rule, with a seeded random source
-- [ ] Simulation test: a synthetic typist slow at two pairs and missing one triple. After 5 runs of plain text all three rank in the top; adapt text holds them at least 3 times as often as plain text; after the typist improves, they cool and leave the targets within a few runs
-- [ ] One slip in an otherwise clean run does not reach the top three
-- [ ] `parseModel` survives junk, wrong versions and hostile keys such as `__proto__`
-- [ ] `createText` takes under 5 ms and `learn` under 10 ms for a 120-second run with the 10k list
+- [x] Tests for each rule, with a seeded random source
+- [x] Simulation test: a synthetic typist slow at two pairs and missing one triple. After 5 runs of plain text all three rank in the top; adapt text holds them at least 3 times as often as plain text; after the typist improves, they cool and leave the targets within a few runs
+- [x] One slip in an otherwise clean run does not reach the top three
+- [x] `parseModel` survives junk, wrong versions and hostile keys such as `__proto__`
+- [x] `createText` takes under 5 ms and `learn` under 10 ms for a 120-second run with the 10k list

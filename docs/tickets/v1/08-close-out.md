@@ -4,8 +4,8 @@
 
 **Blocked by:** 07
 
-**Status:** ready
+**Status:** done
 
-- [ ] README: what it is, run, build, how learning works, credits and licences
-- [ ] AGENTS.md: where things live, checks, rules
-- [ ] All suites, lint, typecheck, build and benchmark green, numbers recorded
+- [x] README: what it is, run, build, how learning works, credits and licences
+- [x] AGENTS.md: where things live, checks, rules
+- [x] All suites, lint, typecheck, build and benchmark green, numbers recorded
