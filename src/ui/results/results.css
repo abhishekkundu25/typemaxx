@@ -1,0 +1,318 @@
+.results {
+  --legend: 2.5rem;
+  --plot: 15rem;
+  width: 100%;
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: clamp(var(--s4), 6vh, var(--s7)) var(--gutter) var(--s5);
+  font-variant-numeric: tabular-nums;
+}
+.results h2 {
+  font-size: var(--fs-l);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.results-standing {
+  font-size: var(--fs-l);
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.results-label {
+  color: var(--sub);
+  font-weight: 400;
+}
+
+/* The run: the line on the left arrives at the number on the right. */
+.results-run {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s5);
+  margin-top: var(--s4);
+}
+.results-speed {
+  --half: calc(var(--fs-hero) * 0.4);
+  order: 1;
+  position: relative;
+  top: calc(
+    var(--legend) +
+    clamp(var(--half), var(--plot) * (100 - var(--end)) / 100, var(--plot) - var(--half))
+  );
+  align-self: start;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  color: var(--sub);
+}
+.results-wpm {
+  color: var(--text);
+  font-size: var(--fs-hero);
+  font-weight: 600;
+  line-height: 0.8;
+  /* The tabular 2 of Spline Sans has a broken outline that shows at this size. */
+  font-variant-numeric: normal;
+  letter-spacing: -0.03em;
+}
+.results-unit {
+  font-size: var(--fs-l);
+}
+.results-run-short {
+  display: block;
+}
+.results-run-short .results-speed {
+  top: 0;
+  margin-block: var(--s6) var(--s4);
+  transform: none;
+}
+.results-no-chart {
+  color: var(--sub);
+}
+
+.results-chart {
+  min-width: 0;
+}
+.results-legend {
+  display: flex;
+  gap: var(--s4);
+  height: var(--legend);
+  color: var(--sub);
+  font-size: var(--fs-s);
+  line-height: var(--legend);
+  white-space: nowrap;
+}
+.results-legend b {
+  display: inline-block;
+  min-width: 1.5em;
+  color: var(--text);
+  font-weight: 400;
+}
+.results-legend > span::before {
+  content: "";
+  display: inline-block;
+  width: 0.9rem;
+  margin-inline-end: 0.45em;
+  border-top: 2px solid var(--text);
+  vertical-align: 0.28em;
+}
+.results-legend .results-key-raw::before {
+  border-color: var(--sub);
+  opacity: 0.6;
+}
+.results-legend .results-key-mistake::before {
+  width: 3px;
+  height: 0.7em;
+  border: 0;
+  background: var(--error);
+  vertical-align: -0.05em;
+}
+.results-legend .results-when {
+  margin-inline-start: auto;
+  color: var(--text);
+}
+.results-legend .results-when::before {
+  content: none;
+}
+
+.results-plot {
+  position: relative;
+  height: var(--plot);
+  margin-inline-start: 2.25rem;
+  touch-action: pan-y;
+}
+.results-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  /* Room for half a stroke on every side, so the reveal does not shave the line. */
+  clip-path: inset(-4px);
+  animation: results-draw 1100ms cubic-bezier(0.5, 0, 0.2, 1) both;
+}
+@keyframes results-draw {
+  from {
+    clip-path: inset(-4px 100% -4px -4px);
+  }
+}
+.results-lines path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.results-line-raw {
+  stroke: var(--sub);
+  stroke-width: 1.5px;
+  opacity: 0.6;
+}
+.results-line-net {
+  stroke: var(--text);
+  stroke-width: 2.5px;
+}
+.results-grid {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px solid var(--line);
+  opacity: 0.9;
+}
+.results-grid span {
+  position: absolute;
+  inset-inline-end: calc(100% + var(--s2));
+  transform: translateY(-50%);
+  color: var(--sub);
+  font-size: var(--fs-s);
+  line-height: 1;
+}
+/* Mistakes stand on the time axis, right under the dip they caused. */
+.results-mistake {
+  position: absolute;
+  bottom: 0;
+  width: 3px;
+  height: calc(var(--count) * 0.625rem);
+  margin-inline-start: -1.5px;
+  border-radius: 1.5px 1.5px 0 0;
+  background: var(--error);
+}
+.results-cursor {
+  position: absolute;
+  inset-block: 0;
+  width: 0;
+  pointer-events: none;
+}
+.results-cursor::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: -1px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+.results-dot {
+  position: absolute;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  margin-bottom: -5px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--text);
+}
+.results-dot-raw {
+  background: var(--sub);
+}
+.results-time {
+  position: relative;
+  height: 1.5rem;
+  margin-inline-start: 2.25rem;
+  color: var(--sub);
+  font-size: var(--fs-s);
+  line-height: 1;
+}
+.results-time span {
+  white-space: nowrap;
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+}
+.results-time .results-time-last {
+  transform: translateX(-100%);
+}
+
+.results-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+  margin-top: var(--s5);
+}
+.results-stats > div {
+  display: flex;
+  gap: var(--s2);
+}
+.results-stats dt {
+  color: var(--sub);
+}
+
+.results-learning {
+  margin-top: var(--s6);
+}
+.results-verdict {
+  max-width: 44rem;
+  margin-top: var(--s1);
+  text-wrap: pretty;
+  color: var(--sub);
+}
+.results-grams {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: var(--s5) var(--s4);
+  margin-top: var(--s4);
+}
+.results-grams li {
+  display: grid;
+  align-content: start;
+}
+.results-gram {
+  --colour-before: color-mix(in oklab, var(--hot) calc(var(--heat-before) * 100%), var(--sub));
+  color: var(--heat-color);
+  font: 400 3rem / 1.25 var(--font-type);
+  animation: results-cool 1400ms 300ms var(--out) both;
+}
+@keyframes results-cool {
+  from {
+    color: var(--colour-before);
+  }
+}
+.results-headline {
+  color: var(--text);
+}
+.results-detail {
+  color: var(--sub);
+  font-size: var(--fs-s);
+}
+.results-train {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s5);
+  margin-top: var(--s5);
+  color: var(--sub);
+}
+.results-gram-small {
+  margin-inline-start: 0.5em;
+  color: var(--heat-color);
+  font: 400 var(--fs-l) / 1 var(--font-type);
+}
+
+.results-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s5);
+  margin-top: var(--s5);
+}
+
+@media (max-width: 40rem) {
+  .results {
+    --plot: 10.5rem;
+  }
+  .results-run {
+    display: block;
+  }
+  .results-speed {
+    top: 0;
+    margin-block: var(--s5) var(--s3);
+    transform: none;
+  }
+  .results-legend {
+    gap: var(--s3);
+  }
+  .results-grams {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .results-lines,
+  .results-gram {
+    animation: none;
+  }
+}
