@@ -2,6 +2,7 @@ import type { Change, Session } from "../../core/session.ts";
 import type { Gram } from "../../core/types.ts";
 import type { Settings } from "../../settings/schema.ts";
 import type { Store } from "../../settings/store.ts";
+import { CARET, createGlide, SCROLL } from "./glide.ts";
 import { breakLines, type Line, type Piece } from "./lines.ts";
 
 /**
@@ -22,7 +23,7 @@ export interface Sheet {
 
 const VISIBLE = 3;
 /** Long enough for a scroll to end before its lines are cleared away. */
-const TIDY_AFTER = 200;
+const TIDY_AFTER = 400;
 const PROBE_REPEAT = 8;
 const ASCII = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i));
 
@@ -172,7 +173,8 @@ export function createSheet(settings: Store<Settings>, onLayout: () => void): Sh
     return hot ? "heat stage-hot" : "";
   };
 
-  const paint = (word: number, from: number, to: number) => {
+  /** `struck` letters were typed just now, and cool from the caret's colour. */
+  const paint = (word: number, from: number, to: number, struck = false) => {
     const nodes = letters.get(word);
     const target = session?.words[word];
     if (!session || !nodes || target === undefined) return;
@@ -198,7 +200,9 @@ export function createSheet(settings: Store<Settings>, onLayout: () => void): Sh
       }
       if (!node) continue;
       const next = look(session, word, pos, hot?.has(pos) ?? false);
-      if (node.className !== next) node.className = next;
+      if (node.className === next) continue;
+      node.className = next;
+      if (struck) node.dataset.struck = "";
     }
   };
   const paintWord = (word: number) => {
@@ -264,20 +268,16 @@ export function createSheet(settings: Store<Settings>, onLayout: () => void): Sh
 
   // ── Movement ───────────────────────────────────────────────────────────────
 
-  const held = new Set<HTMLElement>();
-  let frame = 0;
-  /** Makes the next move of an element a jump. Two frames on, the new place has been painted. */
-  const jump = (node: HTMLElement) => {
-    node.classList.add("stage-still");
-    held.add(node);
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => {
-        for (const n of held) n.classList.remove("stage-still");
-        held.clear();
-      });
-    });
-  };
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  let smooth = false;
+  let caretY = 0;
+  let stretch = 1;
+  const across = createGlide(CARET, (x) => {
+    caret.style.transform = `translate(${x}px, ${caretY}px) scaleX(${stretch})`;
+  });
+  const down = createGlide(SCROLL, (y) => {
+    scroller.style.transform = `translateY(${y}px)`;
+  });
 
   let tidying = 0;
   const tidy = () => {
@@ -292,7 +292,7 @@ export function createSheet(settings: Store<Settings>, onLayout: () => void): Sh
     for (let l = next; l < next + VISIBLE; l++) render(l);
     if (next === top) return;
     top = next;
-    scroller.style.transform = `translateY(${-top * lineHeight}px)`;
+    down[smooth ? "to" : "jump"](-top * lineHeight);
     clearTimeout(tidying);
     tidying = window.setTimeout(tidy, TIDY_AFTER);
   };
@@ -304,13 +304,19 @@ export function createSheet(settings: Store<Settings>, onLayout: () => void): Sh
     if (!at) return;
     scrollTo(at.line);
     const shift = slide(at.line);
-    // A glide to another line would cross the words diagonally while they scroll.
-    if (at.line !== caretLine) jump(caret);
-    caretLine = at.line;
     const under = session.words[word]?.[pos] ?? " ";
-    const kind = settings.get().caret;
-    const stretch = kind === "line" ? 1 : advance(under) / advance("0");
-    caret.style.transform = `translate(${at.x - shift}px, ${at.line * lineHeight}px) scaleX(${stretch})`;
+    stretch = settings.get().caret === "line" ? 1 : advance(under) / advance("0");
+    caretY = at.line * lineHeight;
+    const x = at.x - shift;
+    if (smooth && at.line === caretLine) across.to(x);
+    else {
+      // A glide to another line would cross the words diagonally while they scroll.
+      across.jump(x);
+      if (smooth && caretLine >= 0) {
+        caret.animate({ opacity: [0, 1] }, { duration: 140, easing: "ease-out" });
+      }
+    }
+    caretLine = at.line;
   };
 
   function layout() {
@@ -324,8 +330,7 @@ export function createSheet(settings: Store<Settings>, onLayout: () => void): Sh
     clearTimeout(tidying);
     if (!session || width === 0) return;
     addLines({ word: 0, from: 0 });
-    jump(scroller);
-    scroller.style.transform = "translateY(0px)";
+    down.jump(0);
     place();
     render(top + VISIBLE);
     onLayout();
@@ -333,9 +338,12 @@ export function createSheet(settings: Store<Settings>, onLayout: () => void): Sh
 
   const dress = (s: Settings) => {
     el.dataset.caret = s.caret;
-    el.dataset.glide = s.glide ? "on" : "off";
+    smooth = s.glide && !calm.matches;
+    el.dataset.glide = smooth ? "on" : "off";
   };
   dress(settings.get());
+  const recheck = () => dress(settings.get());
+  calm.addEventListener("change", recheck);
   const unwatch = settings.watch((next, prev) => {
     dress(next);
     if (next.caret !== prev.caret) place();
@@ -347,13 +355,13 @@ export function createSheet(settings: Store<Settings>, onLayout: () => void): Sh
       session = next;
       targets = nextTargets;
       layout();
-      if (fresh && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (fresh && !calm.matches) {
         scroller.animate({ opacity: [0, 1] }, { duration: 120, easing: "ease-out" });
       }
     },
     apply(change) {
       if (change.kind === "none") return;
-      if (change.kind === "letters") paint(change.word, change.from, change.to);
+      if (change.kind === "letters") paint(change.word, change.from, change.to, true);
       else {
         paintWord(change.left);
         paintWord(change.entered);
@@ -374,7 +382,9 @@ export function createSheet(settings: Store<Settings>, onLayout: () => void): Sh
       sizes.disconnect();
       unwatch();
       clearTimeout(tidying);
-      cancelAnimationFrame(frame);
+      calm.removeEventListener("change", recheck);
+      across.stop();
+      down.stop();
     },
   };
 }

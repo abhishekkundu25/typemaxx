@@ -22,7 +22,9 @@ Spline Sans for the interface, Spline Sans Mono for the words. They are one fami
 
 ## Motion
 
-- The caret glides on `transform` only. It must arrive before the next key: 80 to 100 ms, ease-out.
+- The caret and the scrolling lines follow a spring (`src/ui/stage/glide.ts`) that keeps its speed when the next key comes, so steady typing is one steady glide. It never passes the letter, is there within 170 ms of the last key, and stays within two letters even at 200 words a minute. Only `transform` moves.
+- A typed letter changes at once: it takes the caret's colour and cools to `--text` behind it in 420 ms. Wrong letters do not cool, they are red and stay red.
+- "Smooth typing" off, or reduced motion, turns all of that off together.
 - Screens change with one short move (fade plus at most 8px, `--calm`, `--out`). Results may take one longer moment: the chart line draws in and the speed is already readable while it does.
 - Nothing loops, except the caret's blink while waiting.
 - `prefers-reduced-motion` removes movement and keeps every state readable.

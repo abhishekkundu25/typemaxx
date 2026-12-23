@@ -191,6 +191,50 @@ test("the caret jumps to a new line and never crosses the words", async ({ page 
   }
 });
 
+/** Types one letter, then says how far off the caret still is and which letters are cooling. */
+const strike = (page: Page, char: string) =>
+  page.evaluate((data) => {
+    const left = () => document.querySelector(".stage-caret")?.getBoundingClientRect().left ?? 0;
+    const before = left();
+    document
+      .querySelector(".stage-field")
+      ?.dispatchEvent(
+        new InputEvent("beforeinput", { inputType: "insertText", data, cancelable: true }),
+      );
+    const cooling = document
+      .getAnimations()
+      .filter((a) => a instanceof CSSAnimation && a.animationName === "stage-cool")
+      .map((a) => (a.effect as KeyframeEffect).target?.textContent);
+    return { moved: left() - before, cooling };
+  }, char);
+
+test("a right letter cools behind a gliding caret, a wrong one does not", async ({ page }) => {
+  await open(page, "text=short");
+  expect(await strike(page, "t")).toEqual({ moved: 0, cooling: ["t"] });
+  await expectCaretOn(page, "the", 1);
+  expect((await strike(page, "x")).cooling).not.toContain("h");
+  // Laying the lines out again must not light up what was typed long ago.
+  await page.waitForTimeout(500);
+  await page.setViewportSize({ width: 400, height: 740 });
+  await expect(page.locator(".stage-ok")).toHaveText(["t"]);
+  expect((await strike(page, "e")).cooling).toEqual(["e"]);
+});
+
+test("smooth typing off and reduced motion both put the caret there at once", async ({ page }) => {
+  const still = async () => {
+    const { moved, cooling } = await strike(page, "t");
+    expect(moved).toBeGreaterThan(10);
+    expect(cooling).toEqual([]);
+  };
+  await open(page, "text=short&glide=off");
+  await still();
+  await open(page, "text=short");
+  // The system setting can change while the page is open.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".stage-sheet")).toHaveAttribute("data-glide", "off");
+  await still();
+});
+
 test("extra letters slide a full line and never move a word to another line", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await open(page);

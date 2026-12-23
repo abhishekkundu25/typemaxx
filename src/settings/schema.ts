@@ -63,7 +63,7 @@ export const SCHEMA = {
   ),
   size: choice("text size", ["small", "medium", "large", "huge"], "medium"),
   caret: choice("caret", ["line", "block", "underline", "off"], "line"),
-  glide: toggle("smooth caret", true),
+  glide: toggle("smooth typing", true),
   live: toggle("live speed", true),
   keyboard: toggle("on-screen keyboard", false),
   sound: choice("key sound", ["off", "click", "thock", "tick"], "off"),

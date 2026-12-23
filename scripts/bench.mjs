@@ -95,6 +95,7 @@ const browser = await chromium.launch();
 const p95s = [];
 const maxima = [];
 const layouts = [];
+const late = [];
 try {
   for (let i = 0; i < RUNS; i++) {
     const page = await browser.newPage();
@@ -125,8 +126,22 @@ try {
       return metrics.find((m) => m.name === "LayoutDuration").value * 1000;
     };
     const before = await layoutMs();
+    await page.evaluate(() => {
+      const gaps = [];
+      window.gaps = gaps;
+      let last = performance.now();
+      const look = (now) => {
+        gaps.push(now - last);
+        last = now;
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
     await page.keyboard.type(text.slice(0, KEYS), { delay: 20 });
     layouts.push((await layoutMs()) - before);
+    const gaps = await page.evaluate(() => window.gaps);
+    // A frame that took the time of one and a half at 60 a second was seen late.
+    late.push((gaps.filter((ms) => ms > 25).length / gaps.length) * 100);
     const right = await page.locator(".stage-ok").count();
     const spent = await page.evaluate(() => window.spent);
     if (spent.length !== KEYS || right === 0) throw new Error("the keys did not reach the stage");
@@ -142,6 +157,7 @@ try {
 const list = (values) => values.map((v) => v.toFixed(2)).join(", ");
 check("keystroke script, worst p95 of 5 runs", Math.max(...p95s), 1, "ms");
 check("keystroke script, slowest key", Math.max(...maxima), 8, "ms");
+check("frames drawn late while typing, worst of 5 runs", Math.max(...late), 2, "%");
 console.log(`      p95 by run: ${list(p95s)}; slowest by run: ${list(maxima)}`);
 console.log(`      browser layout per key, mean: ${(Math.max(...layouts) / KEYS).toFixed(3)} ms`);
 process.exit(broken ? 1 : 0);
