@@ -1,5 +1,12 @@
 import { type CustomText, parseCustom } from "./core/custom.ts";
-import { type Ms, ms, type PushOutcome, type RunRecord, type WeaknessModel } from "./core/types.ts";
+import {
+  type AheadOutcome,
+  type Ms,
+  ms,
+  type PushOutcome,
+  type RunRecord,
+  type WeaknessModel,
+} from "./core/types.ts";
 import { parseModel } from "./core/weakness.ts";
 import { parseSettings, type Settings } from "./settings/schema.ts";
 
@@ -28,6 +35,7 @@ function parseRun(raw: unknown): RunRecord[] {
   if (!share(accuracy) || !share(consistency) || !amount(duration)) return [];
   const length: Ms = ms(duration);
   const push = parsePush(raw.push);
+  const ahead = parseAhead(raw.ahead);
   return [
     {
       when,
@@ -38,6 +46,8 @@ function parseRun(raw: unknown): RunRecord[] {
       consistency,
       duration: length,
       ...(push && { push }),
+      ...(ahead && { ahead }),
+      ...(amount(raw.starts) && { starts: raw.starts }),
     },
   ];
 }
@@ -45,6 +55,11 @@ function parseRun(raw: unknown): RunRecord[] {
 function parsePush(raw: unknown): PushOutcome | undefined {
   if (!isRecord(raw) || !amount(raw.goal) || typeof raw.reached !== "boolean") return undefined;
   return { goal: raw.goal, reached: raw.reached };
+}
+
+function parseAhead(raw: unknown): AheadOutcome | undefined {
+  if (!isRecord(raw) || !amount(raw.hidden) || !share(raw.peeked)) return undefined;
+  return { hidden: raw.hidden, peeked: raw.peeked };
 }
 
 /** Storage boundary: broken entries are dropped, the rest are kept in order. */

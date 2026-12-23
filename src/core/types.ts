@@ -34,6 +34,8 @@ export interface TestText {
   readonly note?: "learning" | "steady" | "ordinary";
   /** Speed of a marker that runs along the words, in words per minute. */
   readonly pace?: number;
+  /** How many letters after the caret are hidden once the run has started. */
+  readonly hidden?: number;
   /** Attribution line for quotes. */
   readonly source?: string;
   /** More words in the same style. Present exactly when `limit` is a clock. */
@@ -83,6 +85,11 @@ export interface TestResult {
   readonly accuracy: number;
   /** 0..1, higher means a steadier pace. */
   readonly consistency: number;
+  /**
+   * Time into the first letter of a word against the time between letters inside one: 1.5 is half
+   * as long again. Absent when too few words were started cleanly.
+   */
+  readonly starts?: number;
   readonly duration: Ms;
   readonly chars: CharTally;
   readonly samples: readonly Sample[];
@@ -101,6 +108,16 @@ export interface RunRecord {
   readonly duration: Ms;
   /** Set for a run against the marker. Its mistakes were invited, so it taught the model nothing. */
   readonly push?: PushOutcome;
+  /** Set for a run with hidden letters. Its mistakes come from memory, so it taught nothing either. */
+  readonly ahead?: AheadOutcome;
+  /** `TestResult.starts`, kept to see it change over the weeks. */
+  readonly starts?: number;
+}
+
+export interface AheadOutcome {
+  readonly hidden: number;
+  /** Share of the words that had to be shown again, 0..1. */
+  readonly peeked: number;
 }
 
 export interface PushOutcome {

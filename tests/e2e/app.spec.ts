@@ -188,6 +188,36 @@ test("a try waits behind the weak spots, and other settings start a new push", a
   expect((await words(page)).split(" ")).toHaveLength(25);
 });
 
+test("ahead hides letters, more of them after a clean run, or as many as are set", async ({
+  page,
+}) => {
+  await open(page, { mode: "ahead", quoteLength: "short" });
+  await expect(about(page)).toContainText("2 letters hidden, auto");
+  const first = await words(page);
+  await page.keyboard.type(first.slice(0, 3), { delay: 12 });
+  await expect(page.locator("[data-veiled]").first()).toBeAttached();
+  await page.keyboard.type(first.slice(3), { delay: 12 });
+  await expect(screen(page)).toHaveAttribute("data-screen", "results");
+  await page.waitForTimeout(450);
+  await expect(page.locator(".results-standing")).toContainText(
+    "2 letters hidden, and you kept up.",
+  );
+  await expect(page.locator(".results-label")).toHaveText("ahead short, 2 hidden");
+  await expect(page.locator(".results-follows")).toHaveText("No word had to come back.");
+  // Mistakes from memory say nothing about the fingers.
+  expect(await page.evaluate(() => localStorage.getItem("fettle:model"))).toBeNull();
+  await page.getByRole("button", { name: "next, 3 letters hidden" }).click();
+  await expect(about(page)).toContainText("3 letters hidden, auto");
+
+  await wish(page, "hidden 6");
+  await page.keyboard.press("Escape");
+  await expect(about(page)).toContainText("6 letters hidden");
+  await expect(about(page)).not.toContainText("auto");
+  await finish(page, 12);
+  await page.keyboard.press("Tab");
+  await expect(about(page)).toContainText("6 letters hidden");
+});
+
 test("your own text: chosen, pasted, typed on after a reload, exported and erased", async ({
   page,
 }) => {

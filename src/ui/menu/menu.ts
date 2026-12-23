@@ -50,6 +50,7 @@ const TEST_KEYS: readonly SettingKey[] = [
   "seconds",
   "count",
   "quoteLength",
+  "hidden",
   "words",
   "punctuation",
   "numbers",

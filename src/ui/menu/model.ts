@@ -33,7 +33,8 @@ const OFF_ON = ["off", "on"] as const;
 const ONLY_IN: Partial<Record<SettingKey, readonly Settings["mode"][]>> = {
   seconds: ["time"],
   count: ["words", "adapt", "push", "custom"],
-  quoteLength: ["quote"],
+  quoteLength: ["quote", "ahead"],
+  hidden: ["ahead"],
   words: ["time", "words", "adapt", "push"],
   punctuation: ["time", "words", "adapt", "push"],
   numbers: ["time", "words", "adapt", "push"],

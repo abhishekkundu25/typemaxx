@@ -1,7 +1,8 @@
 import "./app.css";
+import { nextHidden, peeked } from "./core/ahead.ts";
 import { type CustomText, NO_CUSTOM, parseCustom, passage } from "./core/custom.ts";
 import { measure } from "./core/metrics.ts";
-import { FIRST_ROUND, nextGoal, nextRound, outcome, type Round } from "./core/push.ts";
+import { FIRST_ROUND, nextGoal, nextRound, outcome, type Round, usualStarts } from "./core/push.ts";
 import type { Session } from "./core/session.ts";
 import { createDrill, createText, type Library } from "./core/text.ts";
 import type { Gram, RunRecord, TestText, WeakSpot } from "./core/types.ts";
@@ -17,6 +18,7 @@ import { createInsights } from "./ui/insights/insights.ts";
 import { createKeyboard } from "./ui/keyboard/keyboard.ts";
 import { createMenu } from "./ui/menu/menu.ts";
 import { createResults, type Next } from "./ui/results/results.ts";
+import { plural } from "./ui/results/wording.ts";
 import { playKey } from "./ui/sound/sound.ts";
 import { createStage } from "./ui/stage/stage.ts";
 import { applyAppearance } from "./ui/theme/theme.ts";
@@ -32,6 +34,7 @@ const TEXT_KEYS: readonly SettingKey[] = [
   "seconds",
   "count",
   "quoteLength",
+  "hidden",
   "words",
   "punctuation",
   "numbers",
@@ -52,10 +55,11 @@ function summary(s: Settings): (readonly [SettingKey, string])[] {
     quote: ["quoteLength", s.quoteLength],
     adapt: ["count", String(s.count)],
     push: ["count", String(s.count)],
+    ahead: ["quoteLength", s.quoteLength],
     custom: ["count", String(s.count)],
   };
   const parts: (readonly [SettingKey, string])[] = [["mode", s.mode], size[s.mode]];
-  if (s.mode === "quote" || s.mode === "custom") return parts;
+  if (s.mode === "quote" || s.mode === "ahead" || s.mode === "custom") return parts;
   parts.push(["words", s.words]);
   if (s.punctuation) parts.push(["punctuation", "punctuation"]);
   if (s.numbers) parts.push(["numbers", "numbers"]);
@@ -68,6 +72,8 @@ function labelOf(source: Source, s: Settings, text: TestText): string {
   // Without its training, a text of adapt or push is what words mode gives, and counts as that.
   const trains = text.targets.length > 0 || text.pace !== undefined;
   const plain = !trains && (s.mode === "adapt" || s.mode === "push");
+  // More hidden letters are another exercise.
+  if (text.hidden !== undefined) return `ahead ${s.quoteLength}, ${text.hidden} hidden`;
   const [mode, size, ...rest] = summary(plain ? { ...s, mode: "words" } : s).map(([, t]) => t);
   return [`${mode} ${size}`, ...rest].join(", ");
 }
@@ -256,6 +262,11 @@ export function startApp(root: HTMLElement): void {
       return;
     }
     const made = createText(s, library, model.get(), Math.random, round.turn);
+    if (s.mode === "ahead") {
+      const hidden = s.hidden === "auto" ? nextHidden(history.get()) : s.hidden;
+      start({ ...made, hidden }, s, from);
+      return;
+    }
     const pushes = s.mode === "push" && round.turn === "focus";
     const pace = pushes ? nextGoal(history.get()) : undefined;
     start(pace === undefined ? made : { ...made, pace }, s, from);
@@ -300,6 +311,16 @@ export function startApp(root: HTMLElement): void {
       const purpose = purposeOf(made, s.mode);
       if (purpose) parts.push(h("span", { class: "app-purpose" }, purpose));
     }
+    if (from.kind === "settings" && made.hidden !== undefined) {
+      const auto = s.hidden === "auto" ? ", auto" : "";
+      parts.push(
+        button(
+          "app-part",
+          () => menu.open("hidden"),
+          `${plural(made.hidden, "letter")} hidden${auto}`,
+        ),
+      );
+    }
     if (made.source) parts.push(h("span", { class: "app-purpose" }, made.source));
     if (place) {
       parts.push(
@@ -340,6 +361,10 @@ export function startApp(root: HTMLElement): void {
     const s = settings.get();
     const result = measure(session);
     const push = done.pace === undefined ? undefined : outcome(session, done.pace);
+    const ahead =
+      done.hidden === undefined
+        ? undefined
+        : { hidden: done.hidden, peeked: peeked(session.strokes, session.words.length) };
     const record: RunRecord = {
       when: Date.now(),
       label: labelOf(source, s, done),
@@ -349,13 +374,16 @@ export function startApp(root: HTMLElement): void {
       consistency: result.consistency,
       duration: result.duration,
       ...(push && { push }),
+      ...(ahead && { ahead }),
+      ...(result.starts !== undefined && { starts: result.starts }),
     };
     const counted = result.accuracy >= COUNTS_FROM;
     const before = rank(model.get());
-    const previous = history.get().filter((run) => run.label === record.label);
+    const past = history.get();
+    const previous = past.filter((run) => run.label === record.label);
     if (counted) {
-      // A push invites mistakes, and they must not look like weak spots.
-      if (!push) model.set(learn(model.get(), session.words, session.strokes));
+      // A push invites mistakes, and hidden letters are missed by memory. Neither is a weak spot.
+      if (!push && !ahead) model.set(learn(model.get(), session.words, session.strokes));
       history.set(keepRun(history.get(), record));
     }
     const after = rank(model.get());
@@ -371,6 +399,7 @@ export function startApp(root: HTMLElement): void {
       counted,
       text: done,
       previous,
+      usualStarts: usualStarts(past),
       before,
       after,
       next: upcoming(s.mode, after),
@@ -393,6 +422,9 @@ export function startApp(root: HTMLElement): void {
   function upcoming(mode: Settings["mode"], ranked: readonly WeakSpot[]): Next {
     if (source.kind === "drill" || !coming) return { kind: "fresh" };
     if (mode === "custom") return { kind: "passage" };
+    if (mode === "ahead" && settings.get().hidden === "auto") {
+      return { kind: "ahead", hidden: nextHidden(history.get()) };
+    }
     if (coming.turn === "ordinary") return { kind: mode === "push" ? "easy" : "ordinary" };
     if (coming.attempt > 1) return { kind: "again", attempt: coming.attempt === 2 ? 2 : 3 };
     if (mode === "adapt" && pinpoint(ranked, 1).length > 0) return { kind: "weak spots" };

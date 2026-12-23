@@ -4,7 +4,7 @@ typemaxx (called fettle until version 0.3) is a static typing trainer: TypeScrip
 
 ## Where things live
 
-- `src/core/`: pure code, no DOM, clock or `Math.random`. `types.ts` is the shared domain model. `session.ts` is the typing state machine, `metrics.ts` the results, `weakness.ts` the learning (`learn`, `rank`, `pinpoint`), `usage.ts` how often a gram occurs in English, `text.ts` every generated text, `push.ts` turns and goals of adapt and push, `custom.ts` the typist's own text.
+- `src/core/`: pure code, no DOM, clock or `Math.random`. `types.ts` is the shared domain model. `session.ts` is the typing state machine, `metrics.ts` the results, `weakness.ts` the learning (`learn`, `rank`, `pinpoint`), `usage.ts` how often a gram occurs in English, `text.ts` every generated text, `push.ts` turns and goals of adapt and push, `ahead.ts` how many letters to hide, `custom.ts` the typist's own text.
 - `src/settings/schema.ts`: one table that defines every setting. Types, defaults, the storage parser and the menu derive from it, so a new setting starts there.
 - `src/app.ts`: the only place that knows all the parts. Holds the screen state, the global keys and the data actions.
 - `src/profile.ts`: history, and the export file format.
@@ -20,7 +20,7 @@ typemaxx (called fettle until version 0.3) is a static typing trainer: TypeScrip
 - The keystroke path (`src/ui/stage/`) must not read layout on an ordinary key. A test counts the reads. Movement goes through `glide.ts`, not CSS transitions, which stop and start again on every key.
 - Heat colour means weakness and nothing else. Colours come from tokens; only `themes.ts` has raw values, and its test holds each theme to the contrast floors.
 - "Weak spot" has one definition: `pinpoint`. Every screen uses it, and `stillLearning` for when it is too early to say. Its thresholds come from the simulation in `weakness.test.ts`; change them only with a new run of it.
-- A text says what it is for (`targets`, `note`, `pace`). Screens read that and do not guess from the mode.
+- A text says what it is for (`targets`, `note`, `pace`, `hidden`). Screens read that and do not guess from the mode.
 - Anything from storage or a file goes through a parser and never throws.
 - `tokens.css` repeats the quench theme for the first paint. A test keeps the two equal.
 
@@ -32,4 +32,4 @@ Before a release: `npm run typecheck && npm run lint && npm test && npm run e2e`
 
 ## Publish
 
-Every push to `main` runs lint, unit tests and the build, then publishes `dist/` to GitHub Pages (`.github/workflows/pages.yml`). Browser tests and the benchmark do not run there: run them before pushing.
+Every push to `main` runs lint, unit tests and the build, then publishes `dist/` to GitHub Pages at https://typemaxx.com (`.github/workflows/pages.yml`). Browser tests and the benchmark do not run there: run them before pushing.

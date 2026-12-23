@@ -367,6 +367,50 @@ test("pause ignores keys and sends a run back to its start", async ({ page }) =>
   expect((await state(page)).starts).toBe(2);
 });
 
+const veiled = (page: Page) => page.locator("[data-veiled]");
+
+test("letters hide ahead of the caret, over words and lines, and only once it runs", async ({
+  page,
+}) => {
+  await open(page, "hidden=4");
+  await expect(veiled(page)).toHaveCount(0);
+  await page.keyboard.type("p");
+  await expect(veiled(page)).toHaveText([..."eopl"]);
+  await expect(veiled(page).first()).toHaveCSS("color", "rgba(0, 0, 0, 0)");
+  await page.keyboard.type("eop");
+  // The separator counts, and has nothing to hide.
+  await expect(veiled(page)).toHaveText([..."leo"]);
+  await expect(page.locator(".stage-ok").last()).not.toHaveCSS("color", "rgba(0, 0, 0, 0)");
+  const line = (await page.locator(".stage-line").first().textContent())?.trim() ?? "";
+  await page.keyboard.type(line.slice(4));
+  const second = (await page.locator(".stage-line").nth(1).textContent()) ?? "";
+  await expect(veiled(page)).toHaveText([...second.slice(0, 3)]);
+});
+
+test("a miss brings the word back until it is left", async ({ page }) => {
+  await open(page, "hidden=8");
+  await page.keyboard.type("pe");
+  await expect(veiled(page)).toHaveText([..."opleoft"]);
+  await page.keyboard.type("x");
+  await expect(veiled(page)).toHaveCount(0);
+  await page.keyboard.press("Backspace");
+  await page.keyboard.type("opl");
+  await expect(veiled(page)).toHaveCount(0);
+  await page.keyboard.type("e o");
+  await expect(veiled(page)).toHaveText([..."ftenthi"]);
+});
+
+test("a wait brings the word back, and a pause everything", async ({ page }) => {
+  await open(page, "hidden=3");
+  await page.keyboard.type("pe");
+  await expect(veiled(page)).toHaveCount(3);
+  await expect(veiled(page)).toHaveCount(0, { timeout: 3000 });
+  await page.keyboard.type("ople o");
+  await expect(veiled(page)).toHaveText([..."fte"]);
+  await page.evaluate(() => window.harness.stage.setPaused(true));
+  await expect(veiled(page)).toHaveCount(0);
+});
+
 test("letters a text trains are marked until they are typed", async ({ page }) => {
   await open(page, "text=targets");
   const hot = page.locator(".stage-word", { hasText: "think" }).locator(".stage-hot");
@@ -625,8 +669,8 @@ test("only a run with a marker asks for frames, and only until it ends", async (
   expect(await framesIn(500)).toBe(0);
 });
 
-for (const query of ["", "pace=60"]) {
-  test(`ordinary keys read no layout${query && ", with a marker running"}`, async ({ page }) => {
+for (const query of ["", "pace=60", "hidden=5"]) {
+  test(`ordinary keys read no layout${query && `, with ${query}`}`, async ({ page }) => {
     await page.addInitScript(() => {
       const reads: string[] = [];
       Object.assign(window, { reads });
@@ -672,6 +716,10 @@ for (const query of ["", "pace=60"]) {
     const text = await page.evaluate(() => window.harness.texts.lines?.words.join(" ") ?? "");
     await page.keyboard.type(text.slice(0, 300), { delay: 5 });
     expect(await log()).toEqual([]);
-    if (query) await expect(marker(page)).not.toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)");
+    // What the query asked for was really there.
+    if (query === "pace=60") {
+      await expect(marker(page)).not.toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)");
+    }
+    if (query === "hidden=5") await expect(veiled(page).first()).toBeAttached();
   });
 }

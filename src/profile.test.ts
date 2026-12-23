@@ -59,6 +59,16 @@ test("how a push went is kept, and dropped alone when it is broken", () => {
   }
 });
 
+test("how a run with hidden letters went is kept, and dropped alone when it is broken", () => {
+  const ahead = { hidden: 3, peeked: 0.1 };
+  expect(parseHistory([{ ...run(1), ahead, starts: 1.4 }])).toEqual([
+    { ...run(1), ahead, starts: 1.4 },
+  ]);
+  for (const broken of [null, 3, { hidden: "3", peeked: 0 }, { hidden: 3, peeked: 7 }]) {
+    expect(parseHistory([{ ...run(1), ahead: broken, starts: "x" }])).toEqual([run(1)]);
+  }
+});
+
 test("history forgets its oldest runs, not its newest", () => {
   const full = Array.from({ length: 2000 }, (_, i) => run(i));
   const kept = keepRun(full, run(9999));

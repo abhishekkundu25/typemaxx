@@ -5,6 +5,7 @@ import type { Store } from "../../settings/store.ts";
 import { CARET, createGlide, SCROLL } from "./glide.ts";
 import { breakLines, type Line, type Piece } from "./lines.ts";
 import { createMarker, type Marker, type Place } from "./marker.ts";
+import { createVeil, type Veil } from "./veil.ts";
 
 /**
  * The words, the caret and the pace marker. Character widths are read from the page once per
@@ -67,6 +68,8 @@ export function createSheet(settings: Store<Settings>, onLayout: () => void): Sh
   let session: Session | undefined;
   /** Only a text with a pace has one. */
   let marker: Marker | undefined;
+  /** Only a text with hidden letters has one. */
+  let veil: Veil | undefined;
   let targets: readonly Gram[] = [];
 
   // ── Measuring ──────────────────────────────────────────────────────────────
@@ -350,6 +353,7 @@ export function createSheet(settings: Store<Settings>, onLayout: () => void): Sh
     place();
     render(top + VISIBLE);
     marker?.place();
+    veil?.follow();
     onLayout();
   }
 
@@ -373,6 +377,12 @@ export function createSheet(settings: Store<Settings>, onLayout: () => void): Sh
       targets = text.targets;
       marker?.remove();
       marker = undefined;
+      veil?.remove();
+      veil = undefined;
+      if (text.hidden !== undefined) {
+        const letter = (word: number, pos: number) => letters.get(word)?.[pos];
+        veil = createVeil({ session, hidden: text.hidden, letter });
+      }
       if (text.pace !== undefined) {
         marker = createMarker({ session, pace: text.pace, smooth: () => smooth, spot });
         scroller.prepend(marker.el);
@@ -391,6 +401,7 @@ export function createSheet(settings: Store<Settings>, onLayout: () => void): Sh
         paintWord(change.entered);
       }
       place();
+      veil?.follow();
     },
     grow() {
       if (width === 0) return;
@@ -410,6 +421,7 @@ export function createSheet(settings: Store<Settings>, onLayout: () => void): Sh
       across.stop();
       down.stop();
       marker?.remove();
+      veil?.remove();
     },
   };
 }

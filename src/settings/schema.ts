@@ -44,10 +44,11 @@ export const THEME_IDS = [
 ] as const;
 
 export const SCHEMA = {
-  mode: choice("mode", ["time", "words", "quote", "adapt", "push", "custom"], "time"),
+  mode: choice("mode", ["time", "words", "quote", "adapt", "push", "ahead", "custom"], "time"),
   seconds: choice("time", [15, 30, 60, 120], 30),
   count: choice("words", [10, 25, 50, 100], 25),
   quoteLength: choice("quote length", ["short", "medium", "long"], "medium"),
+  hidden: choice("hidden letters", ["auto", 1, 2, 3, 4, 5, 6, 7, 8], "auto"),
   words: choice(
     "word list",
     ["english", "english 1k", "english 5k", "english 10k", "javascript", "python", "rust"],

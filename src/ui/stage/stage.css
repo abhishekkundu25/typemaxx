@@ -113,6 +113,13 @@
     color: var(--accent);
   }
 }
+/* Hidden until it is typed. It goes softly and comes back at once. */
+.stage-line [data-veiled] {
+  color: transparent;
+}
+[data-glide="on"] [data-veiled] {
+  transition: color 140ms ease-out;
+}
 .stage-line .stage-bad {
   color: var(--error);
   text-decoration-color: currentColor;

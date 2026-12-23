@@ -8,15 +8,18 @@ import { createScreen } from "../screen.ts";
 import { createRunChart } from "./chart-view.ts";
 import {
   afterPushWords,
+  aheadWords,
   gapWords,
   markerWords,
   movement,
   movementWords,
   type Next,
   nextWords,
+  peekWords,
   percent,
   standing,
   standingWords,
+  startsWords,
   targetsWords,
   tenth,
   whole,
@@ -32,6 +35,8 @@ export interface ResultsOptions {
   readonly text: TestText;
   /** Earlier runs with the same label, oldest first. The current run is not in it. */
   readonly previous: readonly RunRecord[];
+  /** What `result.starts` is in this typist's ordinary runs. */
+  readonly usualStarts?: number | undefined;
   /** Ranked before this run was learned, and after. Same gram in both: it can show movement. */
   readonly before: readonly WeakSpot[];
   readonly after: readonly WeakSpot[];
@@ -47,12 +52,17 @@ export interface ResultsOptions {
 /** The run's last keystrokes are still landing when the results appear. */
 const GRACE_MS = 400;
 const SHOWN = 5;
+const PUSHED =
+  "typemaxx did not learn from this run. Mistakes are part of a push, so your weak spots stay as they were.";
+const HIDDEN =
+  "typemaxx did not learn from this run. Mistakes here come from memory and not from your fingers.";
 
 export function createResults(options: ResultsOptions): HTMLElement {
   const { result, record, text, after, next } = options;
-  const { push } = record;
-  // A push run changed nothing about the weak spots, so it does not send anyone to them either.
-  const weakest = push ? [] : pinpoint(after, SHOWN);
+  const { push, ahead } = record;
+  // Such a run changed nothing about the weak spots, so it does not send anyone to them either.
+  const unlearned = push ? PUSHED : ahead ? HIDDEN : undefined;
+  const weakest = unlearned ? [] : pinpoint(after, SHOWN);
   const canTrain = weakest.length > 0;
   const chart = result.samples.length > 1 ? createRunChart(result.samples, result) : null;
 
@@ -88,7 +98,9 @@ export function createResults(options: ResultsOptions): HTMLElement {
 
   // The screen takes the focus when it appears, and with it these lines are read out.
   el.setAttribute("aria-describedby", "results-lead");
-  const follows = push && afterPushWords(next, push.reached);
+  const follows = push
+    ? afterPushWords(next, push.reached)
+    : ahead && peekWords(ahead.peeked, text.words.length);
   el.append(
     h(
       "header",
@@ -113,14 +125,8 @@ export function createResults(options: ResultsOptions): HTMLElement {
       chart?.el ??
         h("p", { class: "results-no-chart" }, "Too short to chart. Two seconds of typing will do."),
     ),
-    stats(result, text),
-    push
-      ? h(
-          "p",
-          { class: "results-unlearned" },
-          "typemaxx did not learn from this run. Mistakes are part of a push, so your weak spots stay as they were.",
-        )
-      : learning(options, weakest),
+    stats(options),
+    unlearned ? h("p", { class: "results-unlearned" }, unlearned) : learning(options, weakest),
     h(
       "nav",
       { class: "results-actions", "aria-label": "What next" },
@@ -144,13 +150,14 @@ function lead({ result, record, text, counted, previous }: ResultsOptions): stri
     const run = { duration: result.duration, correct: result.chars.correct };
     return markerWords(goal, againstMarker(text.words, run, goal));
   }
+  if (record.ahead && counted) return aheadWords(result.accuracy, record.ahead);
   if (!counted) return "Not counted: more misses than hits.";
   const words = standingWords(standing(result.wpm, previous));
   const spotless = result.accuracy >= 1 && result.chars.correct > 0;
   return spotless ? `${words} Not one mistake.` : words;
 }
 
-function stats(result: TestResult, text: TestText): HTMLElement {
+function stats({ result, text, usualStarts }: ResultsOptions): HTMLElement {
   const { correct, incorrect, extra, missed } = result.chars;
   const characters = [
     `${correct} right`,
@@ -162,6 +169,9 @@ function stats(result: TestResult, text: TestText): HTMLElement {
     ["accuracy", percent(result.accuracy)],
     ["raw", whole(result.raw)],
     ["consistency", percent(Math.floor(result.consistency * 100) / 100)],
+    ...(result.starts === undefined
+      ? []
+      : [["starting a word", startsWords(result.starts, usualStarts)] as const]),
     ["characters", characters.join(", ")],
     ["time", `${tenth(result.duration / 1000)} s`],
     ...(text.source ? [["from", text.source] as const] : []),

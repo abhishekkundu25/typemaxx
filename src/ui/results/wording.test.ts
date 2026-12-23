@@ -2,14 +2,17 @@ import { expect, test } from "vitest";
 import { gram, ms, type RunRecord, type WeakSpot } from "../../core/types.ts";
 import {
   afterPushWords,
+  aheadWords,
   chartWords,
   gapWords,
   markerWords,
   movement,
   movementWords,
+  peekWords,
   percent,
   standing,
   standingWords,
+  startsWords,
   targetsWords,
 } from "./wording.ts";
 
@@ -75,6 +78,20 @@ test("after a push the next step depends on how it went", () => {
     "Three tries are enough for these words. An easy run comes next, then a push on new ones.",
   );
   expect(afterPushWords({ kind: "fresh" }, true)).toBeUndefined();
+});
+
+test("hidden letters: how it went, what came back, and what a word takes to start", () => {
+  expect(aheadWords(0.97, { hidden: 3, peeked: 0 })).toBe("3 letters hidden, and you kept up.");
+  expect(aheadWords(0.9, { hidden: 1, peeked: 0 })).toBe(
+    "1 letter hidden, and you mostly kept up.",
+  );
+  expect(aheadWords(0.7, { hidden: 3, peeked: 0 })).toBe(
+    "3 letters hidden, and too much of it got lost.",
+  );
+  expect(peekWords(0, 25)).toBe("No word had to come back.");
+  expect(peekWords(0.08, 25)).toBe("2 of 25 words came back after a miss or a wait.");
+  expect(startsWords(1.52, undefined)).toBe("1.5× a letter");
+  expect(startsWords(1.52, 1.7)).toBe("1.5× a letter, usually 1.7×");
 });
 
 test("100% is only for a perfect run", () => {

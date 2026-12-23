@@ -50,7 +50,7 @@ export default {
 - `shot(page, name)` keeps a picture. `expect` is Playwright's.
 - A page error or a response of 400 or more fails the drive.
 
-Handles that hold: `#app[data-screen]` (`test`, `results`, `weak spots`, `your text`), `.app--typing`, `.app-about`, `.app-target`, `.app-purpose`, `.stage-marker`, `.app-notice`, `#stage-text`, `.stage-ok`, `.stage-bad`, `.stage-caret`, `.results-standing`, the dialog named `menu`, `[data-row="<setting>"]`. In the menu, type what you want and press Enter; do not count arrow presses.
+Handles that hold: `#app[data-screen]` (`test`, `results`, `weak spots`, `your text`), `.app--typing`, `.app-about`, `.app-target`, `.app-purpose`, `.stage-marker`, `[data-veiled]`, `.app-notice`, `#stage-text`, `.stage-ok`, `.stage-bad`, `.stage-caret`, `.results-standing`, the dialog named `menu`, `[data-row="<setting>"]`. In the menu, type what you want and press Enter; do not count arrow presses.
 
 ## Evidence
 

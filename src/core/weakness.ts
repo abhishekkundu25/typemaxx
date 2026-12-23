@@ -1,3 +1,4 @@
+import { median } from "./median.ts";
 import {
   type Gram,
   type GramStat,
@@ -392,13 +393,6 @@ function naturalSlowness(key: string): number {
     if (from !== to && finger !== undefined && finger === FINGER_OF.get(to)) same++;
   }
   return same === 0 ? 1 : 1 + ((SAME_FINGER - 1) * same) / (key.length - 1);
-}
-
-function median(values: readonly number[]): number {
-  const sorted = values.toSorted((a, b) => a - b);
-  const middle = sorted.length / 2;
-  const high = sorted[Math.floor(middle)] ?? 0;
-  return Number.isInteger(middle) ? ((sorted[middle - 1] ?? high) + high) / 2 : high;
 }
 
 /** Above 0, which stands for "never timed", and short enough to store by the thousand. */

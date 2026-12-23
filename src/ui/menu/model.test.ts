@@ -96,6 +96,10 @@ test("each mode shows only the settings it reads", () => {
   expect(shown("adapt")).toEqual(["count", "words", "punctuation"]);
   expect(shown("push")).toEqual(["count", "words", "punctuation"]);
   expect(shown("custom")).toEqual(["count"]);
+  expect(shown("ahead")).toEqual(["quoteLength"]);
+  expect(landing("auto", inMode("ahead"))).toBe("hidden: auto");
+  expect(landing("hidden", inMode("ahead"))).toBe("hidden");
+  expect(modesFor("hidden")).toBe("ahead");
   expect(landing("60", inMode("words"))).toBeUndefined();
   expect(modesFor("seconds")).toBe("time");
   expect(modesFor("words")).toBe("time, words, adapt or push");

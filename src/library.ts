@@ -13,7 +13,8 @@ export function libraryFor(
   mode: Settings["mode"] | "drill",
   list: Settings["words"],
 ): Library | Promise<Library> {
-  if (mode === "quote") return loadQuotes().then((quotes) => ({ ...BUNDLED, quotes }));
+  if (mode === "quote" || mode === "ahead")
+    return loadQuotes().then((quotes) => ({ ...BUNDLED, quotes }));
   if (list === "english" && !needsVocabulary(mode)) return BUNDLED;
   return Promise.all([
     loadWords(list),

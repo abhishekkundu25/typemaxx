@@ -1,6 +1,14 @@
 import { expect, test } from "vitest";
 import { SCHEMA } from "../settings/schema.ts";
-import { FIRST_ROUND, nextGoal, nextRound, outcome, type Round, recentSpeed } from "./push.ts";
+import {
+  FIRST_ROUND,
+  nextGoal,
+  nextRound,
+  outcome,
+  type Round,
+  recentSpeed,
+  usualStarts,
+} from "./push.ts";
 import { createSession } from "./session.ts";
 import { ms, type RunRecord } from "./types.ts";
 
@@ -160,4 +168,22 @@ test("a fast run needs four letters in five right", () => {
 
 test("letters left out are not right", () => {
   expect(outcome(typed("br whole", 1000), 60).reached).toBe(false);
+});
+
+test("what a word usually takes to start comes from the last ten ordinary runs", () => {
+  const record = (label: string, starts?: number): RunRecord => ({
+    when: 1,
+    label,
+    wpm: 60,
+    raw: 60,
+    accuracy: 1,
+    consistency: 1,
+    duration: ms(1000),
+    ...(starts !== undefined && { starts }),
+  });
+  const words = (...starts: number[]) => starts.map((n) => record("words 25, english", n));
+  expect(usualStarts(words(1.5, 1.7))).toBeUndefined();
+  const others = [record("ahead medium, 3 hidden", 9), record("push 25", 9), record("words 10")];
+  expect(usualStarts([...words(1.5, 1.7, 1.6), ...others])).toBe(1.6);
+  expect(usualStarts(words(9, 9, 9, ...Array(10).fill(1.4)))).toBe(1.4);
 });

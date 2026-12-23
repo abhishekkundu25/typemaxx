@@ -1,4 +1,5 @@
 import type { Settings } from "../settings/schema.ts";
+import { median } from "./median.ts";
 import type { Session } from "./session.ts";
 import { type Ms, ms, type PushOutcome, type RunRecord } from "./types.ts";
 
@@ -26,20 +27,26 @@ export function nextRound(mode: Settings["mode"], round: Round, reached?: boolea
 const RECENT_RUNS = 5;
 const STEP_WPM = 2;
 const MOST_PERCENT = 115;
-/** Adapt, drill, push and custom runs say little about everyday speed. */
+/** Adapt, drill, push, ahead and custom runs say little about everyday speed. */
 const ORDINARY_LABEL = /^(time|words|quote) /;
 
 /** Median speed of the last five ordinary runs. Undefined before the first. */
 export function recentSpeed(history: readonly RunRecord[]): number | undefined {
-  const speeds = history
-    .filter((run) => ORDINARY_LABEL.test(run.label))
-    .slice(-RECENT_RUNS)
-    .map((run) => run.wpm)
-    .sort((a, b) => a - b);
-  const middle = speeds.length / 2;
-  const high = speeds[Math.floor(middle)];
-  if (high === undefined) return undefined;
-  return Number.isInteger(middle) ? ((speeds[middle - 1] ?? high) + high) / 2 : high;
+  const recent = ordinary(history).slice(-RECENT_RUNS);
+  return recent.length === 0 ? undefined : median(recent.map((run) => run.wpm));
+}
+
+const ordinary = (history: readonly RunRecord[]) =>
+  history.filter((run) => ORDINARY_LABEL.test(run.label));
+
+const STARTS_RUNS = 10;
+/** With fewer runs than this, "usual" would be one run's luck. */
+const FEWEST_RUNS = 3;
+
+/** `starts` in the last ten ordinary runs that had it: what reading ahead should bring down. */
+export function usualStarts(history: readonly RunRecord[]): number | undefined {
+  const starts = ordinary(history).flatMap((run) => run.starts ?? []);
+  return starts.length < FEWEST_RUNS ? undefined : median(starts.slice(-STARTS_RUNS));
 }
 
 /**

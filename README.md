@@ -2,7 +2,7 @@
 
 A typing trainer that finds the letter combinations that slow you down, then makes you practise exactly those. Everything is a key away: Escape opens one menu with modes, word lists, punctuation, numbers, 18 themes, fonts, carets and key sounds.
 
-**Try it: https://abhishekkundu25.github.io/typemaxx/**
+**Try it: https://typemaxx.com**
 
 ![Adapt mode, training six weak combinations](docs/images/adapt.png)
 
@@ -36,6 +36,7 @@ In the menu, ↑↓ moves, ←→ changes, and typing finds: `1k`, `nord`, `punc
 | time, words, quote | common words against the clock or by number, or a passage from a book |
 | adapt | words around your weakest combinations, then an ordinary text, in turns. When nothing stands out it says so and gives ordinary text |
 | push | words with a marker 2 wpm above your recent speed. Stay ahead of it and do not mind the mistakes. You get three tries at the same words, then an easy run |
+| ahead | a passage from a book with the next letters hidden, so you have to read ahead. `hidden letters` is auto, which follows how you do, or 1 to 8. A miss or a second's wait shows them again |
 | custom | your own text or code, a passage at a time. typemaxx remembers where you were |
 
 On the weak spots screen, pick any combination to drill only that.
@@ -51,7 +52,8 @@ After each run, typemaxx looks at every letter, pair and triple you typed (a *gr
 - The weak spot that costs you most time in everyday English comes first, so a common pair beats a rare triple.
 - Recent runs count more. As a gram gets easier it cools down and adapt moves on.
 - When a pair is the real problem, its letters and the triples around it are left out: you train "th", not "h", "the" and "oth".
-- Runs with more misses than hits are shown but not learned. Push runs are not learned either: their mistakes were invited.
+- Runs with more misses than hits are shown but not learned. Push and ahead runs are not learned either: their mistakes were invited, or came from memory.
+- "Starting a word" on the results is the time into a first letter against the time between letters inside a word. Reading ahead should bring it down; whether training that makes you faster is not proven.
 
 What the evidence says about typing practice, and where it is thin: [docs/research/typing-practice.md](docs/research/typing-practice.md).
 

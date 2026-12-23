@@ -59,7 +59,7 @@ export function createText(
   random: Random,
   turn: Turn = "focus",
 ): TestText {
-  if (settings.mode === "quote") {
+  if (settings.mode === "quote" || settings.mode === "ahead") {
     const quote = pickQuote(library.quotes, settings.quoteLength, random);
     if (quote) {
       const words = quote.text.trim().split(/\s+/);

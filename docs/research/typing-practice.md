@@ -215,6 +215,8 @@ None of the code or pages we read cites a test of its method. fettle lacks two t
 
 ## Open questions
 
+- Does practising with hidden letters widen how far a typist reads ahead, and does speed follow? Ahead mode was built on 24 December 2026 without a trial to point to. "Starting a word" on ordinary runs is the number to watch.
+
 - Does a trained weak spot stay fast in ordinary text a week later? Item 1 answers this for fettle's own users.
 - Is a miss really worth five strokes ([weakness.ts:22](../../src/core/weakness.ts#L22))? Exports could tell us.
 - How many minutes a day are enough for someone who already types well?

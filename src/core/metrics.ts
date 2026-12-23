@@ -1,5 +1,6 @@
+import { median } from "./median.ts";
 import type { Session } from "./session.ts";
-import { ms, type Sample, type TestResult } from "./types.ts";
+import { ms, type Sample, type Stroke, type TestResult } from "./types.ts";
 
 const SECOND = 1000;
 
@@ -38,7 +39,9 @@ export function measure(session: Session): TestResult {
     chars++;
     if (s.typed !== s.expected) wrong++;
   }
+  const starts = wordStarts(strokes);
   return {
+    ...(starts !== undefined && { starts }),
     wpm: speed(netChars(session), duration),
     raw: speed(chars, duration),
     accuracy: chars === 0 ? 0 : (chars - wrong) / chars,
@@ -96,6 +99,28 @@ function sample(session: Session, duration: number): Sample[] {
     start = end;
   }
   return samples;
+}
+
+/** Longer than this is a pause to think, not a start. */
+const PAUSE = 1500;
+/** Fewer clean starts than this say nothing. */
+const FEWEST_STARTS = 8;
+
+/** Only steps from one right key to the next count, so a mistake and its repair do not. */
+function wordStarts(strokes: readonly Stroke[]): number | undefined {
+  const into: number[] = [];
+  const within: number[] = [];
+  strokes.forEach((stroke, i) => {
+    const before = strokes[i - 1];
+    if (stroke.kind === "erase" || before?.kind !== "char") return;
+    if (stroke.typed !== stroke.expected || before.typed !== before.expected) return;
+    const gap = stroke.at - before.at;
+    if (gap >= PAUSE || stroke.expected === " ") return;
+    (stroke.pos === 0 ? into : within).push(gap);
+  });
+  const letter = median(within);
+  if (into.length < FEWEST_STARTS || letter === 0) return undefined;
+  return Math.round((median(into) / letter) * 100) / 100;
 }
 
 /**

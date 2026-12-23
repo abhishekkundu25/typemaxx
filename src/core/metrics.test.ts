@@ -44,6 +44,30 @@ test("a corrected mistake costs accuracy and raw speed keeps it, net speed does 
   expect(r.chars).toEqual({ correct: 6, incorrect: 0, extra: 0, missed: 0 });
 });
 
+test("starting a word is told against a letter inside one, clean steps only", () => {
+  const words = Array.from({ length: 10 }, () => "abc");
+  const timed = (into: number, spoil = false) => {
+    const s = createSession(words);
+    let at = 0;
+    for (const [i, key] of [...words.join(" ")].entries()) {
+      at += i > 0 && i % 4 === 0 ? into : 100;
+      if (spoil && i % 8 === 5) {
+        s.type("x", at);
+        at += 700;
+        s.erase("char", at);
+        at += 700;
+      }
+      s.type(key, at);
+    }
+    return measure(s).starts;
+  };
+  expect(timed(150)).toBe(1.5);
+  expect(timed(150, true)).toBe(1.5);
+  // Lost in thought is not a slow start, and a few words say nothing.
+  expect(timed(1600)).toBeUndefined();
+  expect(measure(play(["abc", "abc"], "abc abc", 100)).starts).toBeUndefined();
+});
+
 test("a word with skipped letters gives nothing to net speed, nor does its separator", () => {
   // pl_ skips four letters; "it" is right. 2 net characters, 5 struck, 1 wrong (the space).
   const r = measure(play(["planet", "it"], "pl it", 250));

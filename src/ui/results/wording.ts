@@ -1,5 +1,6 @@
+import { verdict } from "../../core/ahead.ts";
 import { type AgainstMarker, LETTERS_NEEDED } from "../../core/push.ts";
-import type { Gram, Ms, RunRecord, Sample, WeakSpot } from "../../core/types.ts";
+import type { AheadOutcome, Gram, Ms, RunRecord, Sample, WeakSpot } from "../../core/types.ts";
 
 // ── Numbers ──────────────────────────────────────────────────────────────────
 
@@ -76,6 +77,29 @@ export function markerWords(goal: number, { lead, right, reached }: AgainstMarke
   return `${place}, ${late ? "" : "but "}${letters}`;
 }
 
+// ── A run with hidden letters ────────────────────────────────────────────────
+
+const KEPT_UP = {
+  more: "and you kept up.",
+  same: "and you mostly kept up.",
+  fewer: "and too much of it got lost.",
+} as const;
+
+export const aheadWords = (accuracy: number, ahead: AheadOutcome): string =>
+  `${plural(ahead.hidden, "letter")} hidden, ${KEPT_UP[verdict(accuracy, ahead)]}`;
+
+export function peekWords(peeked: number, words: number): string {
+  const back = Math.round(peeked * words);
+  if (back === 0) return "No word had to come back.";
+  return `${back} of ${words} words came back after a miss or a wait.`;
+}
+
+/** What it takes to get into a word, against a letter inside one. */
+export function startsWords(starts: number, usual: number | undefined): string {
+  const times = (n: number): string => `${tenth(n)}×`;
+  return `${times(starts)} a letter${usual === undefined ? "" : `, usually ${times(usual)}`}`;
+}
+
 // ── What comes next ──────────────────────────────────────────────────────────
 
 /** What the next key brings. */
@@ -91,6 +115,8 @@ export type Next =
   /** Adapt's turn that trains. */
   | { readonly kind: "weak spots" }
   | { readonly kind: "push"; readonly goal: number }
+  /** Another passage, with as many letters hidden as auto says now. */
+  | { readonly kind: "ahead"; readonly hidden: number }
   /** The passage after this one in the typist's own text. */
   | { readonly kind: "passage" };
 
@@ -108,6 +134,8 @@ export function nextWords(next: Next): string {
       return "next, train weak spots";
     case "push":
       return `next, push to ${next.goal} wpm`;
+    case "ahead":
+      return `next, ${plural(next.hidden, "letter")} hidden`;
     case "passage":
       return "next passage";
   }
