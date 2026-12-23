@@ -10,6 +10,7 @@ import { createStage, type Stage } from "../src/ui/stage/stage.ts";
 /**
  * /harness/stage.html?text=lines&caret=block&glide=off&size=2.5rem
  * text: short | lines | clock | targets | long. seconds: length of the clock text.
+ * pace: speed of the marker, in words per minute. Without it there is none.
  */
 const query = new URLSearchParams(location.search);
 
@@ -103,5 +104,6 @@ window.harness = harness;
 document.querySelector("#stage")?.append(stage.el);
 const chosen = texts[query.get("text") ?? "lines"];
 if (!chosen) throw new Error("no such text");
-stage.load(chosen);
+const pace = query.get("pace");
+stage.load(pace === null ? chosen : { ...chosen, pace: Number(pace) });
 if (query.get("focus") !== "off") stage.focus();

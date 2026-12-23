@@ -161,6 +161,7 @@ export function createStage({ settings, onStart, onFinish, onKey }: StageOptions
   const start = (at: number) => {
     startedAt = at;
     showPhase();
+    sheet.start();
     ticking = window.setTimeout(tick, TICK);
     if (text.limit.kind === "clock") {
       deadline = window.setTimeout(tick, at + text.limit.ms - performance.now());
@@ -196,7 +197,7 @@ export function createStage({ settings, onStart, onFinish, onKey }: StageOptions
     const clock = text.limit.kind === "clock";
     live.reset(text.limit.kind, clock ? Math.ceil(limit() / 1000) : words.length);
     describe();
-    sheet.show(session, text.targets, fresh);
+    sheet.show(session, text, fresh);
     showPhase();
   };
 

@@ -175,6 +175,29 @@
   }
 }
 
+/* ── Pace marker ── */
+
+.stage-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--stage-cell, 1ch);
+  height: 1lh;
+  will-change: transform;
+}
+/* A tint behind the letter, with no edge and no hue: every caret has the accent. More of it would
+   make the letter on top hard to read. */
+.stage-marker::before {
+  content: "";
+  position: absolute;
+  inset: 0.24em 0 0.2em;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--text) 12%, transparent);
+}
+[data-phase="done"] .stage-marker {
+  visibility: hidden;
+}
+
 /* ── Field and focus ── */
 
 /* Laid over the words, so that a tap reaches it and the phone scrolls to the words. At 16px and
@@ -224,9 +247,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* base.css gives everything a transition too short to see, which still costs the caret a frame. */
+  /* base.css gives everything a transition too short to see, which still costs a frame. */
   .stage-words,
-  .stage-caret {
+  .stage-caret,
+  .stage-marker {
     transition: none;
   }
   [data-phase="ready"] > .stage-view:focus-within .stage-caret::before {

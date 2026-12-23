@@ -1,18 +1,22 @@
 import type { Change, Session } from "../../core/session.ts";
-import type { Gram } from "../../core/types.ts";
+import type { Gram, TestText } from "../../core/types.ts";
 import type { Settings } from "../../settings/schema.ts";
 import type { Store } from "../../settings/store.ts";
 import { CARET, createGlide, SCROLL } from "./glide.ts";
 import { breakLines, type Line, type Piece } from "./lines.ts";
+import { createMarker, type Marker, type Place } from "./marker.ts";
 
 /**
- * The words and the caret. Character widths are read from the page once per font, size and
- * width; from then on every position is arithmetic, so typing never asks the browser for layout.
+ * The words, the caret and the pace marker. Character widths are read from the page once per
+ * font, size and width; from then on every position is arithmetic, so typing never asks the
+ * browser for layout.
  */
 export interface Sheet {
   readonly el: HTMLElement;
-  /** Shows a session from its start. `fresh` fades it in. */
-  show(session: Session, targets: readonly Gram[], fresh: boolean): void;
+  /** Shows a session of this text from its start. `fresh` fades it in. */
+  show(session: Session, text: TestText, fresh: boolean): void;
+  /** The first key is in: the marker sets off. */
+  start(): void;
   apply(change: Change): void;
   /** Lays out the words the session gained since the last call. */
   grow(): void;
@@ -61,6 +65,8 @@ export function createSheet(settings: Store<Settings>, onLayout: () => void): Sh
   el.append(scroller, probe);
 
   let session: Session | undefined;
+  /** Only a text with a pace has one. */
+  let marker: Marker | undefined;
   let targets: readonly Gram[] = [];
 
   // ── Measuring ──────────────────────────────────────────────────────────────
@@ -160,6 +166,16 @@ export function createSheet(settings: Store<Settings>, onLayout: () => void): Sh
       }
     }
     return undefined;
+  };
+
+  /** Extra letters after a word are part of the way to the next one. */
+  const spot = ({ word, pos, share }: Place) => {
+    const at = locate(word, pos);
+    if (!at) return undefined;
+    const char = session?.words[word]?.[pos];
+    const step = char === undefined ? span(extrasOf(word)) + advance(" ") : advance(char);
+    const shift = rows.get(at.line)?.shift ?? 0;
+    return { x: at.x + share * step - shift, y: at.line * lineHeight };
   };
 
   // ── Letters ────────────────────────────────────────────────────────────────
@@ -333,6 +349,7 @@ export function createSheet(settings: Store<Settings>, onLayout: () => void): Sh
     down.jump(0);
     place();
     render(top + VISIBLE);
+    marker?.place();
     onLayout();
   }
 
@@ -351,14 +368,21 @@ export function createSheet(settings: Store<Settings>, onLayout: () => void): Sh
 
   return {
     el,
-    show(next, nextTargets, fresh) {
+    show(next, text, fresh) {
       session = next;
-      targets = nextTargets;
+      targets = text.targets;
+      marker?.remove();
+      marker = undefined;
+      if (text.pace !== undefined) {
+        marker = createMarker({ session, pace: text.pace, smooth: () => smooth, spot });
+        scroller.prepend(marker.el);
+      }
       layout();
       if (fresh && !calm.matches) {
         scroller.animate({ opacity: [0, 1] }, { duration: 120, easing: "ease-out" });
       }
     },
+    start: () => marker?.run(),
     apply(change) {
       if (change.kind === "none") return;
       if (change.kind === "letters") paint(change.word, change.from, change.to, true);
@@ -385,6 +409,7 @@ export function createSheet(settings: Store<Settings>, onLayout: () => void): Sh
       calm.removeEventListener("change", recheck);
       across.stop();
       down.stop();
+      marker?.remove();
     },
   };
 }

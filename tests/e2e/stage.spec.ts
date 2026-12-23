@@ -436,50 +436,242 @@ test("a narrower window relays the lines and keeps the run", async ({ page }) =>
   await expectCaretOn(page, "about", 2);
 });
 
-test("ordinary keys read no layout", async ({ page }) => {
-  await page.addInitScript(() => {
-    const reads: string[] = [];
-    Object.assign(window, { reads });
-    const watch = (proto: object, names: readonly string[]) => {
-      for (const name of names) {
-        const old = Object.getOwnPropertyDescriptor(proto, name);
-        if (!old) throw new Error(`cannot watch ${name}`);
-        const spy = (fn: (...args: unknown[]) => unknown) =>
-          function (this: unknown, ...args: unknown[]) {
-            reads.push(name);
-            return fn.apply(this, args);
-          };
-        Object.defineProperty(
-          proto,
-          name,
-          old.get ? { ...old, get: spy(old.get) } : { ...old, value: spy(old.value) },
-        );
-      }
-    };
-    const box = ["Width", "Height", "Left", "Top"];
-    watch(
-      HTMLElement.prototype,
-      box.map((b) => `offset${b}`).concat("offsetParent", "innerText", "focus"),
-    );
-    watch(
-      Element.prototype,
-      box
-        .flatMap((b) => [`client${b}`, `scroll${b}`])
-        .concat("getBoundingClientRect", "getClientRects", "scrollIntoView", "checkVisibility"),
-    );
-    watch(Range.prototype, ["getBoundingClientRect", "getClientRects"]);
-    watch(window, ["getComputedStyle"]);
-  });
-  await open(page);
-  await page.waitForTimeout(300);
-  const log = () =>
-    page.evaluate(() => {
-      const w = window as unknown as { reads: string[] };
-      return w.reads.splice(0);
-    });
-  expect((await log()).length).toBeGreaterThan(0);
+/** Opens a text with a marker and stops the clock. From here only `page.clock.runFor` moves it. */
+async function openPaced(page: Page, query: string) {
+  await page.clock.install({ time: 0 });
+  await open(page, query);
+  await page.clock.pauseAt(60_000);
+}
+const marker = (page: Page) => page.locator(".stage-marker");
 
-  const text = await page.evaluate(() => window.harness.texts.lines?.words.join(" ") ?? "");
-  await page.keyboard.type(text.slice(0, 300), { delay: 5 });
-  expect(await log()).toEqual([]);
+/** How many letters the marker is past a letter, and whether it is on that letter's line. */
+const pastLetter = (page: Page, inWord: string, pos: number) =>
+  page.evaluate(
+    ([text, n]) => {
+      const mark = document.querySelector(".stage-marker")?.getBoundingClientRect();
+      const home = [...document.querySelectorAll(".stage-word")].find((w) =>
+        w.textContent?.startsWith(text),
+      );
+      const target = home?.children[n]?.getBoundingClientRect();
+      const line = home?.parentElement?.getBoundingClientRect();
+      if (!mark || !target || !line) throw new Error("no marker or no such letter");
+      return {
+        letters: (mark.left - target.left) / target.width,
+        sameLine: Math.abs(mark.top - line.top) < 1,
+      };
+    },
+    [inWord, pos] as const,
+  );
+/** A frame can be 16 ms old, which is less than a tenth of a letter at 60 words a minute. */
+const expectMarkerAt = async (page: Page, inWord: string, pos: number, share = 0) => {
+  const { letters, sameLine } = await pastLetter(page, inWord, pos);
+  expect(sameLine).toBe(true);
+  expect(Math.abs(letters - share)).toBeLessThan(0.12);
+};
+
+// 60 words a minute are five characters a second.
+test("the marker waits for the first key, then keeps its speed through letters and spaces", async ({
+  page,
+}) => {
+  await openPaced(page, "pace=60");
+  await page.clock.runFor(5000);
+  await expectMarkerAt(page, "people", 0);
+  await page.keyboard.type("p");
+  await page.clock.runFor(1000);
+  await expectMarkerAt(page, "people", 5);
+  await page.clock.runFor(1100);
+  await expectMarkerAt(page, "often", 3, 0.5);
+  // Extra letters move what follows, and the marker with it.
+  await page.keyboard.type("eople oftenxxx");
+  await page.clock.runFor(900);
+  await expectMarkerAt(page, "think", 2);
 });
+
+test("the marker changes line without crossing words and hides below the view", async ({
+  page,
+}) => {
+  await openPaced(page, "pace=60&text=lines");
+  const lines = (await page.locator(".stage-line").allTextContents()).map((l) => l.trim());
+  const firstLength = (lines[0]?.length ?? 0) + 1;
+  const [second = ""] = lines[1]?.split(" ") ?? [];
+  await page.keyboard.type("p");
+  await page.clock.runFor((firstLength - 2) * 200);
+  const box = async () => (await marker(page).boundingBox()) ?? { x: 0, y: 0 };
+  const end = await box();
+  const seen = [];
+  for (let i = 0; i < 40; i++) {
+    await page.clock.runFor(16);
+    seen.push(await box());
+  }
+  expect(seen.at(-1)?.y).toBeGreaterThan(end.y);
+  for (const { x, y } of seen) {
+    if (y === end.y) expect(x).toBeGreaterThanOrEqual(end.x);
+    else expect((await pastLetter(page, second, 0)).letters).toBeLessThan(2);
+  }
+
+  const view = await page.locator(".stage-view").boundingBox();
+  const top = (await page.locator(".stage-line").first().boundingBox())?.y;
+  await expect(marker(page)).toBeInViewport();
+  await page.clock.runFor(lines.join(" ").length * 200);
+  expect((await box()).y).toBeGreaterThanOrEqual((view?.y ?? 0) + (view?.height ?? 0) - 1);
+  await expect(marker(page)).not.toBeInViewport();
+  expect((await page.locator(".stage-line").first().boundingBox())?.y).toBe(top);
+});
+
+test("the marker scrolls away with its line when the typist is ahead", async ({ page }) => {
+  await openPaced(page, "pace=10&text=lines");
+  const lines = await page.locator(".stage-line").allTextContents();
+  await page.keyboard.type(`${lines[0]?.trim()} ${lines[1]?.trim()} `);
+  await expect(marker(page)).toBeInViewport();
+  await page.keyboard.type(`${lines[2]?.trim()} `);
+  await page.clock.runFor(800);
+  await expect(marker(page)).not.toBeInViewport();
+});
+
+for (const still of ["glide off", "reduced motion"]) {
+  test(`with ${still} the marker steps from letter to letter`, async ({ page }) => {
+    if (still === "reduced motion") await page.emulateMedia({ reducedMotion: "reduce" });
+    await openPaced(page, `pace=60${still === "glide off" ? "&glide=off" : ""}`);
+    await page.keyboard.type("p");
+    for (const [wait, pos] of [
+      [100, 0],
+      [80, 0],
+      [40, 1],
+      [150, 1],
+      [50, 2],
+    ] as const) {
+      await page.clock.runFor(wait);
+      const { letters } = await pastLetter(page, "people", pos);
+      expect(Math.abs(letters)).toBeLessThan(0.01);
+    }
+  });
+}
+
+test("the marker stops at the end of the text and goes when the run is over", async ({ page }) => {
+  await openPaced(page, "pace=600&text=short");
+  await page.keyboard.type("t");
+  await page.clock.runFor(1000);
+  await expectMarkerAt(page, "sat", 2, 1);
+  await page.keyboard.type("hexx cat sa");
+  await page.clock.runFor(100);
+  await expectMarkerAt(page, "sat", 2, 1);
+  await page.keyboard.type("t");
+  expect((await state(page)).finishes).toBe(1);
+  await expect(marker(page)).toBeHidden();
+});
+
+test("pause, another width and a new text leave the marker where it belongs", async ({ page }) => {
+  await openPaced(page, "pace=60");
+  await page.keyboard.type("p");
+  await page.clock.runFor(2000);
+  const lines = await page.locator(".stage-line").allTextContents();
+  await page.setViewportSize({ width: 400, height: 740 });
+  await expect(page.locator(".stage-line").first()).not.toHaveText(lines[0] ?? "");
+  await expectMarkerAt(page, "often", 3);
+  await page.clock.runFor(1000);
+  await expectMarkerAt(page, "think", 2);
+
+  await page.evaluate(() => window.harness.stage.setPaused(true));
+  await expectMarkerAt(page, "people", 0);
+  await page.evaluate(() => window.harness.stage.setPaused(false));
+  await page.clock.runFor(1000);
+  await expectMarkerAt(page, "people", 0);
+  await page.keyboard.type("p");
+  await page.clock.runFor(1000);
+  await expectMarkerAt(page, "people", 5);
+
+  await page.evaluate(() => {
+    const { stage, texts } = window.harness;
+    if (texts.short) stage.load({ ...texts.short, pace: 60 });
+  });
+  await expect(marker(page)).toHaveCount(1);
+  await expectMarkerAt(page, "the", 0);
+  await page.evaluate(() => {
+    const { stage, texts } = window.harness;
+    if (texts.short) stage.load(texts.short);
+  });
+  await expect(marker(page)).toHaveCount(0);
+});
+
+test("only a run with a marker asks for frames, and only until it ends", async ({ page }) => {
+  // With smooth typing off nothing else moves.
+  await openPaced(page, "text=short&glide=off");
+  await page.evaluate(() => {
+    const ask = window.requestAnimationFrame;
+    Object.assign(window, { frames: 0 });
+    window.requestAnimationFrame = (then) => {
+      (window as unknown as { frames: number }).frames++;
+      return ask(then);
+    };
+  });
+  const framesIn = async (time: number) => {
+    await page.evaluate(() => Object.assign(window, { frames: 0 }));
+    await page.clock.runFor(time);
+    return page.evaluate(() => (window as unknown as { frames: number }).frames);
+  };
+  await page.keyboard.type("the ");
+  await expect(marker(page)).toHaveCount(0);
+  expect(await framesIn(500)).toBe(0);
+
+  await page.evaluate(() => {
+    const { stage, texts } = window.harness;
+    if (texts.short) stage.load({ ...texts.short, pace: 60 });
+  });
+  expect(await framesIn(500)).toBe(0);
+  await page.keyboard.type("the ");
+  expect(await framesIn(500)).toBeGreaterThan(20);
+  await page.keyboard.type("cat sat");
+  await page.clock.runFor(20);
+  expect(await framesIn(500)).toBe(0);
+});
+
+for (const query of ["", "pace=60"]) {
+  test(`ordinary keys read no layout${query && ", with a marker running"}`, async ({ page }) => {
+    await page.addInitScript(() => {
+      const reads: string[] = [];
+      Object.assign(window, { reads });
+      const watch = (proto: object, names: readonly string[]) => {
+        for (const name of names) {
+          const old = Object.getOwnPropertyDescriptor(proto, name);
+          if (!old) throw new Error(`cannot watch ${name}`);
+          const spy = (fn: (...args: unknown[]) => unknown) =>
+            function (this: unknown, ...args: unknown[]) {
+              reads.push(name);
+              return fn.apply(this, args);
+            };
+          Object.defineProperty(
+            proto,
+            name,
+            old.get ? { ...old, get: spy(old.get) } : { ...old, value: spy(old.value) },
+          );
+        }
+      };
+      const box = ["Width", "Height", "Left", "Top"];
+      watch(
+        HTMLElement.prototype,
+        box.map((b) => `offset${b}`).concat("offsetParent", "innerText", "focus"),
+      );
+      watch(
+        Element.prototype,
+        box
+          .flatMap((b) => [`client${b}`, `scroll${b}`])
+          .concat("getBoundingClientRect", "getClientRects", "scrollIntoView", "checkVisibility"),
+      );
+      watch(Range.prototype, ["getBoundingClientRect", "getClientRects"]);
+      watch(window, ["getComputedStyle"]);
+    });
+    await open(page, query);
+    await page.waitForTimeout(300);
+    const log = () =>
+      page.evaluate(() => {
+        const w = window as unknown as { reads: string[] };
+        return w.reads.splice(0);
+      });
+    expect((await log()).length).toBeGreaterThan(0);
+
+    const text = await page.evaluate(() => window.harness.texts.lines?.words.join(" ") ?? "");
+    await page.keyboard.type(text.slice(0, 300), { delay: 5 });
+    expect(await log()).toEqual([]);
+    if (query) await expect(marker(page)).not.toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)");
+  });
+}
