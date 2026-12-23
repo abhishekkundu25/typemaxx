@@ -112,7 +112,7 @@
   /* As wide as its longest row, so a mode with fewer rows does not pull the next column in. */
   min-width: 37.5em;
   font-size: var(--menu-fs);
-  --menu-label: 6.6em;
+  --menu-label: 7.3em;
 }
 .menu-feel {
   grid-area: feel;
