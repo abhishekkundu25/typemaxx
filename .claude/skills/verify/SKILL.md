@@ -13,7 +13,7 @@ The surface is one web page. It is typed at, and everything else is behind Escap
 node .claude/skills/verify/scripts/verify.mjs <feature>...
 ```
 
-It runs the type checker, the linter, the feature's unit tests and its live drive at the same time, and prints one line for each with its time. Exit code 0 means all passed. It takes about 3 seconds, and should stay under 20.
+It runs the type checker, the linter, the feature's unit tests and its live drive at the same time, and prints one line for each with its time. Exit code 0 means all passed. One feature takes 1 to 7 seconds, all of them together about 7. Keep a drive under 20.
 
 | Option | Does |
 |---|---|
@@ -45,12 +45,12 @@ export default {
 };
 ```
 
-- `open(path, { storage, ...context })` opens a page as a new visitor. `storage` fills fettle's keys: `settings`, `model`, `history`. It is written once, so a reload finds what the app stored.
+- `open(path, { storage, ...context })` opens a page as a new visitor. `storage` fills fettle's keys: `settings`, `model`, `history`, `custom`. It is written once, so a reload finds what the app stored.
 - `words(page)` gives the words on the test screen. Type them with `page.keyboard.type(text, { delay })`.
 - `shot(page, name)` keeps a picture. `expect` is Playwright's.
 - A page error or a response of 400 or more fails the drive.
 
-Handles that hold: `#app[data-screen]` (`test`, `results`, `weak spots`), `.app--typing`, `.app-about`, `.app-target`, `.app-notice`, `#stage-text`, `.stage-ok`, `.stage-bad`, `.stage-caret`, `.results-standing`, the dialog named `menu`, `[data-row="<setting>"]`. In the menu, type what you want and press Enter; do not count arrow presses.
+Handles that hold: `#app[data-screen]` (`test`, `results`, `weak spots`, `your text`), `.app--typing`, `.app-about`, `.app-target`, `.app-purpose`, `.stage-marker`, `.app-notice`, `#stage-text`, `.stage-ok`, `.stage-bad`, `.stage-caret`, `.results-standing`, the dialog named `menu`, `[data-row="<setting>"]`. In the menu, type what you want and press Enter; do not count arrow presses.
 
 ## Evidence
 

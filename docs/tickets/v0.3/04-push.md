@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** ready
+**Status:** done
 
 - `src/core/push.ts`, pure:
   - `recentSpeed(history)`: median wpm of the last five ordinary runs (time, words, quote), or undefined.
@@ -16,9 +16,9 @@
 - An ordinary text inside adapt or push reads like any run. A `steady` text says that nothing stands out, once, in its own words.
 - Weak spots screen: the gram in focus also says what it costs in everyday English ("about 0.4 s in every 1,000 characters"). Quick picks follow `pinpoint`'s order. When no weak spot is clear, the screen says so and still shows the grams.
 
-- [ ] Rounds: every path of the state machine, three failed tries included
-- [ ] Goals: no history, few runs, a lucky run, a reached goal, the 15% cap, drills and adapt left out
-- [ ] Reached: just before and just after the marker, and a fast run with too few right letters
-- [ ] Results cases in the harness: push reached, push missed with a try left, push missed for the last time, easy run, steady
-- [ ] No sideways scroll at 360 px; screen-reader text carries goal and outcome
-- [ ] Drive `push-results`, on the harness page until 06 lands
+- [x] Rounds: every path of the state machine, three failed tries included
+- [x] Goals: no history, few runs, a lucky run, a reached goal, the 15% cap, drills and adapt left out
+- [x] Reached: just before and just after the marker, and a fast run with too few right letters
+- [x] Results cases in the harness: push reached, push missed with a try left, push missed for the last time, easy run, steady
+- [x] No sideways scroll at 360 px; screen-reader text carries goal and outcome
+- [x] Drive `push-results`, on the harness page until 06 lands

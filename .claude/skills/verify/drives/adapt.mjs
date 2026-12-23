@@ -17,8 +17,8 @@ const settings = { mode: "adapt", words: "english 1k", count: 25 };
 
 export default {
   about:
-    "adapt trains a pair that is really slow, a drill goes for it, and an even typist gets ordinary text",
-  units: ["src/core/weakness", "src/core/usage", "src/core/text"],
+    "adapt trains a pair that is really slow, then rests; a drill goes for it; an even typist gets ordinary text",
+  units: ["src/core/weakness", "src/core/usage", "src/core/text", "src/ui/insights"],
   async drive({ open, words, shot, expect }) {
     /** A picture once the words have faded in. */
     const picture = async (page, name) => {
@@ -39,8 +39,18 @@ export default {
       await weak.waitForTimeout(40);
     }
     await expect(app).toHaveAttribute("data-screen", "results");
+    await expect(weak.getByRole("button", { name: "next, ordinary text" })).toBeVisible();
     await weak.waitForTimeout(450);
-    await weak.keyboard.press("t");
+    await weak.keyboard.press("w");
+    await expect(weak.locator(".insights-gram-hero")).toHaveText("th");
+    await expect(weak.locator(".insights-everyday")).toContainText("in every 1,000 characters");
+    await shot(weak, "weak-spots");
+    await weak.keyboard.press("Backspace");
+    await expect(weak.locator(".app-purpose")).toHaveText("ordinary text");
+
+    await weak.locator(".app-weak").click();
+    await weak.keyboard.press("5");
+    await weak.keyboard.press("Enter");
     await expect(weak.locator(".app-about")).toContainText("drill");
     const [bare, ...held] = (await words(weak)).split(" ");
     expect(bare).toBe("th");
@@ -50,6 +60,7 @@ export default {
     const even = await open("/", { storage: { settings, model: past({}) } });
     await expect(even.locator(".stage-line").first()).toBeVisible();
     await expect(even.locator(".app-target")).toHaveCount(0);
+    await expect(even.locator(".app-purpose")).toContainText("nothing stands out");
     const ordinary = (await words(even)).split(" ");
     expect(ordinary).toHaveLength(25);
     expect(new Set(ordinary).size).toBeGreaterThan(18);

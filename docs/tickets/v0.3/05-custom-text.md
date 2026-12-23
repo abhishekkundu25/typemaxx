@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** ready
+**Status:** done
 
 - `src/core/custom.ts`, pure:
   - `CustomText`: the cleaned text and `at`, the index of the word the current passage starts with. `NO_CUSTOM` is the empty one.
@@ -14,9 +14,9 @@
 - `src/ui/custom/`: `createCustomPage({ custom, count, onUse(custom), onBack })`. A page to paste into, that says as you type how many words and passages it makes and what was left out. Keeps the place when the text did not change. Clear. Ctrl or Cmd+Enter uses it, and the key is shown. Escape still opens the menu, and Backspace in the field is only a backspace.
 - Empty is a state with a design: it says what to paste and that it stays in this browser.
 
-- [ ] Cleaning: a table of cases, code included
-- [ ] Passages cover every word once, for prose, code, one long word and a text shorter than `count`
-- [ ] `parseCustom` survives junk
-- [ ] 50,000 characters paste without a visible wait; time it, do not assert a time
-- [ ] Page works by keyboard alone, at 360, 768 and 1440 px, light and dark
-- [ ] Drive `custom-text`, on the harness page until 06 lands
+- [x] Cleaning: a table of cases, code included
+- [x] Passages cover every word once, for prose, code, one long word and a text shorter than `count`
+- [x] `parseCustom` survives junk
+- [x] 50,000 characters paste without a visible wait; time it, do not assert a time
+- [x] Page works by keyboard alone, at 360, 768 and 1440 px, light and dark
+- [x] Drive `custom-text`, on the harness page until 06 lands

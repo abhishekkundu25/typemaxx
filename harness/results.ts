@@ -36,6 +36,7 @@ const moved = after(before, {
   whi: { pace: -21 },
   b: { pace: -5 },
   p: { pace: 7 },
+  v: { pace: -12 },
 });
 
 const push = (goal: number, lead: number, slips: number, next: Next): Case => ({

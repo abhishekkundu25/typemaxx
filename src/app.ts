@@ -1,19 +1,22 @@
 import "./app.css";
+import { type CustomText, NO_CUSTOM, parseCustom, passage } from "./core/custom.ts";
 import { measure } from "./core/metrics.ts";
+import { FIRST_ROUND, nextGoal, nextRound, outcome, type Round } from "./core/push.ts";
 import type { Session } from "./core/session.ts";
 import { createDrill, createText, type Library } from "./core/text.ts";
-import type { Gram, RunRecord, TestText } from "./core/types.ts";
-import { EMPTY_MODEL, learn, parseModel, pinpoint, rank } from "./core/weakness.ts";
+import type { Gram, RunRecord, TestText, WeakSpot } from "./core/types.ts";
+import { EMPTY_MODEL, learn, parseModel, pinpoint, rank, stillLearning } from "./core/weakness.ts";
 import { loadWords } from "./data/library.ts";
 import { FALLBACK, libraryFor } from "./library.ts";
 import { exportProfile, importProfile, keepRun, parseHistory } from "./profile.ts";
 import { DEFAULTS, parseSettings, type SettingKey, type Settings } from "./settings/schema.ts";
 import { createSavedStore } from "./settings/store.ts";
+import { createCustomPage } from "./ui/custom/custom.ts";
 import { button, h, key } from "./ui/dom.ts";
 import { createInsights } from "./ui/insights/insights.ts";
 import { createKeyboard } from "./ui/keyboard/keyboard.ts";
 import { createMenu } from "./ui/menu/menu.ts";
-import { createResults } from "./ui/results/results.ts";
+import { createResults, type Next } from "./ui/results/results.ts";
 import { playKey } from "./ui/sound/sound.ts";
 import { createStage } from "./ui/stage/stage.ts";
 import { applyAppearance } from "./ui/theme/theme.ts";
@@ -21,7 +24,7 @@ import { applyAppearance } from "./ui/theme/theme.ts";
 /** What the test screen makes texts from: the settings, or grams the typist asked for. */
 type Source =
   { readonly kind: "settings" } | { readonly kind: "drill"; readonly grams: readonly Gram[] };
-type Screen = "test" | "results" | "weak spots";
+type Screen = "test" | "results" | "weak spots" | "your text";
 
 /** Settings that change the words. Any other setting leaves a run alone. */
 const TEXT_KEYS: readonly SettingKey[] = [
@@ -60,9 +63,12 @@ function summary(s: Settings): (readonly [SettingKey, string])[] {
 }
 
 /** Runs with the same label are compared with each other. */
-function labelOf(source: Source, s: Settings): string {
+function labelOf(source: Source, s: Settings, text: TestText): string {
   if (source.kind === "drill") return "drill";
-  const [mode, size, ...rest] = summary(s).map(([, text]) => text);
+  // Without its training, a text of adapt or push is what words mode gives, and counts as that.
+  const trains = text.targets.length > 0 || text.pace !== undefined;
+  const plain = !trains && (s.mode === "adapt" || s.mode === "push");
+  const [mode, size, ...rest] = summary(plain ? { ...s, mode: "words" } : s).map(([, t]) => t);
   return [`${mode} ${size}`, ...rest].join(", ");
 }
 
@@ -70,10 +76,17 @@ export function startApp(root: HTMLElement): void {
   const settings = createSavedStore("fettle:settings", parseSettings);
   const model = createSavedStore("fettle:model", parseModel);
   const history = createSavedStore("fettle:history", parseHistory);
+  const custom = createSavedStore("fettle:custom", parseCustom);
 
   let screen: Screen = "test";
   let source: Source = FROM_SETTINGS;
   let text: TestText | undefined;
+  /** The turn the current text belongs to, in adapt and push. */
+  let round: Round = FIRST_ROUND;
+  /** The turn after a finished run. Taken up by the next text, not by a repeat of the same one. */
+  let coming: Round | undefined;
+  /** Where the passage after the current one starts, in a text of the typist's own. */
+  let nextPlace = 0;
   /** Set while the menu is open and a change has made the text out of date. */
   let stale = false;
 
@@ -146,6 +159,12 @@ export function startApp(root: HTMLElement): void {
         run: () => begin(FROM_SETTINGS),
       },
       {
+        id: "your text",
+        label: "your text",
+        keywords: "custom paste code own write",
+        run: showCustom,
+      },
+      {
         id: "credits",
         label: "credits",
         keywords: "licence license sources about github",
@@ -157,7 +176,7 @@ export function startApp(root: HTMLElement): void {
         id: "erase",
         label: "erase everything",
         keywords: "delete reset clear",
-        confirm: "erase all runs, weak spots and settings?",
+        confirm: "erase all runs, weak spots, settings and your text?",
         run: erase,
       },
     ],
@@ -185,9 +204,21 @@ export function startApp(root: HTMLElement): void {
 
   function begin(from: Source): void {
     source = from;
+    round = coming ?? round;
+    coming = undefined;
     stale = false;
+    if (from.kind === "settings" && settings.get().mode === "custom" && custom.get().text === "") {
+      // The page to paste into needs the focus, so it waits for the menu to close.
+      if (menu.isOpen) stale = true;
+      else showCustom();
+      return;
+    }
     show("test", test);
     void prepare();
+  }
+  function firstRound(): void {
+    round = FIRST_ROUND;
+    coming = undefined;
   }
   function restart(): void {
     begin(source);
@@ -199,6 +230,13 @@ export function startApp(root: HTMLElement): void {
     const mine = ++request;
     const s = settings.get();
     const from = source;
+    if (from.kind === "settings" && s.mode === "custom") return putPassage(s, custom.get());
+    if (from.kind === "settings" && round.turn === "focus" && round.attempt > 1) {
+      // Another try at the same words, against the same marker.
+      if (text?.pace !== undefined) return start(text, s, from);
+      // A drill came in between and the words are gone.
+      round = FIRST_ROUND;
+    }
     const library = libraryFor(from.kind === "drill" ? "drill" : s.mode, s.words);
     if (!(library instanceof Promise)) return put(library, s, from);
     try {
@@ -212,11 +250,25 @@ export function startApp(root: HTMLElement): void {
   }
 
   function put(library: Library, s: Settings, from: Source): void {
-    text =
-      from.kind === "drill"
-        ? createDrill(from.grams, library, DRILL_WORDS, Math.random)
-        : createText(s, library, model.get(), Math.random);
-    describe(text, s, from);
+    if (from.kind === "drill") {
+      start(createDrill(from.grams, library, DRILL_WORDS, Math.random), s, from);
+      return;
+    }
+    const made = createText(s, library, model.get(), Math.random, round.turn);
+    const pushes = s.mode === "push" && round.turn === "focus";
+    const pace = pushes ? nextGoal(history.get()) : undefined;
+    start(pace === undefined ? made : { ...made, pace }, s, from);
+  }
+
+  function putPassage(s: Settings, own: CustomText): void {
+    const { text: words, part, of, next } = passage(own, s.count);
+    nextPlace = next;
+    start(words, s, FROM_SETTINGS, `passage ${part} of ${of}`);
+  }
+
+  function start(next: TestText, s: Settings, from: Source, place?: string): void {
+    text = next;
+    describe(text, s, from, place);
     leave.hidden = from.kind !== "drill";
     const letters = rank(model.get(), { length: 1 });
     keyboard.setHeat(new Map(letters.map((spot) => [spot.gram, spot.heat])));
@@ -224,11 +276,12 @@ export function startApp(root: HTMLElement): void {
     if (!menu.isOpen && screen === "test") stage.focus();
   }
 
-  function describe({ targets, source: quoted }: TestText, s: Settings, from: Source): void {
+  function describe(made: TestText, s: Settings, from: Source, place?: string): void {
     const parts: Node[] =
       from.kind === "drill"
         ? [h("span", {}, "drill")]
         : summary(s).map(([at, label]) => button("app-part", () => menu.open(at), label));
+    const { targets } = made;
     if (targets.length > 0) {
       const heat = new Map(rank(model.get()).map((spot) => [spot.gram, spot.heat]));
       parts.push(
@@ -242,32 +295,74 @@ export function startApp(root: HTMLElement): void {
           ]),
         ),
       );
-    } else if (from.kind === "settings" && s.mode === "adapt") {
-      parts.push(h("span", { class: "app-learning" }, "still learning your typing"));
+    } else if (from.kind === "settings") {
+      const purpose = purposeOf(made, s.mode);
+      if (purpose) parts.push(h("span", { class: "app-purpose" }, purpose));
     }
-    if (quoted) parts.push(h("span", { class: "app-learning" }, quoted));
+    if (made.source) parts.push(h("span", { class: "app-purpose" }, made.source));
+    if (place) {
+      parts.push(
+        h("span", { class: "app-purpose" }, place),
+        button("app-part", showCustom, "change text"),
+      );
+    }
     about.replaceChildren(...parts.flatMap((part) => [part, " "]));
+  }
+
+  /** What the typist should know or do with a text that trains no grams. */
+  function purposeOf({ pace, note }: TestText, mode: Settings["mode"]): string | undefined {
+    if (pace !== undefined) {
+      const attempt =
+        round.turn === "focus" && round.attempt > 1 ? `, try ${round.attempt} of 3` : "";
+      return `stay ahead of ${pace} wpm${attempt}`;
+    }
+    if (mode === "push") {
+      return note === "ordinary"
+        ? "easy run, aim for no mistakes"
+        : "type at your usual speed, the marker comes after this";
+    }
+    switch (note) {
+      case "learning":
+        return "still learning your typing";
+      case "steady":
+        return "nothing stands out, so this is ordinary text";
+      case "ordinary":
+        return "ordinary text";
+      case undefined:
+        return undefined;
+    }
   }
 
   // ── The end of a run ───────────────────────────────────────────────────────
 
   function finish(session: Session, done: TestText): void {
+    const s = settings.get();
     const result = measure(session);
+    const push = done.pace === undefined ? undefined : outcome(session, done.pace);
     const record: RunRecord = {
       when: Date.now(),
-      label: labelOf(source, settings.get()),
+      label: labelOf(source, s, done),
       wpm: result.wpm,
       raw: result.raw,
       accuracy: result.accuracy,
       consistency: result.consistency,
       duration: result.duration,
+      ...(push && { push }),
     };
     const counted = result.accuracy >= COUNTS_FROM;
     const before = rank(model.get());
     const previous = history.get().filter((run) => run.label === record.label);
     if (counted) {
-      model.set(learn(model.get(), session.words, session.strokes));
+      // A push invites mistakes, and they must not look like weak spots.
+      if (!push) model.set(learn(model.get(), session.words, session.strokes));
       history.set(keepRun(history.get(), record));
+    }
+    const after = rank(model.get());
+    if (source.kind === "settings") {
+      if (s.mode === "custom") custom.set({ ...custom.get(), at: nextPlace });
+      // Adapt had nothing to train, so this was ordinary text already.
+      const rested = s.mode === "adapt" && done.targets.length === 0;
+      coming = rested ? FIRST_ROUND : nextRound(s.mode, round, push?.reached);
     }
     const el = createResults({
       result,
@@ -276,10 +371,11 @@ export function startApp(root: HTMLElement): void {
       text: done,
       previous,
       before,
-      after: rank(model.get()),
-      next: { kind: "fresh" },
+      after,
+      next: upcoming(s.mode, after),
       onNext: restart,
       onRepeat() {
+        coming = undefined;
         show("test", test);
         // Every word that was typed, those a clock run asked for included.
         stage.load({ ...done, words: [...session.words] });
@@ -292,13 +388,55 @@ export function startApp(root: HTMLElement): void {
     show("results", el);
   }
 
+  /** What the results promise for the next key. */
+  function upcoming(mode: Settings["mode"], ranked: readonly WeakSpot[]): Next {
+    if (source.kind === "drill" || !coming) return { kind: "fresh" };
+    if (mode === "custom") return { kind: "passage" };
+    if (coming.turn === "ordinary") return { kind: mode === "push" ? "easy" : "ordinary" };
+    if (coming.attempt > 1) return { kind: "again", attempt: coming.attempt === 2 ? 2 : 3 };
+    if (mode === "adapt" && pinpoint(ranked, 1).length > 0) return { kind: "weak spots" };
+    const goal = mode === "push" ? nextGoal(history.get()) : undefined;
+    return goal === undefined ? { kind: "fresh" } : { kind: "push", goal };
+  }
+
   function train(): void {
-    const grams = pinpoint(rank(model.get()), WORST).map((spot) => spot.gram);
+    const ranked = rank(model.get());
+    const grams = pinpoint(ranked, WORST).map((spot) => spot.gram);
     if (grams.length > 0) begin({ kind: "drill", grams });
     else {
-      say("No weak spots yet. Every run teaches fettle more, so type a few first.");
+      say(
+        stillLearning(ranked)
+          ? "No weak spots yet. Every run teaches fettle more, so type a few first."
+          : "Nothing stands out right now, so there is nothing to drill.",
+      );
       begin(FROM_SETTINGS);
     }
+  }
+
+  function showCustom(): void {
+    // Asked for again while it is open, it keeps what was pasted.
+    if (screen === "your text") return;
+    show(
+      "your text",
+      createCustomPage({
+        custom: custom.get(),
+        count: settings.get().count,
+        onUse(next) {
+          custom.set(next);
+          if (next.text === "") return leaveCustom();
+          settings.set({ ...settings.get(), mode: "custom" });
+          begin(FROM_SETTINGS);
+        },
+        onBack: leaveCustom,
+      }),
+    );
+  }
+
+  /** Custom mode without a text has nothing to go back to, so it becomes words. */
+  function leaveCustom(): void {
+    const s = settings.get();
+    if (s.mode === "custom" && custom.get().text === "") settings.set({ ...s, mode: "words" });
+    begin(FROM_SETTINGS);
   }
 
   function showWeakSpots(): void {
@@ -316,7 +454,12 @@ export function startApp(root: HTMLElement): void {
   // ── Data ───────────────────────────────────────────────────────────────────
 
   function saveFile(): void {
-    const profile = { settings: settings.get(), model: model.get(), history: history.get() };
+    const profile = {
+      settings: settings.get(),
+      model: model.get(),
+      history: history.get(),
+      custom: custom.get(),
+    };
     const url = URL.createObjectURL(
       new Blob([exportProfile(profile)], { type: "application/json" }),
     );
@@ -332,7 +475,9 @@ export function startApp(root: HTMLElement): void {
       if (!profile) return say("That file is not a fettle export. Nothing was changed.");
       model.set(profile.model);
       history.set(profile.history);
+      custom.set(profile.custom);
       settings.set(profile.settings);
+      firstRound();
       begin(FROM_SETTINGS);
       const { length } = profile.history;
       say(`Imported ${length} ${length === 1 ? "run" : "runs"}, weak spots and settings.`);
@@ -343,7 +488,9 @@ export function startApp(root: HTMLElement): void {
   function erase(): void {
     model.set(EMPTY_MODEL);
     history.set([]);
+    custom.set(NO_CUSTOM);
     settings.set(DEFAULTS);
+    firstRound();
     begin(FROM_SETTINGS);
     say("Everything is erased. This is a fresh start.");
   }
@@ -366,6 +513,9 @@ export function startApp(root: HTMLElement): void {
   settings.watch((next, prev) => {
     dress(next);
     if (!TEXT_KEYS.some((k) => next[k] !== prev[k])) return;
+    firstRound();
+    // A count changed over the page to paste into must not cost the typist what is in it.
+    if (screen === "your text" && next.mode === prev.mode) return;
     // The new words show behind the menu at once. Off the test screen they wait for it to close.
     if (screen === "test") begin(FROM_SETTINGS);
     else if (menu.isOpen) stale = true;

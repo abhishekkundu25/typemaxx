@@ -1,6 +1,6 @@
 import type { Settings, WordListId } from "../settings/schema.ts";
 import { type Gram, gram, ms, type TestText, type WeaknessModel, type WeakSpot } from "./types.ts";
-import { pinpoint, rank } from "./weakness.ts";
+import { lettersSeen, pinpoint, rank, stillLearning } from "./weakness.ts";
 
 export interface Quote {
   readonly text: string;
@@ -25,11 +25,6 @@ const WINDOW = 4;
 
 /** Letters the model must have seen before adapt trusts it: about one short run. */
 const SOME_LETTERS = 100;
-/**
- * Letters after which no target means that nothing stands out: about 450 words. By then the
- * simulation in weakness.test.ts has found two in three planted weaknesses.
- */
-const ENOUGH_LETTERS = 2000;
 const MAX_TARGETS = 6;
 /** With fewer words than this to hold it, a gram could not come up without repeating a word. */
 const MIN_HOLDERS = WINDOW + 1;
@@ -225,13 +220,11 @@ function aimOf(
   if (mode === "push") return { targets: [] };
 
   const ranked = rank(model);
-  let letters = 0;
-  for (const spot of ranked) if (spot.gram.length === 1) letters += spot.stat.seen;
-  if (letters < SOME_LETTERS) return { targets: [], note: "learning" };
+  if (lettersSeen(ranked) < SOME_LETTERS) return { targets: [], note: "learning" };
   const lines = `${vocabulary.join("\n").toLowerCase()}\n`;
   const targets = pinpoint(ranked, MAX_TARGETS, (gram) => hasLines(lines, gram, MIN_HOLDERS));
   if (targets.length > 0) return { targets };
-  return { targets, note: letters < ENOUGH_LETTERS ? "learning" : "steady" };
+  return { targets, note: stillLearning(ranked) ? "learning" : "steady" };
 }
 
 function hasLines(lines: string, part: string, atLeast: number): boolean {

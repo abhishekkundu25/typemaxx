@@ -1,5 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "@playwright/test";
+import { WORDS } from "../../src/core/text.fixture.ts";
+import { seeded, typeAs } from "../../src/core/weakness.fixture.ts";
+import { EMPTY_MODEL, learn } from "../../src/core/weakness.ts";
 
 const screen = (page: Page) => page.locator("#app");
 const words = async (page: Page) => (await page.locator("#stage-text").textContent()) ?? "";
@@ -73,11 +76,172 @@ test("it learns a slow pair, trains it in adapt, and drills exactly it", async (
   await page.keyboard.press("Enter");
   await expect(about(page)).toContainText("drill");
   const drill = (await words(page)).split(" ");
-  expect(drill.slice(0, 2)).toEqual(["th", "th"]);
+  expect(drill[0]).toBe("th");
+  expect(drill[1]).not.toBe("th");
   expect(drill.every((w) => w.includes("th"))).toBe(true);
 
   await page.keyboard.press("Shift+Tab");
   await expect(about(page)).toContainText("adapt");
+});
+
+/** Ordinary runs so fast that a marker just above them ends a short text in seconds. */
+const FAST = Array.from({ length: 5 }, (_, i) => ({
+  when: i + 1,
+  label: "words 10, english",
+  wpm: 300,
+  raw: 300,
+  accuracy: 1,
+  consistency: 0.9,
+  duration: 2000,
+}));
+const store = (page: Page, key: string, value: unknown) =>
+  page.addInitScript(
+    ([k, v]) => {
+      if (localStorage.getItem(k) === null) localStorage.setItem(k, v);
+    },
+    [`fettle:${key}`, JSON.stringify(value)] as const,
+  );
+const finish = async (page: Page, delay: number) => {
+  await page.keyboard.type(await words(page), { delay });
+  await expect(screen(page)).toHaveAttribute("data-screen", "results");
+  await page.waitForTimeout(450);
+};
+/** Does something from the Escape menu by its name. */
+const wish = async (page: Page, name: string) => {
+  await page.keyboard.press("Escape");
+  await page.keyboard.type(name);
+  await page.keyboard.press("Enter");
+};
+
+test("adapt takes turns: training, ordinary text, training", async ({ page }) => {
+  const random = seeded(4);
+  let model = EMPTY_MODEL;
+  for (let i = 0; i < 20; i++) {
+    const text = Array.from({ length: 50 }, (_, w) => WORDS[(i * 50 + w * 7) % WORDS.length] ?? "");
+    model = learn(model, text, typeAs({ slow: { th: 2 } }, text, random));
+  }
+  await store(page, "model", model);
+  await open(page, { mode: "adapt", count: 10 });
+  await expect(about(page).locator(".app-target").first()).toHaveText("th");
+  // A new text on the same turn.
+  await page.keyboard.press("Tab");
+  await expect(about(page).locator(".app-target").first()).toHaveText("th");
+  await finish(page, 12);
+  await expect(page.locator(".results-label")).toHaveText("adapt 10, english");
+  await page.getByRole("button", { name: "next, ordinary text" }).click();
+  await expect(about(page)).toContainText("ordinary text");
+  await expect(about(page).locator(".app-target")).toHaveCount(0);
+  await finish(page, 12);
+  await expect(page.locator(".results-label")).toHaveText("words 10, english");
+  await page.keyboard.press("Tab");
+  await expect(about(page)).not.toContainText("ordinary text");
+});
+
+test("push finds the speed first, then sets a marker just above it", async ({ page }) => {
+  await open(page, { mode: "push", count: 10 });
+  await expect(about(page)).toContainText("type at your usual speed");
+  await expect(page.locator(".stage-marker")).toHaveCount(0);
+  await finish(page, 25);
+  await expect(page.locator(".results-label")).toHaveText("words 10, english");
+  await page.getByRole("button", { name: /next, push to \d+ wpm/ }).click();
+  await expect(about(page)).toContainText(/stay ahead of \d+ wpm/);
+  await expect(page.locator(".stage-marker")).toBeInViewport();
+});
+
+test("a push gives the same words three times, then an easy run", async ({ page }) => {
+  test.slow();
+  await store(page, "history", FAST);
+  await open(page, { mode: "push", count: 10 });
+  const first = await words(page);
+  for (const attempt of [2, 3]) {
+    await finish(page, 55);
+    await expect(page.locator(".results-follows")).toContainText(`try ${attempt} of 3`);
+    await page.keyboard.press("Tab");
+    await expect(about(page)).toContainText(`try ${attempt} of 3`);
+    expect(await words(page)).toBe(first);
+    // Restarting is not another try.
+    await page.keyboard.press("Tab");
+    await expect(about(page)).toContainText(`try ${attempt} of 3`);
+    expect(await words(page)).toBe(first);
+  }
+  await finish(page, 55);
+  await expect(page.locator(".results-follows")).toContainText("Three tries are enough");
+  await page.keyboard.press("Tab");
+  await expect(about(page)).toContainText("easy run");
+  expect(await words(page)).not.toBe(first);
+  // Mistakes were invited, so nothing was learned.
+  expect(await page.evaluate(() => localStorage.getItem("fettle:model"))).toBeNull();
+});
+
+test("a try waits behind the weak spots, and other settings start a new push", async ({ page }) => {
+  await store(page, "history", FAST);
+  await open(page, { mode: "push", count: 10 });
+  await finish(page, 55);
+  await page.keyboard.press("w");
+  await expect(screen(page)).toHaveAttribute("data-screen", "weak spots");
+  await page.keyboard.press("Backspace");
+  await expect(about(page)).toContainText("try 2 of 3");
+  await wish(page, "25");
+  await page.keyboard.press("Escape");
+  await expect(about(page)).toContainText("stay ahead of 302 wpm");
+  await expect(about(page)).not.toContainText("try");
+  expect((await words(page)).split(" ")).toHaveLength(25);
+});
+
+test("your own text: chosen, pasted, typed on after a reload, exported and erased", async ({
+  page,
+}) => {
+  await open(page);
+  await wish(page, "custom");
+  await page.keyboard.press("Escape");
+  await expect(screen(page)).toHaveAttribute("data-screen", "your text");
+  const field = page.getByRole("textbox", { name: "Your text" });
+  await expect(field).toBeFocused();
+  const own = Array.from({ length: 5 }, (_, i) => `This is \u201csentence\u201d number ${i}.`);
+  await field.fill(own.join("\n"));
+
+  // Another count does not cost what was pasted.
+  for (const count of ["25", "10"]) {
+    await wish(page, count);
+    await page.keyboard.press("Escape");
+    await expect(field).toHaveValue(own.join("\n"));
+  }
+
+  await field.press("ControlOrMeta+Enter");
+  await expect(about(page)).toContainText("passage 1 of 3");
+  const first = await words(page);
+  expect(first).toBe('This is "sentence" number 0. This is "sentence" number 1.');
+  await page.keyboard.press("Tab");
+  expect(await words(page)).toBe(first);
+  await finish(page, 5);
+  await page.keyboard.press("r");
+  expect(await words(page)).toBe(first);
+  await finish(page, 5);
+  await page.reload();
+  await expect(about(page)).toContainText("passage 2 of 3");
+
+  const downloading = page.waitForEvent("download");
+  await wish(page, "export");
+  const file = await (await downloading).path();
+  await wish(page, "erase");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".app-notice")).toContainText("erased");
+  expect(await page.evaluate(() => localStorage.getItem("fettle:custom"))).toBe(
+    '{"text":"","at":0}',
+  );
+  const choosing = page.waitForEvent("filechooser");
+  await wish(page, "import");
+  await (await choosing).setFiles(file);
+  await expect(about(page)).toContainText("passage 2 of 3");
+});
+
+test("custom without a text asks for one, and going back means words", async ({ page }) => {
+  await store(page, "settings", { mode: "custom", count: 10 });
+  await page.goto("/");
+  await expect(screen(page)).toHaveAttribute("data-screen", "your text");
+  await page.getByRole("button", { name: "back" }).click();
+  await expect(screen(page)).toHaveAttribute("data-screen", "test");
+  await expect(about(page)).toContainText("words");
 });
 
 test("escape opens and closes the menu on every screen", async ({ page }) => {

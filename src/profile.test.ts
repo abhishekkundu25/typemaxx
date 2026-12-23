@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { NO_CUSTOM } from "./core/custom.ts";
 import { ms, type RunRecord } from "./core/types.ts";
 import { EMPTY_MODEL } from "./core/weakness.ts";
 import { exportProfile, importProfile, keepRun, parseHistory } from "./profile.ts";
@@ -19,8 +20,14 @@ test("an export comes back as it was", () => {
     settings: { ...DEFAULTS, theme: "moss" as const },
     model: EMPTY_MODEL,
     history: [run(1), run(2)],
+    custom: { text: "One two three.", at: 1 },
   };
   expect(importProfile(exportProfile(profile))).toEqual(profile);
+});
+
+test("an export from before custom texts still imports", () => {
+  const old = { app: "fettle", version: 1, settings: DEFAULTS, model: EMPTY_MODEL, history: [] };
+  expect(importProfile(JSON.stringify(old))?.custom).toEqual(NO_CUSTOM);
 });
 
 test("files that are not ours are refused", () => {

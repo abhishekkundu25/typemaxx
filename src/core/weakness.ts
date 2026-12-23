@@ -32,6 +32,11 @@ const MIN_SHARED_PAIRS = 15;
 
 /** Cooler than this is noise, not a weakness. */
 const MIN_HEAT = 0.1;
+/**
+ * Letters after which finding nothing means that nothing stands out: about 450 words. By then the
+ * simulation in weakness.test.ts has found two in three planted weaknesses.
+ */
+const ENOUGH_LETTERS = 2000;
 /** Fewer sightings than this name no weakness, however bad: one long hesitation would do it. */
 const MIN_SIGHTINGS = 5;
 /** Sightings a moving average over `MEMORY` is worth once it has forgotten its start. */
@@ -123,6 +128,14 @@ export function rank(
   }
   return spots.sort((a, b) => b.drag - a.drag || b.stat.seen - a.stat.seen).slice(0, options.limit);
 }
+
+/** Letters seen, by a ranking that has all of them. */
+export const lettersSeen = (ranked: readonly WeakSpot[]): number =>
+  ranked.reduce((sum, { gram, stat }) => sum + (gram.length === 1 ? stat.seen : 0), 0);
+
+/** Too little is known to tell "nothing is weak" from "nothing found so far". */
+export const stillLearning = (ranked: readonly WeakSpot[]): boolean =>
+  lettersSeen(ranked) < ENOUGH_LETTERS;
 
 /**
  * The few weaknesses behind a ranking, the one that costs most in everyday English first. Empty

@@ -2,7 +2,7 @@ import "../screen.css";
 import "./results.css";
 import { againstMarker } from "../../core/push.ts";
 import type { RunRecord, TestResult, TestText, WeakSpot } from "../../core/types.ts";
-import { pinpoint } from "../../core/weakness.ts";
+import { pinpoint, stillLearning } from "../../core/weakness.ts";
 import { button, h, key } from "../dom.ts";
 import { createScreen } from "../screen.ts";
 import { createRunChart } from "./chart-view.ts";
@@ -17,7 +17,6 @@ import {
   percent,
   standing,
   standingWords,
-  stillLearning,
   targetsWords,
   tenth,
   whole,
@@ -230,7 +229,7 @@ function learning(options: ResultsOptions, weakest: readonly WeakSpot[]): HTMLEl
     const [title, verdict] = stillLearning(options.after)
       ? [
           "still learning your typing",
-          "A letter, pair or triple shows up here once you have typed it a few times. One or two more runs will do.",
+          "A letter, pair or triple shows up here once there is enough to tell it from chance. That takes a few more runs.",
         ]
       : options.text.note === "steady"
         ? [

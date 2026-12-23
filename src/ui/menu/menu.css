@@ -175,6 +175,10 @@
 .menu-actions .menu-label {
   flex: 1;
 }
+/* Only the question an action asks is long enough to need a second line. */
+.menu-actions .menu-row:not([data-asking]) .menu-label {
+  white-space: nowrap;
+}
 .menu-options {
   display: flex;
   margin: 0.125rem calc(-1 * var(--menu-gap));

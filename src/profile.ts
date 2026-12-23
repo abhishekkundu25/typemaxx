@@ -1,3 +1,4 @@
+import { type CustomText, parseCustom } from "./core/custom.ts";
 import { type Ms, ms, type PushOutcome, type RunRecord, type WeaknessModel } from "./core/types.ts";
 import { parseModel } from "./core/weakness.ts";
 import { parseSettings, type Settings } from "./settings/schema.ts";
@@ -7,6 +8,7 @@ export interface Profile {
   readonly settings: Settings;
   readonly model: WeaknessModel;
   readonly history: readonly RunRecord[];
+  readonly custom: CustomText;
 }
 
 /** Enough for a year of daily practice, and small enough for localStorage. */
@@ -65,5 +67,7 @@ export function importProfile(text: string): Profile | undefined {
     settings: parseSettings(raw.settings),
     model: parseModel(raw.model),
     history: parseHistory(raw.history),
+    // Absent from files made before version 0.3.
+    custom: parseCustom(raw.custom),
   };
 }

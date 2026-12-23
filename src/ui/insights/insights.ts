@@ -1,10 +1,10 @@
 import "../screen.css";
 import "./insights.css";
 import type { Gram, RunRecord, WeakSpot } from "../../core/types.ts";
-import { pinpoint } from "../../core/weakness.ts";
+import { pinpoint, stillLearning } from "../../core/weakness.ts";
 import { button, h, key } from "../dom.ts";
 import { createKeyboard } from "../keyboard/keyboard.ts";
-import { gapWords, missShare, plural, stillLearning, whole } from "../results/wording.ts";
+import { gapWords, missShare, plural, whole } from "../results/wording.ts";
 import { createScreen } from "../screen.ts";
 import { createHistory } from "./history-view.ts";
 import { rowStep } from "./row-step.ts";
@@ -362,7 +362,7 @@ export function createInsights(options: InsightsOptions): HTMLElement {
           "p",
           { class: "insights-verdict" },
           stillLearning(spots)
-            ? "Still learning your typing. It takes one or two more runs to tell a weak spot from chance."
+            ? "Still learning your typing. It takes a few more runs to tell a weak spot from chance."
             : "Nothing stands out. Where a gram looks slow, the gap is too small or too seldom seen to be sure.",
         ),
       h(

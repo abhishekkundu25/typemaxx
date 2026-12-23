@@ -124,15 +124,6 @@ export function afterPushWords(next: Next, reached: boolean): string | undefined
 
 // ── Weak spots ───────────────────────────────────────────────────────────────
 
-/** Letters fettle must have seen before it can say that nothing is weak. Adapt waits for as many. */
-const ENOUGH_LETTERS = 100;
-
-/** Too little is known to tell "nothing is weak" from "nothing found so far". */
-export function stillLearning(ranked: readonly WeakSpot[]): boolean {
-  const letters = ranked.filter((s) => s.gram.length === 1);
-  return letters.reduce((sum, s) => sum + s.stat.seen, 0) < ENOUGH_LETTERS;
-}
-
 export type Movement =
   /** Still without enough evidence to rank. */
   | { readonly kind: "unknown" }

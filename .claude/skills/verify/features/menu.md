@@ -8,7 +8,7 @@ Escape opens it from any screen and closes it again. Every setting and action is
 - Up and down move, left and right change. Every row works with the mouse.
 - Changes show behind the menu at once and are stored.
 - A mode shows only the settings it reads.
-- Actions: practise weak spots, weak spots, new test, credits, export, import, erase.
+- Actions: practise weak spots, weak spots, new test, your text, credits, export, import, erase.
 
 ## How to get to it (user POV)
 

@@ -10,7 +10,6 @@ import {
   percent,
   standing,
   standingWords,
-  stillLearning,
   targetsWords,
 } from "./wording.ts";
 
@@ -76,13 +75,6 @@ test("after a push the next step depends on how it went", () => {
     "Three tries are enough for these words. An easy run comes next, then a push on new ones.",
   );
   expect(afterPushWords({ kind: "fresh" }, true)).toBeUndefined();
-});
-
-test("a hundred letters are enough to say that nothing is weak", () => {
-  const seen = (...times: number[]) => times.map((n) => spot("e", 100, 0, n));
-  expect(stillLearning([])).toBe(true);
-  expect(stillLearning([...seen(60, 39), spot("th", 100, 0, 500)])).toBe(true);
-  expect(stillLearning(seen(60, 40))).toBe(false);
 });
 
 test("100% is only for a perfect run", () => {

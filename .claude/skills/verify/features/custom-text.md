@@ -11,13 +11,14 @@ A page to paste a text or code into. fettle types it back a passage at a time an
 
 ## How to get to it (user POV)
 
-- Until ticket 06 lands, only on the harness page: `/harness/custom.html`, with `case`, `count` and `theme`.
+- Escape, type `custom`, Enter. Without a text the page opens when the menu closes.
+- `your text` in the Escape menu (`paste` finds it), or `change text` above the words.
 
 ## Driving it with verify.mjs
 
-`verify.mjs custom-text`. It pastes a letter with curly quotes, a long dash and an emoji, reads what was lost, types the first passage on a real stage and finds the second one next.
+`verify.mjs custom-text`. It chooses custom, pastes a letter with curly quotes, a long dash and an emoji, reads what was lost, types the first passage, reloads and finds the second.
 
-Proof: `.verify/custom-text/dark.png`, `light.png` and `empty-phone.png`.
+Proof: `.verify/custom-text/empty.png`, `pasted.png` and `second-passage.png`.
 
 ## Gotchas
 

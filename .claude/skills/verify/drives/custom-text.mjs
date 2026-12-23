@@ -8,42 +8,37 @@ and the garden was full of apples that were not ours.
 `;
 
 export default {
-  about: "paste a letter, type its first passage, find the second one next; empty and in the light",
-  units: ["src/core/custom", "src/ui/custom"],
-  // On the harness page until the app has the mode.
+  about: "choose custom, paste a letter, type a passage, reload and find the next one",
+  units: ["src/core/custom", "src/ui/custom", "src/profile"],
   async drive({ open, words, shot, expect }) {
-    const page = await open("/harness/custom.html", {
-      viewport: { width: 1440, height: 900 },
-      permissions: ["clipboard-read", "clipboard-write"],
-    });
-    const field = page.getByRole("textbox", { name: "Your text" });
-    await expect(field).toBeFocused();
+    const page = await open("/", { permissions: ["clipboard-read", "clipboard-write"] });
+    const app = page.locator("#app");
+    const about = page.locator(".app-about");
+    await page.keyboard.press("Escape");
+    await page.keyboard.type("custom");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Escape");
+    await expect(app).toHaveAttribute("data-screen", "your text");
+    await expect(page.getByRole("textbox", { name: "Your text" })).toBeFocused();
+    await page.waitForTimeout(400); // The page fades in.
+    await shot(page, "empty");
+
     await page.evaluate((text) => navigator.clipboard.writeText(text), LETTER);
     await page.keyboard.press("ControlOrMeta+V");
     await expect(page.locator(".custom-loss")).toHaveText("Left out: 1 emoji.");
-    await expect(page.locator(".custom-next-words")).toContainText('"Dear Zoë," it began - and');
-    await page.waitForTimeout(400);
-    await shot(page, "dark");
+    await shot(page, "pasted");
+    await page.keyboard.press("ControlOrMeta+Enter");
 
-    await page.keyboard.press("ControlOrMeta+Enter");
-    await page.keyboard.type(await words(page));
-    await expect(page.locator(".custom-next-label")).toHaveText("next, 2 of 3");
-    await page.keyboard.press("ControlOrMeta+Enter");
+    await expect(about).toContainText("passage 1 of 3");
+    const first = await words(page);
+    expect(first).toContain('"Dear Zoë," it began - and then nothing for a week...');
+    await page.keyboard.type(first, { delay: 5 });
+    await expect(app).toHaveAttribute("data-screen", "results");
+    await expect(page.getByRole("button", { name: /next passage/ })).toBeVisible();
+
+    await page.reload();
+    await expect(about).toContainText("passage 2 of 3");
     expect(await words(page)).not.toContain("Dear");
-
-    const light = await open("/harness/custom.html?theme=porcelain&case=half", {
-      viewport: { width: 1440, height: 900 },
-    });
-    await expect(light.locator(".custom-next-label")).toHaveText("next, 13 of 36");
-    await light.waitForTimeout(400);
-    await shot(light, "light");
-
-    const phone = await open("/harness/custom.html?theme=porcelain", {
-      viewport: { width: 360, height: 740 },
-      hasTouch: true,
-      isMobile: true,
-    });
-    await phone.waitForTimeout(400);
-    await shot(phone, "empty-phone");
+    await shot(page, "second-passage");
   },
 };

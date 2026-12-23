@@ -17,6 +17,11 @@ import { seeded, typeAs } from "../src/core/weakness.fixture.ts";
 import { EMPTY_MODEL, learn } from "../src/core/weakness.ts";
 import { DEFAULTS } from "../src/settings/schema.ts";
 
+/** Weak enough for six targets, so that every part of adapt has work. */
+const WEAK = {
+  slow: { th: 1.8, er: 1.8, ou: 1.8, st: 1.8, al: 1.8 },
+  misses: { ing: 0.4, an: 0.3 },
+};
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const RUNS = 5;
 const KEYS = 300;
@@ -33,7 +38,7 @@ function benchCore() {
   const vocabulary = WORDS.flatMap((a, i) =>
     WORDS.slice(i, i + 11).map((b) => a.slice(0, 4) + b.slice(-3)),
   ).slice(0, 10_000);
-  const model = learn(EMPTY_MODEL, vocabulary, typeAs({}, vocabulary, random));
+  const model = learn(EMPTY_MODEL, vocabulary, typeAs(WEAK, vocabulary, random));
   const settings = {
     ...DEFAULTS,
     mode: "adapt",
@@ -43,7 +48,7 @@ function benchCore() {
   };
   const library = { words: vocabulary, vocabulary, quotes: [] };
   const twoMinutes = vocabulary.slice(0, 300);
-  const strokes = typeAs({}, twoMinutes, random);
+  const strokes = typeAs(WEAK, twoMinutes, random);
   const { targets } = createText(settings, library, model, random);
   if (
     vocabulary.length !== 10_000 ||

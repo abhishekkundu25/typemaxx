@@ -5,7 +5,7 @@ import { WORDS } from "./text.fixture.ts";
 import { createText, type Library, type Random } from "./text.ts";
 import { type GramStat, ms, type Stroke, type WeaknessModel } from "./types.ts";
 import { seeded, type Typist, typeAs } from "./weakness.fixture.ts";
-import { EMPTY_MODEL, learn, parseModel, pinpoint, rank } from "./weakness.ts";
+import { EMPTY_MODEL, learn, parseModel, pinpoint, rank, stillLearning } from "./weakness.ts";
 
 const LIBRARY: Library = { words: WORDS, vocabulary: WORDS, quotes: [] };
 const PLAIN: Settings = { ...DEFAULTS, mode: "words", count: 100 };
@@ -449,6 +449,15 @@ describe("parsing a stored model", () => {
     expect(Object.getPrototypeOf(model.grams)).toBe(Object.prototype);
     expect(({} as Record<string, unknown>).seen).toBeUndefined();
   });
+});
+
+test("nothing found means nothing weak only after two thousand letters", () => {
+  const seen = (e: number, t: number) =>
+    rank(typicalWith({ e: stat(200, 0, e), t: stat(200, 0, t), th: stat(200, 0, 5000) }));
+  const others = seen(0, 0).reduce((n, s) => n + (s.gram.length === 1 ? s.stat.seen : 0), 0);
+  expect(stillLearning([])).toBe(true);
+  expect(stillLearning(seen(1000, 999 - others))).toBe(true);
+  expect(stillLearning(seen(1000, 1000 - others))).toBe(false);
 });
 
 describe("pinpointing", () => {
