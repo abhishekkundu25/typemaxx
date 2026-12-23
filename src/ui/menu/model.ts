@@ -99,7 +99,8 @@ function distance(token: string, field: string): number {
 /**
  * The rows a query matches, in row order. Every word of the query has to match the row's name or
  * one of its options, so "nord", "theme nord" and "punct on" all find an option. A name beats an
- * option that matches equally well: "time" is the row called time, not the mode.
+ * option that matches equally well, unless the query is the whole option and choosing it would
+ * change something: "words" is the mode, until that mode is on. Then it is the row called words.
  */
 export function search<R extends Row>(rows: readonly R[], query: string): readonly Hit<R>[] {
   const tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -120,7 +121,9 @@ export function search<R extends Row>(rows: readonly R[], query: string): readon
         const own = tokens.map((token) => distance(token, option));
         const total =
           option === full
-            ? 0.25
+            ? index === row.current
+              ? 0.25
+              : -0.25
             : own.reduce((sum, d, i) => sum + Math.min(d, named[i] ?? MISS), 0) + 0.5;
         if (own.some((d) => d < MISS) && total < MISS) {
           found.push({ option: index, distance: total });

@@ -61,6 +61,16 @@ test.each([
   expect(landing(query)).toBe(expected);
 });
 
+test.each([
+  ["words", "adapt", "mode: words"],
+  ["words", "time", "mode: words"],
+  ["time", "words", "mode: time"],
+  ["words", "words", "count"],
+  ["time", "time", "seconds"],
+] as const)("%s in %s mode lands on %s", (query, mode, expected) => {
+  expect(landing(query, inMode(mode))).toBe(expected);
+});
+
 test("a query finds every option it fits", () => {
   const [hit] = search(inMode("time"), "mono");
   expect(hit?.row.id).toBe("font");
