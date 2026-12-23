@@ -15,6 +15,7 @@ fettle is a static typing trainer: TypeScript and Vite, no runtime framework. Re
 
 ## Rules
 
+- Time limits go in `scripts/bench.mjs`, never in a test: shared runners are slow and would block publishing.
 - The keystroke path (`src/ui/stage/`) must not read layout on an ordinary key. A test counts the reads.
 - Heat colour means weakness and nothing else. Colours come from tokens; only `themes.ts` has raw values, and its test holds each theme to the contrast floors.
 - "Weak spot" has one definition: `pinpoint`. Every screen uses it.

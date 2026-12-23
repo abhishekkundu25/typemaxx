@@ -11,6 +11,11 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { chromium } from "@playwright/test";
 import { build, preview } from "vite";
+import { WORDS } from "../src/core/text.fixture.ts";
+import { createText } from "../src/core/text.ts";
+import { seeded, typeAs } from "../src/core/weakness.fixture.ts";
+import { EMPTY_MODEL, learn } from "../src/core/weakness.ts";
+import { DEFAULTS } from "../src/settings/schema.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const RUNS = 5;
@@ -21,6 +26,53 @@ const check = (name, value, limit, unit) => {
   broken ||= !ok;
   console.log(`${ok ? "pass" : "FAIL"}  ${name}: ${value.toFixed(2)} ${unit} (under ${limit})`);
 };
+
+/** Learning and text making, in Node, with 10,000 words and a model that has seen them all. */
+function benchCore() {
+  const random = seeded(3);
+  const vocabulary = WORDS.flatMap((a, i) =>
+    WORDS.slice(i, i + 11).map((b) => a.slice(0, 4) + b.slice(-3)),
+  ).slice(0, 10_000);
+  const model = learn(EMPTY_MODEL, vocabulary, typeAs({}, vocabulary, random));
+  const settings = {
+    ...DEFAULTS,
+    mode: "adapt",
+    count: 100,
+    punctuation: true,
+    words: "english 10k",
+  };
+  const library = { words: vocabulary, vocabulary, quotes: [] };
+  const twoMinutes = vocabulary.slice(0, 300);
+  const strokes = typeAs({}, twoMinutes, random);
+  const { targets } = createText(settings, library, model, random);
+  if (
+    vocabulary.length !== 10_000 ||
+    targets.length !== 6 ||
+    Object.keys(model.grams).length < 3000
+  )
+    throw new Error("the core benchmark is not doing the full work");
+  const median = (work) => {
+    const times = Array.from({ length: 15 }, () => {
+      const start = performance.now();
+      work();
+      return performance.now() - start;
+    });
+    return times.sort((a, b) => a - b)[7];
+  };
+  check(
+    "create an adapt text, median of 15",
+    median(() => createText(settings, library, model, random)),
+    5,
+    "ms",
+  );
+  check(
+    "learn a 120-second run, median of 15",
+    median(() => learn(model, twoMinutes, strokes)),
+    10,
+    "ms",
+  );
+}
+benchCore();
 
 await build({ root, logLevel: "error" });
 const html = readFileSync(join(root, "dist/index.html"), "utf8");

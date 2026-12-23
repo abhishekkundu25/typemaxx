@@ -405,23 +405,6 @@ describe("parsing a stored model", () => {
   });
 });
 
-test("learning a 120-second run into a full model takes under 10 ms", () => {
-  const random = seeded(8);
-  const vocabulary = WORDS.flatMap((a, i) =>
-    WORDS.slice(i, i + 11).map((b) => a.slice(0, 4) + b.slice(-3)),
-  ).slice(0, 10_000);
-  const full = learn(EMPTY_MODEL, vocabulary, typeAs({}, vocabulary, random));
-  const words = vocabulary.slice(0, 300);
-  const strokes = typeAs({}, words, random);
-  const times = Array.from({ length: 15 }, () => {
-    const start = performance.now();
-    learn(full, words, strokes);
-    return performance.now() - start;
-  }).sort((a, b) => a - b);
-  expect(Object.keys(full.grams).length).toBeGreaterThan(3000);
-  expect(times[7]).toBeLessThan(10);
-});
-
 describe("pinpointing", () => {
   const spot = (g: string, drag: number, seen = 20): WeakSpot => ({
     gram: gram(g),

@@ -3,8 +3,8 @@ import { DEFAULTS, SCHEMA, type Settings } from "../settings/schema.ts";
 import { WORDS } from "./text.fixture.ts";
 import { createDrill, createText, type Library } from "./text.ts";
 import { type GramStat, gram, ms, type TestText, type WeaknessModel } from "./types.ts";
-import { seeded, typeAs } from "./weakness.fixture.ts";
-import { EMPTY_MODEL, learn } from "./weakness.ts";
+import { seeded } from "./weakness.fixture.ts";
+import { EMPTY_MODEL } from "./weakness.ts";
 
 const CODE = [
   ..."const let function return async await import export default class extends new this null".split(
@@ -350,22 +350,4 @@ describe("drill", () => {
     for (const g of grams) expect(words).toContain(g);
     expect(createDrill([], LIBRARY, 10, seeded(1)).words).toEqual([]);
   });
-});
-
-test("creating a text takes under 5 ms with 10,000 words and a full model", () => {
-  const random = seeded(3);
-  const vocabulary = WORDS.flatMap((a, i) =>
-    WORDS.slice(i, i + 11).map((b) => a.slice(0, 4) + b.slice(-3)),
-  ).slice(0, 10_000);
-  const model = learn(EMPTY_MODEL, vocabulary, typeAs({}, vocabulary, random));
-  const library: Library = { words: vocabulary, vocabulary, quotes: [] };
-  const run = settings({ mode: "adapt", count: 100, punctuation: true, words: "english 10k" });
-  const times = Array.from({ length: 15 }, () => {
-    const start = performance.now();
-    expect(createText(run, library, model, random).targets).toHaveLength(6);
-    return performance.now() - start;
-  }).sort((a, b) => a - b);
-  expect(vocabulary).toHaveLength(10_000);
-  expect(Object.keys(model.grams).length).toBeGreaterThan(3000);
-  expect(times[7]).toBeLessThan(5);
 });

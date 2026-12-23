@@ -27,6 +27,7 @@ Spec: [typing-trainer](../../specs/typing-trainer.md). Design: [design](../../de
 - **02.** Opening the menu during a run drops the run. The same words wait when it closes.
 - **03, 06.** Two definitions of "worst" met at integration. Adapt could train "h" when only "th" was slow, and results could show "the" where adapt trained "th". `pinpoint` in the core replaced both.
 - **03.** The first text made after a page load can take about 6 ms, over the 5 ms in the ticket; the median is 3 ms. It runs while no one is typing.
+- **03.** The two timing tests moved to `npm run bench` after v1, when a slower GitHub runner failed one of them and blocked the first publish.
 - **05.** Filtering dims rows that do not match instead of hiding them, except on narrow screens, so nothing jumps.
 - **06.** Changes under 3% count as "no change". `h`, `button` and `createScreen` moved to `src/ui/`.
 - **07.** Runs with more misses than hits are shown but neither kept nor learned. Changes in one tab reach the others.
