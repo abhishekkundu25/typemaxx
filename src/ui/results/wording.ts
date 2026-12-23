@@ -1,3 +1,4 @@
+import { type AgainstMarker, LETTERS_NEEDED } from "../../core/push.ts";
 import type { Gram, Ms, RunRecord, Sample, WeakSpot } from "../../core/types.ts";
 
 // ── Numbers ──────────────────────────────────────────────────────────────────
@@ -61,7 +62,76 @@ export function standingWords(s: Standing): string {
   }
 }
 
+// ── A run against the marker ─────────────────────────────────────────────────
+
+const seconds = (gap: number): string => (gap < 50 ? "Under 0.1 s" : `${tenth(gap / 1000)} s`);
+
+export function markerWords(goal: number, { lead, right, reached }: AgainstMarker): string {
+  const late = lead < 0;
+  const place = `${seconds(Math.abs(lead))} ${late ? "behind" : "ahead of"} the ${goal} wpm marker`;
+  // Not "you reached 76 wpm": the net speed shown beside it leaves mistyped words out, and is lower.
+  if (reached) return `Goal reached. ${place}.`;
+  if (right >= LETTERS_NEEDED) return `${place}.`;
+  const letters = `with ${percent(right)} of the letters right. It takes ${percent(LETTERS_NEEDED)}.`;
+  return `${place}, ${late ? "" : "but "}${letters}`;
+}
+
+// ── What comes next ──────────────────────────────────────────────────────────
+
+/** What the next key brings. */
+export type Next =
+  /** Another text of the same kind. */
+  | { readonly kind: "fresh" }
+  /** The same words against the same marker. `attempt` is the try that is coming. */
+  | { readonly kind: "again"; readonly attempt: 2 | 3 }
+  /** Adapt's turn without targets. */
+  | { readonly kind: "ordinary" }
+  /** Push's turn without a marker. */
+  | { readonly kind: "easy" }
+  /** Adapt's turn that trains. */
+  | { readonly kind: "weak spots" }
+  | { readonly kind: "push"; readonly goal: number }
+  /** The passage after this one in the typist's own text. */
+  | { readonly kind: "passage" };
+
+export function nextWords(next: Next): string {
+  switch (next.kind) {
+    case "fresh":
+      return "next";
+    case "again":
+      return "same words again";
+    case "ordinary":
+      return "next, ordinary text";
+    case "easy":
+      return "next, an easy run";
+    case "weak spots":
+      return "next, train weak spots";
+    case "push":
+      return `next, push to ${next.goal} wpm`;
+    case "passage":
+      return "next passage";
+  }
+}
+
+/** The line under the outcome of a push. Undefined when the button already says it all. */
+export function afterPushWords(next: Next, reached: boolean): string | undefined {
+  if (next.kind === "again") return `The same words come again, try ${next.attempt} of 3.`;
+  if (next.kind !== "easy") return undefined;
+  return reached
+    ? "An easy run comes next, with no marker."
+    : "Three tries are enough for these words. An easy run comes next, then a push on new ones.";
+}
+
 // ── Weak spots ───────────────────────────────────────────────────────────────
+
+/** Letters fettle must have seen before it can say that nothing is weak. Adapt waits for as many. */
+const ENOUGH_LETTERS = 100;
+
+/** Too little is known to tell "nothing is weak" from "nothing found so far". */
+export function stillLearning(ranked: readonly WeakSpot[]): boolean {
+  const letters = ranked.filter((s) => s.gram.length === 1);
+  return letters.reduce((sum, s) => sum + s.stat.seen, 0) < ENOUGH_LETTERS;
+}
 
 export type Movement =
   /** Still without enough evidence to rank. */

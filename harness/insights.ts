@@ -1,6 +1,7 @@
 import "@fontsource-variable/spline-sans/index.css";
 import "@fontsource-variable/spline-sans-mono/index.css";
 import { ms } from "../src/core/types.ts";
+import { pinpoint } from "../src/core/weakness.ts";
 import { createInsights, type InsightsOptions } from "../src/ui/insights/insights.ts";
 import { createKeyboard } from "../src/ui/keyboard/keyboard.ts";
 import { history, rankedSpots, useTheme } from "./results-fixtures.ts";
@@ -23,6 +24,22 @@ const CASES: Readonly<Record<string, Case>> = {
     ],
     history: history(320),
   },
+  /** Slow here and there, and nothing worth naming. */
+  uncertain: {
+    spots: spots.map((s) => ({
+      ...s,
+      heat: Math.min(s.heat, 0.09),
+      drag: ms(s.drag / 6),
+      cost: ms(s.cost / 6),
+    })),
+    history: history(12, 60, 66),
+  },
+  "little-known": {
+    spots: spots
+      .filter((s) => s.gram.length < 3)
+      .map((s) => ({ ...s, heat: 0, drag: ms(-3), cost: ms(0), stat: { ...s.stat, seen: 3 } })),
+    history: history(1, 50, 50),
+  },
   first: { spots: [], history: [] },
   learning: { spots: [], history: history(2, 48, 50) },
   thin: {
@@ -38,7 +55,7 @@ const CASES: Readonly<Record<string, Case>> = {
         pace,
         startPace: ms(pace + 9),
       };
-      return { ...s, heat: 0, drag: ms(0), stat };
+      return { ...s, heat: 0, drag: ms(0), cost: ms(0), stat };
     }),
     history: history(60, 90, 104),
   },
@@ -66,4 +83,6 @@ if (query.has("live")) {
     }),
   );
 }
-Object.assign(window, { calls });
+/** What the app calls weak here, worst first, so a test does not depend on how that is judged. */
+const weak = pinpoint(fixture.spots, 5).map((s) => s.gram);
+Object.assign(window, { calls, weak });

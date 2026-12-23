@@ -1,21 +1,29 @@
 import "../screen.css";
 import "./results.css";
+import { againstMarker } from "../../core/push.ts";
 import type { RunRecord, TestResult, TestText, WeakSpot } from "../../core/types.ts";
 import { pinpoint } from "../../core/weakness.ts";
 import { button, h, key } from "../dom.ts";
 import { createScreen } from "../screen.ts";
 import { createRunChart } from "./chart-view.ts";
 import {
+  afterPushWords,
   gapWords,
+  markerWords,
   movement,
   movementWords,
+  type Next,
+  nextWords,
   percent,
   standing,
   standingWords,
+  stillLearning,
   targetsWords,
   tenth,
   whole,
 } from "./wording.ts";
+
+export type { Next } from "./wording.ts";
 
 export interface ResultsOptions {
   readonly result: TestResult;
@@ -28,6 +36,8 @@ export interface ResultsOptions {
   /** Ranked before this run was learned, and after. Same gram in both: it can show movement. */
   readonly before: readonly WeakSpot[];
   readonly after: readonly WeakSpot[];
+  /** What `onNext` brings, so the control can say it. */
+  readonly next: Next;
   readonly onNext: () => void;
   readonly onRepeat: () => void;
   /** Practise what is weak now. */
@@ -40,13 +50,16 @@ const GRACE_MS = 400;
 const SHOWN = 5;
 
 export function createResults(options: ResultsOptions): HTMLElement {
-  const { result, record, text, previous, after } = options;
-  const weakest = pinpoint(after, SHOWN);
+  const { result, record, text, after, next } = options;
+  const { push } = record;
+  // A push run changed nothing about the weak spots, so it does not send anyone to them either.
+  const weakest = push ? [] : pinpoint(after, SHOWN);
   const canTrain = weakest.length > 0;
   const chart = result.samples.length > 1 ? createRunChart(result.samples, result) : null;
 
+  const again = next.kind === "again";
   const actions = new Map<string, () => void>([
-    ["r", options.onRepeat],
+    ["r", again ? options.onNext : options.onRepeat],
     ["w", options.onWeakSpots],
     ...(canTrain ? [["t", options.onTrain] as const] : []),
   ]);
@@ -66,24 +79,28 @@ export function createResults(options: ResultsOptions): HTMLElement {
       // Someone who has walked back to a control with Shift+Tab keeps Tab and Enter for it.
       const onControl =
         event.target instanceof Element && event.target !== el && el.contains(event.target);
-      const next = event.key === "Tab" ? !event.shiftKey : event.key === "Enter";
-      const run = next && !onControl ? options.onNext : actions.get(event.key.toLowerCase());
+      const onward = event.key === "Tab" ? !event.shiftKey : event.key === "Enter";
+      const run = onward && !onControl ? options.onNext : actions.get(event.key.toLowerCase());
       if (!run) return;
       event.preventDefault();
       run();
     },
   });
 
-  const spotless = result.accuracy >= 1 && result.chars.correct > 0;
-  const words = options.counted
-    ? standingWords(standing(result.wpm, previous))
-    : "Not counted: more misses than hits.";
+  // The screen takes the focus when it appears, and with it these lines are read out.
+  el.setAttribute("aria-describedby", "results-lead");
+  const follows = push && afterPushWords(next, push.reached);
   el.append(
     h(
-      "h1",
-      { class: "results-standing" },
-      spotless ? `${words} Not one mistake. ` : `${words} `,
-      h("span", { class: "results-label" }, record.label),
+      "header",
+      { id: "results-lead" },
+      h(
+        "h1",
+        { class: "results-standing" },
+        `${lead(options)} `,
+        h("span", { class: "results-label" }, record.label),
+      ),
+      follows ? h("p", { class: "results-follows" }, follows) : null,
     ),
     h(
       "div",
@@ -98,16 +115,40 @@ export function createResults(options: ResultsOptions): HTMLElement {
         h("p", { class: "results-no-chart" }, "Too short to chart. Two seconds of typing will do."),
     ),
     stats(result, text),
-    learning(options, weakest),
+    push
+      ? h(
+          "p",
+          { class: "results-unlearned" },
+          "fettle did not learn from this run. Mistakes are part of a push, so your weak spots stay as they were.",
+        )
+      : learning(options, weakest),
     h(
       "nav",
       { class: "results-actions", "aria-label": "What next" },
-      button("screen-button", options.onNext, "next", key("tab")),
-      button("screen-button", options.onRepeat, "repeat", key("R")),
+      button(
+        canTrain ? "screen-button" : "screen-main-button",
+        options.onNext,
+        nextWords(next),
+        key("tab"),
+      ),
+      again ? null : button("screen-button", options.onRepeat, "repeat", key("R")),
       button("screen-button", options.onWeakSpots, "weak spots", key("W")),
     ),
   );
   return el;
+}
+
+/** The one line that says how it went: against the marker, or against earlier runs. */
+function lead({ result, record, text, counted, previous }: ResultsOptions): string {
+  if (record.push) {
+    const { goal } = record.push;
+    const run = { duration: result.duration, correct: result.chars.correct };
+    return markerWords(goal, againstMarker(text.words, run, goal));
+  }
+  if (!counted) return "Not counted: more misses than hits.";
+  const words = standingWords(standing(result.wpm, previous));
+  const spotless = result.accuracy >= 1 && result.chars.correct > 0;
+  return spotless ? `${words} Not one mistake.` : words;
 }
 
 function stats(result: TestResult, text: TestText): HTMLElement {
@@ -170,7 +211,7 @@ function learning(options: ResultsOptions, weakest: readonly WeakSpot[]): HTMLEl
         "div",
         { class: "results-train" },
         weakest.length === 0
-          ? h("p", {}, "Nothing else stands out: every gram is close to your typical.")
+          ? h("p", {}, "Nothing else stands out.")
           : h(
               "p",
               {},
@@ -186,18 +227,25 @@ function learning(options: ResultsOptions, weakest: readonly WeakSpot[]): HTMLEl
   }
 
   if (weakest.length === 0) {
-    const learned = options.after.length > 0;
+    const [title, verdict] = stillLearning(options.after)
+      ? [
+          "still learning your typing",
+          "A letter, pair or triple shows up here once you have typed it a few times. One or two more runs will do.",
+        ]
+      : options.text.note === "steady"
+        ? [
+            "nothing stands out",
+            "Adapt found no weak spot to train, so this text was ordinary. It looks again before every text.",
+          ]
+        : [
+            "no weak spots",
+            "No letter, pair or triple is clearly slower than your typical. A longer word list may find one.",
+          ];
     return h(
       "section",
       { class: "results-learning", "aria-label": "Weak spots" },
-      h("h2", {}, learned ? "no weak spots" : "still learning your typing"),
-      h(
-        "p",
-        { class: "results-verdict" },
-        learned
-          ? "Every letter, pair and triple is close to your typical. A longer word list will find new ones."
-          : "A letter, pair or triple shows up here once you have typed it a few times. One or two more runs will do.",
-      ),
+      h("h2", {}, title),
+      h("p", { class: "results-verdict" }, verdict),
     );
   }
 

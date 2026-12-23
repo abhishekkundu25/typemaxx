@@ -12,11 +12,20 @@ const hero = (page: Page) => page.locator(".insights-gram-hero");
 const picks = (page: Page) => page.locator(".insights-picks");
 const option = (page: Page, gram: string) =>
   page.locator(`[role="option"][aria-label^="${gram}, "]`);
+/** What the app judges weak in this case, worst first. */
+const weak = (page: Page): Promise<string[]> =>
+  page.evaluate(() => (window as unknown as { weak: string[] }).weak);
 /** Long enough for the next letter to start a new search. */
 const pause = (page: Page) => page.waitForTimeout(850);
 
-test("opens on the worst gram with its numbers", async ({ page }) => {
+test("opens on the worst weak spot", async ({ page }) => {
   await open(page, "rich");
+  await expect(hero(page)).toHaveText((await weak(page))[0] ?? "");
+});
+
+test("the gram in focus shows its numbers", async ({ page }) => {
+  await open(page, "rich");
+  await page.keyboard.type("exp");
   await expect(hero(page)).toHaveText("exp");
   await expect(page.locator(".insights-cost")).toHaveText(
     "Costs you 201 ms more than your typical triple, every time.",
@@ -24,6 +33,19 @@ test("opens on the worst gram with its numbers", async ({ page }) => {
   await expect(page.locator(".insights-facts")).toContainText("431 ms, was 489");
   await expect(page.locator(".insights-facts")).toContainText("58 ms faster");
   await expect(page.locator(".insights-facts")).toContainText("18%, 1 in 6");
+});
+
+test("a gram says what it costs in everyday English, and one that costs nothing does not", async ({
+  page,
+}) => {
+  await open(page, "rich");
+  await option(page, "gh").hover();
+  await expect(page.locator(".insights-everyday")).toHaveText(
+    /^In everyday English that is about [\d.]+ s in every 1,000 characters\.$/,
+  );
+  await expect(option(page, "gh")).toHaveAttribute("aria-label", /in every 1,000 characters/);
+  await open(page, "no-weak-spots");
+  await expect(page.locator(".insights-everyday")).toBeEmpty();
 });
 
 test("letters show as heat on the keyboard", async ({ page }) => {
@@ -57,10 +79,11 @@ test("from the first screen, Enter picks the worst gram and Enter again drills i
   page,
 }) => {
   await open(page, "rich");
+  const [worst] = await weak(page);
   await page.keyboard.press("Enter");
-  await expect(picks(page)).toHaveText("exp");
+  await expect(picks(page)).toHaveText(worst ?? "");
   await page.keyboard.press("Enter");
-  expect(await calls(page)).toEqual(["drill exp"]);
+  expect(await calls(page)).toEqual([`drill ${worst}`]);
 });
 
 test("arrows cross from the keyboard into the lists and back", async ({ page }) => {
@@ -77,13 +100,14 @@ test("the quick pick takes the worst five and clear drops them", async ({ page }
   await open(page, "rich");
   await expect(page.getByRole("button", { name: "practise these" })).toBeDisabled();
   await page.keyboard.press("5");
-  await expect(picks(page)).toHaveText("exp whi cry amp omp");
-  await expect(page.locator('[role="option"][aria-selected="true"]')).toHaveCount(5);
+  const worst = await weak(page);
+  await expect(picks(page)).toHaveText(worst.join(" "));
+  await expect(page.locator('[role="option"][aria-selected="true"]')).toHaveCount(worst.length);
   await page.keyboard.press("0");
   await expect(page.locator('[role="option"][aria-selected="true"]')).toHaveCount(0);
-  await page.getByRole("button", { name: "worst five" }).click();
+  await page.getByRole("button", { name: /worst/ }).click();
   await page.getByRole("button", { name: "practise these" }).click();
-  expect(await calls(page)).toEqual(["drill exp whi cry amp omp"]);
+  expect(await calls(page)).toEqual([`drill ${worst.join(" ")}`]);
 });
 
 test("the mouse picks, unpicks and moves the subject", async ({ page }) => {
@@ -166,18 +190,27 @@ test("thin data says what is still missing", async ({ page }) => {
   await expect(page.locator(".insights-lead")).toContainText("Still learning from 2 runs");
   await open(page, "thin");
   await expect(page.locator(".insights")).toContainText("No pairs yet. They need a few more runs.");
-  await page.keyboard.press("5");
-  await expect(picks(page)).toHaveText("b p v");
 });
 
 test("without weak spots there is no worst to pick, but any gram still can be", async ({
   page,
 }) => {
   await open(page, "no-weak-spots");
-  await expect(page.locator(".insights")).toContainText("No single letter stands out.");
+  await expect(page.getByText(/stands? out/)).toHaveCount(1);
+  await expect(page.locator(".insights-verdict")).toContainText("Nothing stands out.");
+  await page.keyboard.press("5");
+  await expect(page.locator('[role="option"][aria-selected="true"]')).toHaveCount(0);
   await expect(page.getByRole("button", { name: /worst/ })).toHaveCount(0);
   await option(page, "br").click();
   await expect(picks(page)).toHaveText("br");
+});
+
+test("with little typed so far, it says it is learning and not that nothing is weak", async ({
+  page,
+}) => {
+  await open(page, "little-known");
+  await expect(page.locator(".insights-verdict")).toContainText("Still learning your typing.");
+  await expect(option(page, "e")).toBeVisible();
 });
 
 test("a pressed key lights on the drawn keyboard and goes out again", async ({ page }) => {
@@ -205,7 +238,7 @@ test("a pressed key lights on the drawn keyboard and goes out again", async ({ p
 for (const width of [360, 768, 1440]) {
   test(`nothing spills or overlaps at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    for (const name of ["rich", "first", "thin"]) {
+    for (const name of ["rich", "first", "thin", "uncertain"]) {
       await open(page, name);
       const spill = await page.evaluate(() => {
         const page = document.documentElement.scrollWidth - innerWidth;

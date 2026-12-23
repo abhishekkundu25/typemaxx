@@ -1,3 +1,6 @@
+import { measure } from "../src/core/metrics.ts";
+import { outcome } from "../src/core/push.ts";
+import { createSession } from "../src/core/session.ts";
 import {
   type Gram,
   gram,
@@ -8,6 +11,8 @@ import {
   type TestText,
   type WeakSpot,
 } from "../src/core/types.ts";
+import { DEFAULTS, THEME_IDS } from "../src/settings/schema.ts";
+import { applyAppearance } from "../src/ui/theme/theme.ts";
 
 /** Repeatable noise in 0..1, so screenshots and tests see the same typist every time. */
 export function noise(seed: number): () => number {
@@ -58,7 +63,7 @@ export function rankedSpots(eased = 0, seenMore = 0): readonly WeakSpot[] {
           ...(random() > 0.12 ? { startPace: ms(start) } : {}),
         },
         drag: ms(drag),
-        cost: ms(drag * OFTEN[length] * (1 - rarity) ** 2),
+        cost: ms(drag * OFTEN[length] * (0.03 + (1 - rarity) ** 2)),
       };
     });
   });
@@ -168,18 +173,38 @@ export function text(targets: readonly Gram[] = [], source?: string): TestText {
   };
 }
 
-/** A light theme to look at beside Quench. The real ones belong to the theme table. */
-export function useTheme(name: string | null): void {
-  if (name !== "light") return;
-  const colours = {
-    bg: "#f4f1ea",
-    raise: "#e8e3d8",
-    sub: "#6b665c",
-    text: "#24211c",
-    accent: "#1f5fa8",
-    error: "#b3203c",
-    hot: "#a85400",
+const PUSH_WORDS =
+  "bring the whole number of people who could play music after school before they began to work under one plan which seemed quite small for the group".split(
+    " ",
+  );
+
+/**
+ * A push run, really typed. `lead` is how long before the marker it ended, in ms, and `slips` how
+ * many words were spoilt on the way.
+ */
+export function pushed(goal: number, lead: number, slips: number) {
+  const session = createSession(PUSH_WORDS);
+  const random = noise(goal);
+  const keys = PUSH_WORDS.map((word, i) => (i < slips ? "x".repeat(word.length) : word)).join(" ");
+  const waits = [...keys].map((_, i) => (i === 0 ? 0 : 0.6 + random()));
+  const whole = waits.reduce((a, b) => a + b, 0);
+  const duration = (keys.length * 12_000) / goal - lead;
+  let waited = 0;
+  for (const [i, char] of [...keys].entries()) {
+    waited += waits[i] ?? 0;
+    session.type(char, (duration * waited) / whole);
+  }
+  session.finish(duration);
+  const measured = measure(session);
+  return {
+    result: measured,
+    record: { ...record(measured, "push 25, english"), push: outcome(session, goal) },
+    text: { ...text(), words: PUSH_WORDS, limit: { kind: "text" }, pace: goal } satisfies TestText,
   };
-  for (const [k, v] of Object.entries(colours))
-    document.documentElement.style.setProperty(`--${k}`, v);
+}
+
+/** Any theme of the app, to look at beside Quench. */
+export function useTheme(name: string | null): void {
+  const theme = THEME_IDS.find((id) => id === name);
+  if (theme) applyAppearance({ ...DEFAULTS, theme });
 }

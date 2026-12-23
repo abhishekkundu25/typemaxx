@@ -1,13 +1,16 @@
 import { expect, test } from "vitest";
 import { gram, ms, type RunRecord, type WeakSpot } from "../../core/types.ts";
 import {
+  afterPushWords,
   chartWords,
   gapWords,
+  markerWords,
   movement,
   movementWords,
   percent,
   standing,
   standingWords,
+  stillLearning,
   targetsWords,
 } from "./wording.ts";
 
@@ -47,6 +50,39 @@ test("a first run has nothing to beat, and an empty one nothing to measure", () 
   expect(say(48)).toBe("Your first run of this kind. This is the one to beat.");
   expect(say(0)).toBe("Nothing to measure in this one.");
   expect(say(0, 80)).toBe("Nothing to measure in this one.");
+});
+
+test("a push is told by its goal and the distance to the marker", () => {
+  const push = (lead: number, right: number, reached: boolean) =>
+    markerWords(76, { lead: ms(lead), right, reached });
+  expect(push(1240, 0.96, true)).toBe("Goal reached. 1.2 s ahead of the 76 wpm marker.");
+  expect(push(0, 0.96, true)).toBe("Goal reached. Under 0.1 s ahead of the 76 wpm marker.");
+  expect(push(-1430, 0.96, false)).toBe("1.4 s behind the 76 wpm marker.");
+  expect(push(-20, 0.96, false)).toBe("Under 0.1 s behind the 76 wpm marker.");
+  expect(push(2100, 0.7996, false)).toBe(
+    "2.1 s ahead of the 76 wpm marker, but with 79.9% of the letters right. It takes 80%.",
+  );
+  expect(push(-2100, 0.5, false)).toBe(
+    "2.1 s behind the 76 wpm marker, with 50% of the letters right. It takes 80%.",
+  );
+});
+
+test("after a push the next step depends on how it went", () => {
+  expect(afterPushWords({ kind: "again", attempt: 3 }, false)).toBe(
+    "The same words come again, try 3 of 3.",
+  );
+  expect(afterPushWords({ kind: "easy" }, true)).toBe("An easy run comes next, with no marker.");
+  expect(afterPushWords({ kind: "easy" }, false)).toBe(
+    "Three tries are enough for these words. An easy run comes next, then a push on new ones.",
+  );
+  expect(afterPushWords({ kind: "fresh" }, true)).toBeUndefined();
+});
+
+test("a hundred letters are enough to say that nothing is weak", () => {
+  const seen = (...times: number[]) => times.map((n) => spot("e", 100, 0, n));
+  expect(stillLearning([])).toBe(true);
+  expect(stillLearning([...seen(60, 39), spot("th", 100, 0, 500)])).toBe(true);
+  expect(stillLearning(seen(60, 40))).toBe(false);
 });
 
 test("100% is only for a perfect run", () => {

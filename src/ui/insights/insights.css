@@ -55,6 +55,17 @@
   line-height: 1.35;
   text-wrap: balance;
 }
+/* Keeps its line when a gram has nothing to say here, so the facts below stay put. */
+.insights-everyday {
+  min-height: 3.2em;
+  margin-top: var(--s2);
+  color: var(--sub);
+  text-wrap: pretty;
+}
+.insights-verdict {
+  max-width: 44rem;
+  text-wrap: pretty;
+}
 .insights-facts {
   display: grid;
   gap: var(--s1);
@@ -249,6 +260,9 @@
   }
   .insights .keyboard {
     max-width: none;
+  }
+  .insights-verdict {
+    margin-block: var(--s3) var(--s5);
   }
 }
 @media (min-width: 62rem) and (max-width: 75.99rem) {

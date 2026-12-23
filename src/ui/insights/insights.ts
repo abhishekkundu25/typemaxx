@@ -4,11 +4,18 @@ import type { Gram, RunRecord, WeakSpot } from "../../core/types.ts";
 import { pinpoint } from "../../core/weakness.ts";
 import { button, h, key } from "../dom.ts";
 import { createKeyboard } from "../keyboard/keyboard.ts";
-import { gapWords, missShare, plural, whole } from "../results/wording.ts";
+import { gapWords, missShare, plural, stillLearning, whole } from "../results/wording.ts";
 import { createScreen } from "../screen.ts";
 import { createHistory } from "./history-view.ts";
 import { rowStep } from "./row-step.ts";
-import { costWords, lettersWords, missWords, paceWords, progressWords } from "./wording.ts";
+import {
+  costWords,
+  everydayWords,
+  lettersWords,
+  missWords,
+  paceWords,
+  progressWords,
+} from "./wording.ts";
 
 export interface InsightsOptions {
   /** Every ranked gram, worst first. */
@@ -38,12 +45,13 @@ export function createInsights(options: InsightsOptions): HTMLElement {
   const { spots, history, onDrill, onBack } = options;
   const [first] = spots;
   const byGram = new Map(spots.map((s) => [s.gram as string, s]));
-  const quick = pinpoint(spots, QUICK_PICK).map((s) => s.gram);
+  const weak = pinpoint(spots, spots.length);
+  const quick = weak.slice(0, QUICK_PICK).map((s) => s.gram);
   const picked = new Set<Gram>();
   /** The option drawn for each gram. Long lists add theirs as they are revealed. */
   const drawn = new Map<Gram, HTMLElement>();
   const gramOf = new WeakMap<Element, Gram>();
-  let active = first;
+  let active = weak[0] ?? first;
   let search = { text: "", at: Number.NEGATIVE_INFINITY };
 
   const el = createScreen({ className: "insights", label: "Weak spots", onKey });
@@ -77,6 +85,7 @@ export function createInsights(options: InsightsOptions): HTMLElement {
 
   const heroGram = h("p", { class: "insights-gram-hero" });
   const heroCost = h("p", { class: "insights-cost" });
+  const heroEveryday = h("p", { class: "insights-everyday" });
   const facts = {
     missed: h("dd"),
     pace: h("dd"),
@@ -88,12 +97,14 @@ export function createInsights(options: InsightsOptions): HTMLElement {
     heroGram.textContent = spot.gram;
     heroGram.style.setProperty("--heat", String(spot.heat));
     heroCost.textContent = costWords(spot);
+    const everyday = everydayWords(spot);
+    heroEveryday.textContent = everyday ? `In everyday English that is ${everyday}.` : "";
     facts.missed.textContent = missWords(spot.stat.missRate);
     facts.pace.textContent = paceWords(spot);
     facts.progress.textContent = progressWords(spot);
     facts.seen.textContent = plural(spot.stat.seen, "time");
   }
-  show(first);
+  show(active ?? first);
 
   // ── Picking ──
 
@@ -123,13 +134,18 @@ export function createInsights(options: InsightsOptions): HTMLElement {
   }
 
   function asOption(option: HTMLElement, spot: WeakSpot): HTMLElement {
+    const facts = [
+      spot.gram,
+      gapWords(spot.drag),
+      everydayWords(spot),
+      `missed ${missShare(spot.stat.missRate)}`,
+      `${whole(spot.stat.pace)} ms`,
+      progressWords(spot),
+    ];
     option.setAttribute("role", "option");
     option.setAttribute("tabindex", "-1");
     option.setAttribute("aria-selected", String(picked.has(spot.gram)));
-    option.setAttribute(
-      "aria-label",
-      `${spot.gram}, ${gapWords(spot.drag)}, missed ${missShare(spot.stat.missRate)}, ${whole(spot.stat.pace)} ms, ${progressWords(spot)}`,
-    );
+    option.setAttribute("aria-label", facts.filter((fact) => fact !== undefined).join(", "));
     drawn.set(spot.gram, option);
     gramOf.set(option, spot.gram);
     return option;
@@ -313,14 +329,14 @@ export function createInsights(options: InsightsOptions): HTMLElement {
 
   // ── The page ──
 
-  const worstLetters = pinpoint(letters, 3);
+  const worstLetters = weak.filter((s) => s.gram.length === 1).slice(0, 3);
   main.append(
     h(
       "section",
       {},
       h("h2", { class: "sr-only" }, "letters"),
       keyboard.el,
-      h("p", { class: "insights-note" }, lettersWords(worstLetters)),
+      weak.length > 0 && h("p", { class: "insights-note" }, lettersWords(worstLetters)),
     ),
     ...[...lists.values()].map((l) => l.el),
     createHistory(history),
@@ -341,6 +357,14 @@ export function createInsights(options: InsightsOptions): HTMLElement {
         title,
         button("screen-button", onBack, "back", key("backspace")),
       ),
+      weak.length === 0 &&
+        h(
+          "p",
+          { class: "insights-verdict" },
+          stillLearning(spots)
+            ? "Still learning your typing. It takes one or two more runs to tell a weak spot from chance."
+            : "Nothing stands out. Where a gram looks slow, the gap is too small or too seldom seen to be sure.",
+        ),
       h(
         "div",
         { class: "insights-hero" },
@@ -349,6 +373,7 @@ export function createInsights(options: InsightsOptions): HTMLElement {
           "div",
           {},
           heroCost,
+          heroEveryday,
           h(
             "dl",
             { class: "insights-facts" },

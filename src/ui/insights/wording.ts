@@ -1,5 +1,5 @@
 import type { RunRecord, WeakSpot } from "../../core/types.ts";
-import { listed, missShare, plural, whole } from "../results/wording.ts";
+import { listed, missShare, plural, tenth, whole } from "../results/wording.ts";
 
 const NOUNS: Readonly<Record<number, string>> = { 1: "letter", 2: "pair", 3: "triple" };
 
@@ -8,6 +8,13 @@ export function costWords(spot: WeakSpot): string {
   const cost = Math.round(spot.drag);
   if (cost > 0) return `Costs you ${cost} ms more than ${typical}, every time.`;
   return cost < 0 ? `${-cost} ms quicker than ${typical}.` : `As quick as ${typical}.`;
+}
+
+/** What that adds up to in everyday English. Undefined for a gram that costs nothing there. */
+export function everydayWords({ cost }: WeakSpot): string | undefined {
+  if (cost <= 0) return undefined;
+  const time = cost < 100 ? "under 0.1 s" : `about ${tenth(cost / 1000)} s`;
+  return `${time} in every 1,000 characters`;
 }
 
 export function missWords(rate: number): string {

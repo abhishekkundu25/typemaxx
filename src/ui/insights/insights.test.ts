@@ -3,6 +3,7 @@ import { gram, ms, type RunRecord, type WeakSpot } from "../../core/types.ts";
 import { rowStep } from "./row-step.ts";
 import {
   costWords,
+  everydayWords,
   historyWords,
   lettersWords,
   missWords,
@@ -40,6 +41,15 @@ test("cost is told against the typical gram of the same length", () => {
   );
   expect(costWords(spot("the", -12, 214))).toBe("12 ms quicker than your typical triple.");
   expect(costWords(spot("t", 0, 120))).toBe("As quick as your typical letter.");
+});
+
+test("what a gram costs in everyday English is told in tenths of a second", () => {
+  const costing = (cost: number) => everydayWords({ ...spot("th", 40, 150), cost: ms(cost) });
+  expect(costing(412)).toBe("about 0.4 s in every 1,000 characters");
+  expect(costing(2040)).toBe("about 2 s in every 1,000 characters");
+  expect(costing(99)).toBe("under 0.1 s in every 1,000 characters");
+  expect(costing(0)).toBeUndefined();
+  expect(costing(-30)).toBeUndefined();
 });
 
 test("progress compares with the pace a gram had when it was first ranked", () => {

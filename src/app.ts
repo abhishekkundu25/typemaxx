@@ -277,6 +277,7 @@ export function startApp(root: HTMLElement): void {
       previous,
       before,
       after: rank(model.get()),
+      next: { kind: "fresh" },
       onNext: restart,
       onRepeat() {
         show("test", test);

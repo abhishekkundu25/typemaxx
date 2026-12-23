@@ -18,6 +18,11 @@
   line-height: 1.3;
   text-wrap: balance;
 }
+.results-follows {
+  margin-top: var(--s1);
+  color: var(--sub);
+  text-wrap: pretty;
+}
 
 .results-label {
   color: var(--sub);
@@ -239,6 +244,12 @@
 .results-verdict {
   max-width: 44rem;
   margin-top: var(--s1);
+  text-wrap: pretty;
+  color: var(--sub);
+}
+.results-unlearned {
+  max-width: 44rem;
+  margin-top: var(--s5);
   text-wrap: pretty;
   color: var(--sub);
 }

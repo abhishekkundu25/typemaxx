@@ -173,6 +173,83 @@ test("the first run ever says what comes next and offers no training yet", async
   expect(await calls(page)).toEqual([]);
 });
 
+const lead = (page: Page) => page.locator("h1");
+const follows = (page: Page) => page.locator(".results-follows");
+const onward = (page: Page) => page.locator(".results-actions button").first();
+
+test("a push that was reached leads with the goal, and an easy run follows", async ({ page }) => {
+  await open(page, "push-reached");
+  await expect(lead(page)).toHaveText(
+    "Goal reached. 1.2 s ahead of the 76 wpm marker. push 25, english",
+  );
+  await expect(follows(page)).toHaveText("An easy run comes next, with no marker.");
+  await expect(onward(page)).toContainText("next, an easy run");
+  await expect(page.locator(".results")).toContainText("did not learn from this run");
+  await expect(page.locator(".results")).not.toContainText(/your best|weakest/);
+  await page.keyboard.press("t");
+  expect(await calls(page)).toEqual([]);
+});
+
+test("a missed push says how far off it was and brings the same words", async ({ page }) => {
+  await open(page, "push-missed");
+  await expect(lead(page)).toContainText("1.4 s behind the 76 wpm marker.");
+  await expect(follows(page)).toHaveText("The same words come again, try 2 of 3.");
+  await expect(onward(page)).toContainText("same words again");
+  await expect(page.getByRole("button", { name: "repeat" })).toHaveCount(0);
+  for (const key of ["Tab", "r"]) await page.keyboard.press(key);
+  expect(await calls(page)).toEqual(["next", "next"]);
+});
+
+test("after the third miss an easy run follows", async ({ page }) => {
+  await open(page, "push-last");
+  await expect(lead(page)).toContainText("0.6 s behind the 76 wpm marker.");
+  await expect(follows(page)).toContainText("Three tries are enough for these words.");
+  await expect(onward(page)).toContainText("next, an easy run");
+});
+
+test("a push with too few right letters says so, in time or late", async ({ page }) => {
+  await open(page, "push-loose");
+  await expect(lead(page)).toContainText(
+    "2.1 s ahead of the 76 wpm marker, but with 67.5% of the letters right. It takes 80%.",
+  );
+  await open(page, "push-late-loose");
+  await expect(lead(page)).toContainText("2.1 s behind the 76 wpm marker, with 67.5%");
+});
+
+test("a screen reader hears the goal, the outcome and what follows", async ({ page }) => {
+  await open(page, "push-missed");
+  const screen = page.getByRole("region", { name: "Results" });
+  await expect(screen).toBeFocused();
+  await expect(screen).toHaveAccessibleDescription(
+    "1.4 s behind the 76 wpm marker. push 25, english The same words come again, try 2 of 3.",
+  );
+});
+
+test("the ordinary turns of adapt and push read like any run", async ({ page }) => {
+  for (const [name, next] of [
+    ["easy", "next, push to 78 wpm"],
+    ["ordinary", "next, train weak spots"],
+    ["passage", "next passage"],
+  ] as const) {
+    await open(page, name);
+    await expect(lead(page)).toContainText("short of your best");
+    await expect(page.locator("h2")).toHaveText("weakest now");
+    await expect(onward(page)).toContainText(next);
+  }
+});
+
+test("a steady text says once that nothing stands out", async ({ page }) => {
+  await open(page, "steady");
+  await expect(page.getByText(/nothing stands out/i)).toHaveCount(1);
+  await expect(page.locator(".results-verdict")).toContainText("Adapt found no weak spot to train");
+  await expect(onward(page)).toContainText("next, ordinary text");
+});
+
+test("one short run is not enough to say that nothing is weak", async ({ page }) => {
+  await open(page, "little-known");
+  await expect(page.locator("h2")).toHaveText("still learning your typing");
+});
+
 test("no weak spots is said as good news with a next step", async ({ page }) => {
   await open(page, "no-weak-spots");
   await expect(page.locator("h2")).toHaveText("no weak spots");
@@ -192,7 +269,17 @@ test("very short and empty runs explain the missing chart", async ({ page }) => 
 for (const width of [360, 768, 1440]) {
   test(`nothing spills sideways at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    for (const name of ["rich", "targets", "long", "short", "perfect"]) {
+    for (const name of [
+      "rich",
+      "targets",
+      "long",
+      "short",
+      "perfect",
+      "push-last",
+      "push-loose",
+      "easy",
+      "steady",
+    ]) {
       await open(page, name);
       const spill = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       expect(spill, name).toBeLessThanOrEqual(0);
