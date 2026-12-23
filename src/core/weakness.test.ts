@@ -410,6 +410,7 @@ describe("pinpointing", () => {
     gram: gram(g),
     heat: drag > 0 ? 0.5 : 0,
     drag: ms(drag),
+    cost: ms(drag),
     stat: { seen, missRate: 0, pace: ms(200 + drag) },
   });
   const named = (...spots: WeakSpot[]) => pinpoint(spots, 5).map((s) => s.gram);

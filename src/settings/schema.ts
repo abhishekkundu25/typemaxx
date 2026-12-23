@@ -44,7 +44,7 @@ export const THEME_IDS = [
 ] as const;
 
 export const SCHEMA = {
-  mode: choice("mode", ["time", "words", "quote", "adapt"], "time"),
+  mode: choice("mode", ["time", "words", "quote", "adapt", "push", "custom"], "time"),
   seconds: choice("time", [15, 30, 60, 120], 30),
   count: choice("words", [10, 25, 50, 100], 25),
   quoteLength: choice("quote length", ["short", "medium", "long"], "medium"),

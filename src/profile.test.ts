@@ -36,6 +36,14 @@ test("broken runs are dropped and the good ones kept", () => {
   expect(parseHistory({ length: 3 })).toEqual([]);
 });
 
+test("how a push went is kept, and dropped alone when it is broken", () => {
+  const push = { goal: 62, reached: true };
+  expect(parseHistory([{ ...run(1), push }])).toEqual([{ ...run(1), push }]);
+  for (const broken of [null, 62, { goal: "62", reached: true }, { goal: 62 }]) {
+    expect(parseHistory([{ ...run(1), push: broken }])).toEqual([run(1)]);
+  }
+});
+
 test("history forgets its oldest runs, not its newest", () => {
   const full = Array.from({ length: 2000 }, (_, i) => run(i));
   const kept = keepRun(full, run(9999));

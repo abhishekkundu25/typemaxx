@@ -48,9 +48,11 @@ function summary(s: Settings): (readonly [SettingKey, string])[] {
     words: ["count", String(s.count)],
     quote: ["quoteLength", s.quoteLength],
     adapt: ["count", String(s.count)],
+    push: ["count", String(s.count)],
+    custom: ["count", String(s.count)],
   };
   const parts: (readonly [SettingKey, string])[] = [["mode", s.mode], size[s.mode]];
-  if (s.mode === "quote") return parts;
+  if (s.mode === "quote" || s.mode === "custom") return parts;
   parts.push(["words", s.words]);
   if (s.punctuation) parts.push(["punctuation", "punctuation"]);
   if (s.numbers) parts.push(["numbers", "numbers"]);

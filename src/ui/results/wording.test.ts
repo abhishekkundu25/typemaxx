@@ -25,6 +25,7 @@ const spot = (g: string, pace: number, missRate: number, seen = 20, drag = 50): 
   gram: gram(g),
   heat: 0.5,
   drag: ms(drag),
+  cost: ms(drag),
   stat: { seen, missRate, pace: ms(pace) },
 });
 

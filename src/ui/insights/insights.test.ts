@@ -25,6 +25,7 @@ const spot = (g: string, drag: number, pace: number, startPace?: number): WeakSp
   gram: gram(g),
   heat: 0.5,
   drag: ms(drag),
+  cost: ms(drag),
   stat: {
     seen: 20,
     missRate: 0.1,

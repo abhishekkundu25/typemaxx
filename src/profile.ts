@@ -1,4 +1,4 @@
-import { type Ms, ms, type RunRecord, type WeaknessModel } from "./core/types.ts";
+import { type Ms, ms, type PushOutcome, type RunRecord, type WeaknessModel } from "./core/types.ts";
 import { parseModel } from "./core/weakness.ts";
 import { parseSettings, type Settings } from "./settings/schema.ts";
 
@@ -25,7 +25,24 @@ function parseRun(raw: unknown): RunRecord[] {
   if (typeof label !== "string" || !amount(when) || !amount(wpm) || !amount(rawSpeed)) return [];
   if (!share(accuracy) || !share(consistency) || !amount(duration)) return [];
   const length: Ms = ms(duration);
-  return [{ when, label, wpm, raw: rawSpeed, accuracy, consistency, duration: length }];
+  const push = parsePush(raw.push);
+  return [
+    {
+      when,
+      label,
+      wpm,
+      raw: rawSpeed,
+      accuracy,
+      consistency,
+      duration: length,
+      ...(push && { push }),
+    },
+  ];
+}
+
+function parsePush(raw: unknown): PushOutcome | undefined {
+  if (!isRecord(raw) || !amount(raw.goal) || typeof raw.reached !== "boolean") return undefined;
+  return { goal: raw.goal, reached: raw.reached };
 }
 
 /** Storage boundary: broken entries are dropped, the rest are kept in order. */

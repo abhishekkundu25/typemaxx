@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { DEFAULTS, type SettingKey } from "../../settings/schema.ts";
+import { DEFAULTS, type SettingKey, type Settings } from "../../settings/schema.ts";
 import {
   actionRows,
   applies,
@@ -18,7 +18,7 @@ const ACTIONS = actionRows([
   { id: "weak", label: "weak spots", keywords: "ngram bigram", run },
   { id: "restart", label: "restart", run },
 ]);
-const inMode = (mode: "time" | "words" | "quote" | "adapt"): Row[] => [
+const inMode = (mode: Settings["mode"]): Row[] => [
   ...settingRows({ ...DEFAULTS, mode }).filter((row) => applies(row.id, mode)),
   ...ACTIONS,
 ];
@@ -44,6 +44,8 @@ test.each([
   ["  NORD ", "theme: nord"],
   ["adapt", "mode: adapt"],
   ["10k", "words: english 10k"],
+  ["push", "mode: push"],
+  ["custom", "mode: custom"],
 ])("%s lands on the option %s", (query, expected) => {
   expect(landing(query)).toBe(expected);
 });
@@ -84,7 +86,7 @@ test("nothing typed and nothing found are both empty", () => {
 });
 
 test("each mode shows only the settings it reads", () => {
-  const shown = (mode: "time" | "words" | "quote" | "adapt"): SettingKey[] =>
+  const shown = (mode: Settings["mode"]): SettingKey[] =>
     (["seconds", "count", "quoteLength", "words", "punctuation"] as const).filter((key) =>
       applies(key, mode),
     );
@@ -92,9 +94,11 @@ test("each mode shows only the settings it reads", () => {
   expect(shown("words")).toEqual(["count", "words", "punctuation"]);
   expect(shown("quote")).toEqual(["quoteLength"]);
   expect(shown("adapt")).toEqual(["count", "words", "punctuation"]);
+  expect(shown("push")).toEqual(["count", "words", "punctuation"]);
+  expect(shown("custom")).toEqual(["count"]);
   expect(landing("60", inMode("words"))).toBeUndefined();
   expect(modesFor("seconds")).toBe("time");
-  expect(modesFor("words")).toBe("time, words or adapt");
+  expect(modesFor("words")).toBe("time, words, adapt or push");
 });
 
 test("stepping goes round at both ends", () => {

@@ -95,7 +95,7 @@ export function rank(
     const misses = Math.max(0, stat.missRate * n - Math.max(FREE_SLIPS, usualMiss * n));
     const drag = (timed * slow + misses * MISS_STROKES * stroke) / (n + PRIOR);
     const heat = drag <= 0 ? 0 : 1 - 2 ** (-drag / stroke / HALF_HEAT);
-    spots.push({ gram: key as Gram, heat, stat, drag: ms(drag) });
+    spots.push({ gram: key as Gram, heat, stat, drag: ms(drag), cost: ms(0) });
   }
   return spots.sort((a, b) => b.drag - a.drag || b.stat.seen - a.stat.seen).slice(0, options.limit);
 }

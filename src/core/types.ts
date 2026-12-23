@@ -27,6 +27,13 @@ export interface TestText {
   readonly limit: Limit;
   /** Grams this text was built to train. Empty outside adapt and drill. */
   readonly targets: readonly Gram[];
+  /**
+   * Why a text in a training mode trains nothing: too little is known yet, nothing stands out, or
+   * it is the ordinary turn.
+   */
+  readonly note?: "learning" | "steady" | "ordinary";
+  /** Speed of a marker that runs along the words, in words per minute. */
+  readonly pace?: number;
   /** Attribution line for quotes. */
   readonly source?: string;
   /** More words in the same style. Present exactly when `limit` is a clock. */
@@ -92,6 +99,14 @@ export interface RunRecord {
   readonly accuracy: number;
   readonly consistency: number;
   readonly duration: Ms;
+  /** Set for a run against the marker. Its mistakes were invited, so it taught the model nothing. */
+  readonly push?: PushOutcome;
+}
+
+export interface PushOutcome {
+  /** The marker's speed, in words per minute. */
+  readonly goal: number;
+  readonly reached: boolean;
 }
 
 // ── Learning ─────────────────────────────────────────────────────────────────
@@ -119,4 +134,6 @@ export interface WeakSpot {
   readonly stat: GramStat;
   /** Extra time per occurrence against this typist's typical gram of the same length. */
   readonly drag: Ms;
+  /** `drag` times how often the gram comes up: time lost per 1,000 characters of everyday English. */
+  readonly cost: Ms;
 }

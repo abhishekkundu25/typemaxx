@@ -31,6 +31,8 @@ const TRIPLES =
 /** Typical pace, and what a slip costs, for a typist around 78 wpm. */
 const TYPICAL = { 1: 148, 2: 151, 3: 304 } as const;
 const MISS_COST = 420;
+/** How often the most common gram of each length comes up in 1,000 characters. */
+const OFTEN = { 1: 100, 2: 25, 3: 12 } as const;
 
 /** A typist's ranking, worst first. `eased` is how far recent practice has brought the pace down. */
 export function rankedSpots(eased = 0, seenMore = 0): readonly WeakSpot[] {
@@ -46,6 +48,7 @@ export function rankedSpots(eased = 0, seenMore = 0): readonly WeakSpot[] {
       const start = TYPICAL[length] + slow + trouble * 34 + random() * 12 - 4;
       const pace = TYPICAL[length] + slow - eased * (4 + trouble * 14);
       const seen = Math.round(14 + (1 - rarity) * 260 + random() * 40) + seenMore;
+      const drag = pace - TYPICAL[length] + missRate * MISS_COST;
       return {
         gram: gram(g),
         stat: {
@@ -54,7 +57,8 @@ export function rankedSpots(eased = 0, seenMore = 0): readonly WeakSpot[] {
           pace: ms(pace),
           ...(random() > 0.12 ? { startPace: ms(start) } : {}),
         },
-        drag: ms(pace - TYPICAL[length] + missRate * MISS_COST),
+        drag: ms(drag),
+        cost: ms(drag * OFTEN[length] * (1 - rarity) ** 2),
       };
     });
   });

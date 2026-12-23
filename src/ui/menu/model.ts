@@ -32,11 +32,11 @@ const OFF_ON = ["off", "on"] as const;
 /** Settings that only some modes read. A setting that is not here matters in all of them. */
 const ONLY_IN: Partial<Record<SettingKey, readonly Settings["mode"][]>> = {
   seconds: ["time"],
-  count: ["words", "adapt"],
+  count: ["words", "adapt", "push", "custom"],
   quoteLength: ["quote"],
-  words: ["time", "words", "adapt"],
-  punctuation: ["time", "words", "adapt"],
-  numbers: ["time", "words", "adapt"],
+  words: ["time", "words", "adapt", "push"],
+  punctuation: ["time", "words", "adapt", "push"],
+  numbers: ["time", "words", "adapt", "push"],
 };
 
 export function applies(key: SettingKey, mode: Settings["mode"]): boolean {
