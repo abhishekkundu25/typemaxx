@@ -33,7 +33,7 @@ npm run preview    # serve dist/ locally
 
 Or use the mouse: the modes are in the top bar, and the buttons under the words start over or bring new ones.
 
-**Key sounds:** `sound` in the top bar turns them on. *creamy* is a real keyboard, a Rainy 75, recorded key by key: you hear each key go down, and come up when you let go. *thock*, *click* and *tick* are synthetic. The recording is only downloaded when it is used.
+**Key sounds:** `sound` in the top bar turns them on. *creamy* is a real keyboard, a recorded Rainy 75, cut into single keys: you hear each key go down, and come up when you let go. *thock*, *click* and *tick* are synthetic. The recording is only downloaded when it is used.
 
 In the menu, ↑↓ moves, ←→ changes, and typing finds: `1k`, `nord`, `punct`, `adapt`, `paste`.
 

@@ -1,0 +1,34 @@
+export default {
+  about:
+    "scroll below the words, open a page, hear the creamy sound there and go into a mode from it",
+  units: ["src/learn", "src/settings"],
+  async drive({ open, words, shot, expect }) {
+    const page = await open();
+    const heading = page.getByRole("heading", { level: 1 });
+    await expect(page.locator(".stage-line").first()).toBeVisible();
+    await expect(heading).not.toBeInViewport();
+    await page.getByRole("link", { name: "about", exact: true }).click();
+    await expect(heading).toBeInViewport();
+    await shot(page, "about");
+
+    // Typing from down there brings the words back.
+    await page.keyboard.type((await words(page)).slice(0, 2), { delay: 20 });
+    await expect(page.locator(".stage-view")).toBeInViewport();
+    await expect(page.locator("#about")).toHaveCSS("opacity", "0");
+
+    await page.goto(new URL("/learn/creamy-keyboard-sounds/", page.url()).href);
+    const recording = page.waitForResponse(/creamy.*\.flac/);
+    await page.getByLabel("Type anything").click();
+    await recording;
+    await page.keyboard.type("creamy", { delay: 40 });
+    await expect(page.getByLabel("Type anything")).toHaveValue("creamy");
+    await shot(page, "sounds");
+
+    await page.getByRole("contentinfo").getByRole("link", { name: "Read ahead" }).click();
+    await page.getByRole("link", { name: "Start ahead mode" }).click();
+    await expect(page.locator(".app-mode[aria-current=true]")).toHaveText("ahead");
+    await expect(page.locator("[data-veil]").first()).toBeVisible();
+    expect(new URL(page.url()).search).toBe("");
+    await shot(page, "into-ahead");
+  },
+};
