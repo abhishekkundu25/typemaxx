@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// Tests, their made-up histories and the browser agree on what a day is, on every machine.
+process.env.TZ = "Europe/Berlin";
+
 // Every worktree runs on its own port: PORT=5210 npm run e2e
 const port = Number(process.env.PORT ?? 5199);
 
