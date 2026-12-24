@@ -463,6 +463,9 @@ td.statistics-strip div::before {
   left: var(--mean);
   border-left: 1px solid var(--line);
 }
+.statistics-unmeasured td.statistics-strip div::before {
+  display: none;
+}
 .statistics-strip i {
   position: absolute;
   bottom: calc(0.28rem + 0.75em - 3.5px);

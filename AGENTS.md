@@ -27,7 +27,7 @@ typemaxx (called fettle until version 0.3) is a static typing trainer: TypeScrip
 - Runs with a different `label` are not comparable. An average over several kinds says which ones count, and `thenAndNow` compares one label with itself.
 - Anything from storage or a file goes through a parser and never throws.
 - Visitors keep what they have. Everything any version saved must still load: `src/saved.test.ts` and `tests/e2e/saved.spec.ts` check it against every sample. To rename or drop an option, map the old value in `parseSettings`. A field keeps its name and meaning; a new shape gets a new field.
-- A tab may be open on an older version than the tab next to it. It never writes back what it was told by another tab, and what it cannot read stays in storage (`mergeSettings`, `mergeHistory`, `mergeModel`).
+- A tab may be open on an older version than the tab next to it. It never writes back what it was told by another tab, and what it cannot read stays in storage (`mergeSettings`, `mergeModel`, and `mergeGrown` for lists).
 - `tokens.css` repeats the quench theme for the first paint. A test keeps the two equal.
 
 ## Check

@@ -85,6 +85,7 @@ export function createRunList(onPoint: (run: RunRecord | undefined) => void): Ru
     const least = id === "practised" ? 0 : low;
     const most = Math.max(high, least + 1e-6);
     const place = (v: number): string => `${(((v - least) / (most - least)) * 100).toFixed(1)}%`;
+    table.classList.toggle("statistics-unmeasured", known.length === 0);
     if (known.length > 0) {
       const average = mean(known);
       table.style.setProperty("--mean", place(average));

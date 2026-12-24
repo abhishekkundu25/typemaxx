@@ -79,8 +79,9 @@ export const METRICS: readonly [Metric, ...Metric[]] = [
     say: durationWords,
     tick: tenth,
     unit: "min",
-    steps: Math.round,
-    gap: durationWords,
+    // In seconds, but only as fine as `durationWords` says it.
+    steps: (n) => (Math.round(n * 60) < 60 ? Math.round(n * 60) : Math.round(n) * 60),
+    gap: (n) => durationWords(n / 60),
     best: "longest first",
     least: 5,
   },
@@ -97,10 +98,10 @@ export function changeWords(m: Metric, before: number, now: number): string {
 const STALE = 42 * 86_400_000;
 
 /** The first thing on the page, in sentences: how fast you are, against how fast you began. */
-export function answerWords({ now, nowAt, began }: ThenAndNow, today: number): readonly string[] {
-  const speed = Math.round(now);
-  const stale = today - nowAt > STALE;
-  const month = monthWords(nowAt, today);
+export function answerWords({ now, last, began }: ThenAndNow, today: number): readonly string[] {
+  const speed = Math.round(now.wpm);
+  const stale = today - last > STALE;
+  const month = monthWords(now.at, today);
   const present = stale
     ? `In ${month} you typed ${speed} words a minute.`
     : `You type ${speed} words a minute.`;

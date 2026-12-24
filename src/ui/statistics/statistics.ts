@@ -53,7 +53,9 @@ const MODES = [...PLAIN, "adapt", "push", "ahead", "drill", "custom"];
  */
 export function createStatistics(options: StatisticsOptions): HTMLElement {
   const { now, onSave, onBack } = options;
-  const runs = options.runs.toSorted((a, b) => a.when - b.when);
+  // A clock that was wrong once can have dated a run years ahead. It is kept, and shown when its day comes.
+  const tonight = addDays(midnight(now), 1);
+  const runs = options.runs.filter((r) => r.when < tonight).toSorted((a, b) => a.when - b.when);
   const [first, last] = [runs[0], runs.at(-1)];
   const el = createScreen({ className: "statistics", label: "Statistics", onKey });
   const back = button("screen-button", onBack, "back", key("backspace"));
@@ -133,7 +135,7 @@ export function createStatistics(options: StatisticsOptions): HTMLElement {
         title.textContent = `${daysIn(gap)} days off`;
         lead.textContent = `No runs from ${spanWords(gap, now)}.`;
       } else saySpan();
-      plot.el.setAttribute("aria-valuetext", `${title.textContent}. ${lead.textContent}`);
+      sayAloud();
     },
   });
   const isClose = (): boolean => plot.view.from === span.from && plot.view.to === span.to;
@@ -148,7 +150,7 @@ export function createStatistics(options: StatisticsOptions): HTMLElement {
     counted = new Set(usual);
     drawAll();
   });
-  reset.textContent = "back to plain runs";
+  reset.textContent = usual === plain ? "back to plain runs" : "all kinds";
   const kindNote = h("p");
 
   const figures = METRICS.map((m) => {
@@ -172,7 +174,6 @@ export function createStatistics(options: StatisticsOptions): HTMLElement {
     if (run) sayDot({ runs: [run] });
     else saySpan();
   });
-  const kindLead = h("p");
   const kindHead = h("th");
   const kindBody = h("tbody");
   const kindTable = h(
@@ -213,7 +214,7 @@ export function createStatistics(options: StatisticsOptions): HTMLElement {
       answer?.began
         ? `Averages of ${answer.kind}, the plain kind you run most, over your first and your latest ${answer.days} days.`
         : answer
-          ? `The average of your latest runs of ${answer.kind}. A comparison comes after two weeks.`
+          ? `The average of your latest runs of ${answer.kind}.${answer.days < 7 ? " A comparison comes after two weeks." : ""}`
           : "Speed over time, words and quote runs comes here once you have done one.",
     ),
     h(
@@ -261,7 +262,7 @@ export function createStatistics(options: StatisticsOptions): HTMLElement {
           "section",
           { class: "statistics-side", "aria-label": "Kind by kind" },
           h("h2", {}, "kind by kind"),
-          kindLead,
+          h("p", {}, "Each against itself. Pick one to draw the line through it alone."),
           kindTable,
         ),
     ),
@@ -297,6 +298,11 @@ export function createStatistics(options: StatisticsOptions): HTMLElement {
     lead.textContent = `${plural(mine.length, what)}${alone}${rest > 0 ? ` and ${rest} of other kinds` : ""}, on ${plural(typedOn, "day")}${against}.`;
   }
 
+  /** The same words, for whoever does not see the line. */
+  function sayAloud(): void {
+    plot.el.setAttribute("aria-valuetext", `${title.textContent}. ${lead.textContent}`);
+  }
+
   function sayDot({ runs: list, at, value }: Pick<Dot, "runs"> & Partial<Dot>): void {
     const [run] = list;
     if (!run) return;
@@ -317,7 +323,7 @@ export function createStatistics(options: StatisticsOptions): HTMLElement {
       `, ${run.push.reached ? "reached" : "missed"} the goal of ${whole(run.push.goal)} wpm`;
     lead.replaceChildren(
       h("b", {}, `${whole(run.wpm)} wpm`),
-      `, ${facts.join(", ")}. ${run.label}${goal ?? (ofKind(run) ? "" : ", not counted")}.`,
+      `, ${facts.join(", ")}. ${run.label}${goal ?? (counts(metric.id, run) ? "" : ", not counted")}.`,
     );
   }
 
@@ -384,7 +390,6 @@ export function createStatistics(options: StatisticsOptions): HTMLElement {
     const labels = [...new Set(here.map((r) => r.label))].map(
       (label) => [label, here.filter((r) => r.label === label)] as const,
     );
-    kindLead.textContent = "Each against itself. Pick one to draw the line through it alone.";
     kindHead.textContent = metric.label;
     kindTable.hidden = labels.length === 0;
     kindBody.replaceChildren(
@@ -398,7 +403,7 @@ export function createStatistics(options: StatisticsOptions): HTMLElement {
               ? undefined
               : metric.steps(n) - metric.steps(was);
           const pick = button("statistics-pick", () => alone(label), label);
-          pick.setAttribute("aria-pressed", String(only === label));
+          pick.setAttribute("aria-pressed", String(!practised && only === label));
           return h(
             "tr",
             {},
@@ -435,12 +440,16 @@ export function createStatistics(options: StatisticsOptions): HTMLElement {
     const here = runsIn(span);
     const before = isAll() || few ? undefined : spanBefore(all, span);
     const were = before && runsIn(before);
-    const level = (list: readonly RunRecord[] | undefined): number | undefined =>
-      list &&
+    const level = (list: readonly RunRecord[]): number | undefined =>
       over(
         metric.id,
         list.filter((r) => counts(metric.id, r)),
       );
+    const enough = (list: readonly RunRecord[]): boolean =>
+      measured(
+        metric.id,
+        list.filter((r) => counts(metric.id, r)),
+      ) >= FEW;
     saySpan();
     drawFigures(here, were);
     drawKinds(here, were);
@@ -449,7 +458,8 @@ export function createStatistics(options: StatisticsOptions): HTMLElement {
       here.filter((r) => counts(metric.id, r)),
       metric,
     );
-    plot.setSpan(span, level(here), before, level(were));
+    plot.setSpan(span, level(here), before, were && enough(were) ? level(were) : undefined);
+    sayAloud();
   }
   function drawAll(): void {
     plot.setLine(metric, (r) => counts(metric.id, r));
@@ -479,7 +489,8 @@ export function createStatistics(options: StatisticsOptions): HTMLElement {
     drawAll();
   }
   function alone(label: string): void {
-    only = only === label ? undefined : label;
+    // While practice is shown every kind counts, so a label that is picked there is not picked yet.
+    only = only === label && metric.id !== "practised" ? undefined : label;
     if (metric.id === "practised") metric = METRICS[0];
     drawAll();
   }

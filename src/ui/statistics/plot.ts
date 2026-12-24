@@ -373,9 +373,7 @@ export function createPlot(options: PlotOptions): Plot {
     drag.moved = true;
     const next = dragged(atOf(x));
     if (next.from === span.from && next.to === span.to) return;
-    marked = undefined;
     onSpan(next);
-    drawMark();
   });
   el.addEventListener("pointerup", (event) => {
     const held = drag;
@@ -398,13 +396,13 @@ export function createPlot(options: PlotOptions): Plot {
   });
   el.addEventListener("keydown", (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
-    const here = marked ? dots.indexOf(marked) : dots.length;
-    const to = { ArrowLeft: here - 1, ArrowRight: here + 1, Home: 0, End: dots.length - 1 }[
-      event.key
-    ];
+    const inView = dots.filter((d) => within(view, d.at));
+    const last = inView.length - 1;
+    const here = marked ? inView.indexOf(marked) : inView.length;
+    const to = { ArrowLeft: here - 1, ArrowRight: here + 1, Home: 0, End: last }[event.key];
     if (to === undefined) return;
     event.preventDefault();
-    point(dots[Math.min(dots.length - 1, Math.max(0, to))]);
+    point(inView[Math.min(last, Math.max(0, to))]);
   });
   el.addEventListener("blur", () => point(undefined));
 
@@ -440,12 +438,13 @@ export function createPlot(options: PlotOptions): Plot {
         dots.map((d) => d.value),
       );
       // A day without practice is nothing practised. For the rest it says nothing.
-      const byDay = new Map(days.map((day, i) => [day.at, dots[i]?.value ?? 0]));
-      const daily = (): Mark[] =>
-        Array.from({ length: daysIn(whole) }, (_, i) => {
+      const daily = (): Mark[] => {
+        const byDay = new Map(days.map((day, i) => [day.at, dots[i]?.value ?? 0]));
+        return Array.from({ length: daysIn(whole) }, (_, i) => {
           const at = addDays(whole.from, i);
           return { at: at + DAY / 2, value: byDay.get(at) ?? 0 };
         });
+      };
       line = few
         ? []
         : bars
@@ -460,7 +459,9 @@ export function createPlot(options: PlotOptions): Plot {
     setSpan(next, here, before, was) {
       span = next;
       levels = { here, before, was };
+      marked = undefined;
       drawSpan();
+      drawMark();
     },
     look,
     mark(run) {

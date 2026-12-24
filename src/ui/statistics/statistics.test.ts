@@ -23,9 +23,11 @@ test("a stretch is said as people say it", () => {
 });
 
 test("time is said in the size it has", () => {
-  expect([0, 0.5, 12, 60, 133].map(durationWords)).toEqual([
+  expect([0, 0.005, 0.5, 0.995, 12, 60, 133].map(durationWords)).toEqual([
     "0 min",
+    "1 s",
     "30 s",
+    "1 min",
     "12 min",
     "1 h",
     "2 h 13 min",
@@ -48,6 +50,20 @@ test("dates on the axis keep their distance, from hours to years", () => {
   expect(months.map((t) => t.text)).toEqual(["Nov", "Dec", "Jan 2026", "Feb", "Mar"]);
 });
 
+test("an hour that the clocks skip has no second label", () => {
+  const zone = process.env.TZ;
+  process.env.TZ = "Europe/Berlin";
+  try {
+    const spring = new Date(2026, 2, 29).getTime();
+    const ticks = dateTicks({ from: spring, to: addDays(spring, 1) }, HOUR);
+    expect(ticks).toHaveLength(24);
+    expect(new Set(ticks.map((t) => t.at)).size).toBe(24);
+  } finally {
+    if (zone === undefined) delete process.env.TZ;
+    else process.env.TZ = zone;
+  }
+});
+
 test("a change is counted in what is shown, so words and numbers agree", () => {
   expect(changeWords(metric("speed"), 71.6, 83.4)).toBe("up 11 from 72");
   expect(changeWords(metric("speed"), 82.6, 83.4)).toBe("level with 83");
@@ -55,10 +71,14 @@ test("a change is counted in what is shown, so words and numbers agree", () => {
   expect(changeWords(metric("consistency"), 80, 79)).toBe("down 1 point from 80%");
   expect(changeWords(metric("starts"), 1.63, 1.48)).toBe("down 0.15 from 1.63×");
   expect(changeWords(metric("practised"), 95, 133)).toBe("up 38 min from 1 h 35 min");
+  expect(changeWords(metric("practised"), 0.5, 0.75)).toBe("up 15 s from 30 s");
+  expect(changeWords(metric("practised"), 0.4, 0.6)).toBe("up 12 s from 24 s");
+  expect(changeWords(metric("practised"), 0.75, 1)).toBe("up 15 s from 45 s");
+  expect(changeWords(metric("practised"), 12.2, 11.8)).toBe("level with 12 min");
 });
 
 test("the answer says faster, slower, the same, and how long ago", () => {
-  const base = { kind: "", days: 42, now: 86.2, nowAt: NOW };
+  const base = { kind: "", days: 42, now: { wpm: 86.2, at: NOW }, last: NOW };
   const say = (a: Partial<Parameters<typeof answerWords>[0]>) =>
     answerWords({ ...base, ...a }, NOW).join(" ");
   expect(say({})).toBe("You type 86 words a minute.");
@@ -71,9 +91,9 @@ test("the answer says faster, slower, the same, and how long ago", () => {
   expect(say({ began: { wpm: 80, at: day(12, 2) } })).toBe(
     "You type 86 words a minute. You began at 80.",
   );
-  expect(say({ nowAt: day(6, 1), began: { wpm: 90, at: day(2, 1) } })).toBe(
-    "In June you typed 86 words a minute. In February it was 90.",
-  );
+  expect(
+    say({ now: { wpm: 86.2, at: day(6, 1) }, last: day(6, 20), began: { wpm: 90, at: day(2, 1) } }),
+  ).toBe("In June you typed 86 words a minute. In February it was 90.");
 });
 
 test("the axis holds the runs, ends inside them and never pretends", () => {

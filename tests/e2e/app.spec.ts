@@ -113,14 +113,19 @@ const wish = async (page: Page, name: string) => {
   await page.keyboard.press("Enter");
 };
 
-test("adapt takes turns: training, ordinary text, training", async ({ page }) => {
+/** What the site knows after 20 runs of somebody who is slow at "th". */
+function slowAtTh() {
   const random = seeded(4);
   let model = EMPTY_MODEL;
   for (let i = 0; i < 20; i++) {
     const text = Array.from({ length: 50 }, (_, w) => WORDS[(i * 50 + w * 7) % WORDS.length] ?? "");
     model = learn(model, text, typeAs({ slow: { th: 2 } }, text, random));
   }
-  await store(page, "model", model);
+  return model;
+}
+
+test("adapt takes turns: training, ordinary text, training", async ({ page }) => {
+  await store(page, "model", slowAtTh());
   await open(page, { mode: "adapt", count: 10 });
   await expect(about(page).locator(".app-target").first()).toHaveText("th");
   // A new text on the same turn.
@@ -465,6 +470,9 @@ test("mashed keys are shown but teach nothing", async ({ page }) => {
 });
 
 test("data goes out to a file, is erased after a second ask, and comes back", async ({ page }) => {
+  const weeks = [{ when: 1_700_000_000_000, over: { th: 142 } }];
+  await store(page, "weeks", weeks);
+  await store(page, "model", slowAtTh());
   await open(page);
   await run(page);
   const action = async (wish: string) => {
@@ -477,6 +485,13 @@ test("data goes out to a file, is erased after a second ask, and comes back", as
   const file = await (await downloading).path();
   const saved = JSON.parse(await readFile(file, "utf8"));
   expect(saved.history).toHaveLength(1);
+  // The run was the first in years, so its week is noted after the old one.
+  const noted = () => page.evaluate(() => JSON.parse(localStorage.getItem("fettle:weeks") ?? ""));
+  expect(saved.weeks).toEqual([
+    ...weeks,
+    { when: expect.any(Number), over: { th: expect.any(Number) } },
+  ]);
+  expect(await noted()).toEqual(saved.weeks);
 
   await action("erase");
   const runs = () =>
@@ -485,12 +500,14 @@ test("data goes out to a file, is erased after a second ask, and comes back", as
   await page.keyboard.press("Enter");
   await expect(page.locator(".app-notice")).toContainText("erased");
   expect(await runs()).toBe(0);
+  expect(await noted()).toEqual([]);
 
   const choosing = page.waitForEvent("filechooser");
   await action("import");
   await (await choosing).setFiles(file);
   await expect(page.locator(".app-notice")).toContainText("Imported 1 run,");
   expect(await runs()).toBe(1);
+  expect(await noted()).toEqual(saved.weeks);
 
   const again = page.waitForEvent("filechooser");
   await action("import");

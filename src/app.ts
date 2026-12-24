@@ -15,7 +15,7 @@ import {
   rank,
   stillLearning,
 } from "./core/weakness.ts";
-import { noteWeek, parseWeeks } from "./core/weeks.ts";
+import { mergeWeeks, noteWeek, parseWeeks } from "./core/weeks.ts";
 import { loadWords } from "./data/library.ts";
 import { FALLBACK, libraryFor } from "./library.ts";
 import { exportProfile, importProfile, keepRun, mergeHistory, parseHistory } from "./profile.ts";
@@ -100,7 +100,7 @@ export function startApp(root: HTMLElement): void {
   const model = createSavedStore("fettle:model", parseModel, mergeModel);
   const history = createSavedStore("fettle:history", parseHistory, mergeHistory);
   const custom = createSavedStore("fettle:custom", parseCustom);
-  const weeks = createSavedStore("fettle:weeks", parseWeeks);
+  const weeks = createSavedStore("fettle:weeks", parseWeeks, mergeWeeks);
 
   let screen: Screen = "test";
   let source: Source = FROM_SETTINGS;
@@ -111,6 +111,8 @@ export function startApp(root: HTMLElement): void {
   let coming: Round | undefined;
   /** Where the passage after the current one starts, in a text of the typist's own. */
   let nextPlace = 0;
+  /** Counts what the typist does, so that a page that loads late can tell it is no longer wanted. */
+  let steps = 0;
   /** Set while the menu is open and a change has made the text out of date. */
   let stale = false;
 
@@ -123,6 +125,7 @@ export function startApp(root: HTMLElement): void {
     onStart: () => root.classList.add("app--typing"),
     onFinish: finish,
     onKey(pressed, correct) {
+      steps++;
       root.classList.add("app--typing");
       playKey(settings.get().sound, pressed, correct);
       if (settings.get().keyboard) keyboard.press(pressed, correct);
@@ -237,6 +240,7 @@ export function startApp(root: HTMLElement): void {
   // ── Screens ────────────────────────────────────────────────────────────────
 
   function show(next: Screen, el: HTMLElement): void {
+    steps++;
     screen = next;
     root.dataset.screen = next;
     root.classList.remove("app--typing");
@@ -555,11 +559,10 @@ export function startApp(root: HTMLElement): void {
 
   /** Loaded when it is first asked for: nobody who only types should wait for it. */
   async function showStatistics(): Promise<void> {
-    const from = screen;
+    const mine = ++steps;
     try {
       const { createStatistics } = await import("./ui/statistics/statistics.ts");
-      // Typing goes first: whoever moved on while it loaded is not pulled back.
-      if (screen !== from || root.classList.contains("app--typing")) return;
+      if (mine !== steps || menu.isOpen) return;
       show(
         "statistics",
         createStatistics({
@@ -570,7 +573,7 @@ export function startApp(root: HTMLElement): void {
         }),
       );
     } catch {
-      say("The statistics could not be loaded. Reload the page to try again.");
+      if (mine === steps) say("The statistics could not be loaded. Reload the page to try again.");
     }
   }
 

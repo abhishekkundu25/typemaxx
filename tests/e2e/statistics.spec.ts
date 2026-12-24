@@ -36,7 +36,7 @@ const boxOf = async (page: Page) => {
 test("it says how fast you are and were, and opens on the last three months", async ({ page }) => {
   await open(page);
   await expect(page.locator("h1")).toHaveText(
-    /^You type 8\d words a minute\. In March it was 5\d\. $/,
+    /^You type 8\d words a minute\. In April it was 5\d\. $/,
   );
   await expect(title(page)).toHaveText("25 September to 24 December");
   await expect(lead(page)).toContainText("compared with the 91 days before");
@@ -220,6 +220,166 @@ test("ten thousand runs open and move without a wait", async ({ page }) => {
   await expect(title(page)).toHaveText("25 September to 24 December");
   await button(page, "all").click();
   await expect(page.locator(".statistics-list h2")).toHaveText(/^\d{4} runs$/);
+  await button(page, /^practised/).click();
+  await button(page, "month").click();
+  await page.keyboard.press("ArrowLeft");
+  await expect(title(page)).toHaveText("26 October to 24 November");
+});
+
+const made = (when: number, label = "time 30, english", seconds = 30, wpm = 70): RunRecord =>
+  ({
+    when,
+    label,
+    wpm,
+    raw: wpm,
+    accuracy: 0.95,
+    consistency: 0.8,
+    duration: seconds * 1000,
+  }) as RunRecord;
+const DAY = 86_400_000;
+const week = (page: Page) => button(page, "week").click();
+
+test("a run dated in the future is left out, however far away it is", async ({ page }) => {
+  const past = Array.from({ length: 12 }, (_, i) => made(NOW - (20 - i) * DAY));
+  await open(page, [...past, made(NOW + 400 * DAY), made(8e15), made(1e16)]);
+  await expect(title(page)).toHaveText("4 to 24 December");
+  await button(page, /^practised/).click();
+  await expect(page.locator(".statistics-list h2")).toHaveText("12 runs");
+  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem("fettle:history") ?? ""));
+  expect(kept).toHaveLength(15);
+});
+
+test("two earlier runs are too few to compare with, in words and on the line", async ({ page }) => {
+  const runs = [40, 12, 11].map((d) => made(NOW - d * DAY));
+  await open(
+    page,
+    [...runs, ...Array.from({ length: 12 }, (_, i) => made(NOW - i * 3.6e6))].sort(
+      (a, b) => a.when - b.when,
+    ),
+  );
+  await week(page);
+  await expect(page.locator(".statistics-change").first()).toHaveText("too few before to compare");
+  await expect(page.locator(".statistics-level").last()).toBeVisible();
+  await expect(page.locator(".statistics-level-was")).toBeHidden();
+});
+
+test("closer up, the keys step through the runs that are in view", async ({ page }) => {
+  await open(page);
+  await button(page, "month").click();
+  await page.keyboard.press("ArrowLeft");
+  await button(page, "look closer").click();
+  await expect(button(page, "whole line")).toBeVisible();
+  await page.waitForTimeout(500); // The line moves there.
+  await plot(page).focus();
+  for (const [key, month] of [
+    ["End", "November"],
+    ["ArrowLeft", "November"],
+    ["Home", "October"],
+  ]) {
+    await page.keyboard.press(key ?? "");
+    await expect(title(page)).toContainText(month ?? "");
+    await expect(page.locator(".statistics-mark i")).toBeVisible();
+  }
+});
+
+test("what the line says aloud follows the metric and the stretch", async ({ page }) => {
+  await open(page);
+  const said = () => plot(page).getAttribute("aria-valuetext");
+  expect(await said()).toContain("25 September to 24 December");
+  await plot(page).focus();
+  await page.keyboard.press("End");
+  await page.keyboard.press("Tab");
+  await button(page, "month").click();
+  expect(await said()).toContain("25 November to 24 December");
+  await button(page, /^practised/).click();
+  expect(await said()).not.toContain("other kinds");
+});
+
+test("moving the stretch takes the mark of the run under the pointer away", async ({ page }) => {
+  await open(page);
+  await button(page, "month").click();
+  const { x, y, width, height } = await boxOf(page);
+  await page.mouse.move(x + width * 0.85, y + height * 0.4);
+  await expect(page.locator(".statistics-mark i")).toBeVisible();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.locator(".statistics-mark")).toHaveAttribute("hidden", "");
+});
+
+test("while practice is shown every kind counts, and says so", async ({ page }) => {
+  await open(page);
+  await button(page, "quote medium").click();
+  await button(page, /^practised/).click();
+  await expect(button(page, "quote medium")).toHaveAttribute("aria-pressed", "false");
+  await page.locator(".statistics-list tr", { hasText: "drill" }).first().hover();
+  await expect(lead(page)).toContainText("drill");
+  await expect(lead(page)).not.toContainText("not counted");
+  await button(page, "quote medium").click();
+  await expect(lead(page)).toContainText("of quote medium and");
+});
+
+test("the way back is named after where it leads", async ({ page }) => {
+  const runs = [
+    made(NOW - 5e6),
+    made(NOW - 4e6),
+    made(NOW - 3e6, "drill"),
+    made(NOW - 2e6, "drill"),
+  ];
+  await open(page, runs);
+  await page.locator(".statistics-kind", { hasText: "drill" }).click();
+  await expect(button(page, "back to plain runs")).toHaveCount(0);
+  await button(page, "all kinds").click();
+  await expect(page.locator(".statistics-list h2")).toHaveText("4 runs");
+});
+
+test("no comparison is promised that can not come", async ({ page }) => {
+  const early = [270, 269].map((d) => made(NOW - d * DAY));
+  await open(page, [...early, ...Array.from({ length: 20 }, (_, i) => made(NOW - (20 - i) * DAY))]);
+  await expect(page.locator(".statistics-note").first()).toHaveText(
+    /^The average of your latest runs of [^.]+\.$/,
+  );
+});
+
+test("without a value there is no average to draw", async ({ page }) => {
+  await open(
+    page,
+    Array.from({ length: 14 }, (_, i) => made(NOW - (14 - i) * DAY)),
+  );
+  const rule = () =>
+    page
+      .locator("td.statistics-strip div")
+      .first()
+      .evaluate((el) => getComputedStyle(el, "::before").display);
+  expect(await rule()).not.toBe("none");
+  await button(page, /^word starts/).click();
+  expect(await rule()).toBe("none");
+});
+
+test("a page that loads late does not take a run away, nor come back uninvited", async ({
+  page,
+}) => {
+  let letIn = () => {};
+  await page.route(/ui\/statistics\/statistics\.ts/, async (route) => {
+    await new Promise<void>((done) => {
+      letIn = done;
+    });
+    await route.continue();
+  });
+  await page.goto("/");
+  await expect(page.locator(".stage-line").first()).toBeVisible();
+  await button(page, "statistics").click();
+  const text = (await page.locator("#stage-text").textContent()) ?? "";
+  await page.keyboard.type(text.slice(0, 8), { delay: 10 });
+  await page.mouse.move(300, 300);
+  await page.mouse.move(340, 330, { steps: 3 });
+  const typed = await page.locator(".stage-ok").count();
+  expect(typed).toBeGreaterThan(4);
+  letIn();
+  await page.waitForTimeout(700);
+  await expect(page.locator("#app")).toHaveAttribute("data-screen", "test");
+  await expect(page.locator(".stage-ok")).toHaveCount(typed);
+  // Asked for again, it is there.
+  await button(page, "statistics").click();
+  await expect(page.locator("#app")).toHaveAttribute("data-screen", "statistics");
 });
 
 // The page is light on a phone: nothing spills, whatever is shown.

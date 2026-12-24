@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { WORDS } from "./text.fixture.ts";
 import { seeded, typeAs } from "./weakness.fixture.ts";
 import { EMPTY_MODEL, learn, pinpoint, rank } from "./weakness.ts";
-import { noteWeek, parseWeeks } from "./weeks.ts";
+import { mergeWeeks, noteWeek, parseWeeks } from "./weeks.ts";
 
 const DAY = 86_400_000;
 function learned(slow: Readonly<Record<string, number>>, model = EMPTY_MODEL, runs = 30) {
@@ -35,6 +35,25 @@ test("weak spots are noted once a week, and followed after they are cured", () =
 test("without a weak spot there is nothing to note", () => {
   const none: never[] = [];
   expect(noteWeek(none, rank(EMPTY_MODEL), 0)).toBe(none);
+});
+
+test("a clock that was once set too far ahead does not stop the notes", () => {
+  const ranked = rank(learned({ th: 2.4 }));
+  const ahead = noteWeek([], ranked, 2000 * DAY);
+  const back = noteWeek(ahead, ranked, 100 * DAY);
+  expect(back).toHaveLength(2);
+  expect(noteWeek(back, ranked, 103 * DAY)).toBe(back);
+  expect(noteWeek(back, ranked, 107 * DAY)).toHaveLength(3);
+});
+
+test("a new week is added to what a later version stored, whatever it looks like", () => {
+  const stored = [{ when: 1, over: { th: 5, tion: 9 }, mood: "calm" }, { from: "the future" }];
+  const read = parseWeeks(stored);
+  const next = [...read, { when: 8 * DAY, over: { th: 4 } }];
+  expect(mergeWeeks(stored, read, next)).toEqual([...stored, next.at(-1)]);
+  const imported = [{ when: 2, over: {} }];
+  expect(mergeWeeks(stored, read, imported)).toBe(imported);
+  expect(mergeWeeks(stored, read, [])).toEqual([]);
 });
 
 test("a year of it is small, and ten years are the limit", () => {

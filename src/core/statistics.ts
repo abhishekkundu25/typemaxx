@@ -45,10 +45,11 @@ export interface Span {
 }
 
 export const midnight = (at: number): number => new Date(at).setHours(0, 0, 0, 0);
-/** By the calendar, so a day with a clock change is still one day. */
+/** The start of the day so many days later, by the calendar. */
 export function addDays(at: number, days: number): number {
   const date = new Date(at);
-  return date.setDate(date.getDate() + days);
+  // Back to midnight: where the clocks change at midnight, one day of the year begins at one.
+  return midnight(date.setDate(date.getDate() + days));
 }
 export const daysIn = ({ from, to }: Span): number => Math.round((to - from) / DAY);
 export const within = ({ from, to }: Span, at: number): boolean => at >= from && at < to;
@@ -103,13 +104,15 @@ const LINE_POINTS = 500;
 
 /** In median distances from the median. A year of getting faster stays well inside. */
 const ODD = 6;
+/** The least such distance, as a share of the median: where all runs are alike there is none. */
+const LEAST_SPREAD = 0.02;
 
 /** A run typed by a cat, or by a script, is a dot like any other but may not bend the line. */
 export function tame(marks: readonly Mark[]): readonly Mark[] {
   if (marks.length === 0) return marks;
   const middle = median(marks.map((m) => m.value));
-  const reach = ODD * median(marks.map((m) => Math.abs(m.value - middle)));
-  if (reach === 0) return marks;
+  const spread = median(marks.map((m) => Math.abs(m.value - middle)));
+  const reach = ODD * Math.max(spread, middle * LEAST_SPREAD);
   const limit = (value: number): number =>
     Math.min(middle + reach, Math.max(middle - reach, value));
   return marks.map((m) => ({ at: m.at, value: limit(m.value) }));
@@ -158,14 +161,20 @@ export function lineThrough(
 
 // ── Then and now ─────────────────────────────────────────────────────────────
 
+/** An average, and the middle of the time it was typed in. */
+export interface Average {
+  readonly wpm: number;
+  readonly at: number;
+}
+
 export interface ThenAndNow {
   /** The label both speeds are about: runs of different kinds are not comparable. */
   readonly kind: string;
-  readonly now: number;
+  readonly now: Average;
   /** When the latest of these runs was. */
-  readonly nowAt: number;
+  readonly last: number;
   /** Undefined when there is too little to compare. */
-  readonly began?: { readonly wpm: number; readonly at: number };
+  readonly began?: Average;
   /** Days each of the two is the average of. */
   readonly days: number;
 }
@@ -195,13 +204,16 @@ export function thenAndNow(runs: readonly RunRecord[], now: number): ThenAndNow 
   const days = Math.min(SIX_WEEKS, (last.when - first.when) / DAY / 2);
   const early = same.filter((r) => r.when < first.when + days * DAY);
   const late = same.filter((r) => r.when > last.when - days * DAY);
-  const speeds = (list: readonly RunRecord[]) => mean(list.map((r) => r.wpm));
+  const average = (list: readonly RunRecord[]): Average => ({
+    wpm: mean(list.map((r) => r.wpm)),
+    at: median(list.map((r) => r.when)),
+  });
   const fair = days >= 7 && early.length >= ENOUGH_RUNS && late.length >= ENOUGH_RUNS;
   return {
     kind,
-    now: speeds(fair ? late : same.slice(-10)),
-    nowAt: last.when,
-    ...(fair && { began: { wpm: speeds(early), at: first.when } }),
-    days: Math.round(days),
+    now: average(fair ? late : same.slice(-10)),
+    last: last.when,
+    ...(fair && { began: average(early) }),
+    days: Math.floor(days),
   };
 }

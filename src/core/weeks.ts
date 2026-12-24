@@ -1,3 +1,4 @@
+import { mergeGrown } from "./merge.ts";
 import type { WeakSpot } from "./types.ts";
 import { pinpoint } from "./weakness.ts";
 
@@ -25,7 +26,8 @@ export function noteWeek(
   ranked: readonly WeakSpot[],
   now: number,
 ): readonly Week[] {
-  const last = weeks.at(-1);
+  // A clock that was once too far ahead must not stop the notes until then.
+  const last = weeks.findLast((week) => week.when <= now);
   if (last && now - last.when < WEEK) return weeks;
   const names = new Set([
     ...pinpoint(ranked, MOST_NEW).map((s) => s.gram as string),
@@ -38,6 +40,8 @@ export function noteWeek(
   if (over.length === 0) return weeks;
   return [...weeks, { when: now, over: Object.fromEntries(over) }].slice(-KEPT);
 }
+
+export const mergeWeeks = mergeGrown<Week>(KEPT);
 
 /** Storage and import boundary: broken weeks and numbers are dropped, the rest are kept in order. */
 export function parseWeeks(raw: unknown): readonly Week[] {

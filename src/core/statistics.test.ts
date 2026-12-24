@@ -72,7 +72,7 @@ test("a stretch stays inside the history, and is compared only with one as long"
 test("the line follows the level, and stops at a break", () => {
   const marks = [
     ...daily(20, () => 70),
-    ...daily(20, () => 80).map((r) => run(addDays(r.when, 30), 80)),
+    ...daily(20, () => 80).map((_, i) => run(at(31 + i), 80)),
   ].map((r) => ({ at: r.when, value: r.wpm }));
   const breaks = breaksOf(daysOf(marks.map((m) => run(m.at, m.value))), midnight(at(51)));
   const line = lineThrough(marks, breaks);
@@ -97,6 +97,9 @@ test("one run at five hundred words a minute does not bend the line, and progres
   expect(levelThrough(odd)(last)).toBeGreaterThan(before + 50);
   const alike = daily(20, () => 70).map((r) => ({ at: r.when, value: r.wpm }));
   expect(tame(alike)).toEqual(alike);
+  // Where all runs are the same there is no spread to measure the odd one by.
+  const spoilt = [...alike, { at: at(20) + 1, value: 500 }];
+  expect(levelThrough(tame(spoilt))(at(20))).toBeLessThan(75);
   expect(tame([])).toEqual([]);
 });
 
@@ -107,8 +110,33 @@ test("then and now are two averages of the same kind of run", () => {
   const answer = thenAndNow(both, at(101));
   expect(answer?.kind).toBe("time 30, english");
   expect(answer?.began?.wpm).toBe(60);
-  expect(answer?.now).toBe(80);
+  expect(answer?.now.wpm).toBe(80);
   expect(answer?.days).toBe(42);
+});
+
+test("the month that is named is the one the average was typed in", () => {
+  const march = run(new Date(2026, 2, 31, 12).getTime(), 40);
+  const april = [2, 5, 9, 12].map((day) => run(new Date(2026, 3, day, 12).getTime(), 90));
+  const late = [1, 5, 9, 15, 20].map((day) => run(new Date(2026, 11, day, 12).getTime(), 100));
+  const answer = thenAndNow([march, ...april, ...late], new Date(2026, 11, 24).getTime());
+  expect(answer?.began?.wpm).toBe(80);
+  expect(new Date(answer?.began?.at ?? 0).getMonth()).toBe(3);
+});
+
+test("days begin at midnight again after a clock change at midnight", () => {
+  // Havana, 8 March 2026: that day begins at 01:00.
+  const zone = process.env.TZ;
+  process.env.TZ = "America/Havana";
+  try {
+    const first = midnight(new Date(2026, 2, 8, 15).getTime());
+    expect(new Date(first).getHours()).toBe(1);
+    expect(addDays(first, 1)).toBe(new Date(2026, 2, 9).getTime());
+    expect(addDays(first, 30)).toBe(midnight(new Date(2026, 3, 7, 9).getTime()));
+    expect(addDays(addDays(first, 1), -1)).toBe(first);
+  } finally {
+    if (zone === undefined) delete process.env.TZ;
+    else process.env.TZ = zone;
+  }
 });
 
 test("a short or thin history has a now and nothing to compare it with", () => {
@@ -119,7 +147,7 @@ test("a short or thin history has a now and nothing to compare it with", () => {
       daily(3, () => 66),
       at(4),
     ),
-  ).toMatchObject({ now: 66 });
+  ).toMatchObject({ now: { wpm: 66 } });
   expect(
     thenAndNow(
       daily(10, () => 66),
@@ -132,17 +160,17 @@ test("a short or thin history has a now and nothing to compare it with", () => {
     at(22),
   );
   expect(three?.began?.wpm).toBe(50);
-  expect(three?.now).toBe(60);
+  expect(three?.now.wpm).toBe(60);
 });
 
 test("the kind is the one of today, not the one of last year", () => {
   const old = daily(60, () => 50, "words 25, english");
-  const recent = daily(30, () => 70).map((r) => ({ ...r, when: addDays(r.when, 200) }));
+  const recent = daily(30, () => 70).map((r) => ({ ...r, when: r.when + 200 * 86_400_000 }));
   expect(thenAndNow([...old, ...recent], at(232))?.kind).toBe("time 30, english");
 });
 
 test("nine months of a made-up typist climb", () => {
   const now = new Date(2026, 11, 24, 21).getTime();
   const answer = thenAndNow(sampleRuns(now), now);
-  expect(answer?.now).toBeGreaterThan((answer?.began?.wpm ?? 99) + 20);
+  expect(answer?.now.wpm).toBeGreaterThan((answer?.began?.wpm ?? 99) + 20);
 });

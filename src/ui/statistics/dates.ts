@@ -32,7 +32,8 @@ export const monthWords = (at: number, now: number): string =>
   format({ month: "long", ...(yearOf(at) !== yearOf(now) && { year: "numeric" }) }).format(at);
 
 export function durationWords(minutes: number): string {
-  if (minutes > 0 && minutes < 1) return `${Math.round(minutes * 60)} s`;
+  const seconds = Math.round(minutes * 60);
+  if (minutes > 0 && seconds < 60) return `${Math.max(1, seconds)} s`;
   const whole = Math.round(minutes);
   if (whole < 60) return `${whole} min`;
   return `${Math.floor(whole / 60)} h${whole % 60 ? ` ${whole % 60} min` : ""}`;
@@ -47,7 +48,8 @@ export interface DateTick {
 export function dateTicks({ from, to }: Span, apart: number): readonly DateTick[] {
   const ticks: DateTick[] = [];
   const add = (at: number, text: string): void => {
-    if (at >= from && at <= to) ticks.push({ at, text });
+    // An hour the clocks skip is the same moment as the next.
+    if (at >= from && at <= to && at !== ticks.at(-1)?.at) ticks.push({ at, text });
   };
   const hours = [1, 3, 6, 12].find((n) => n * HOUR >= apart);
   const days = [1, 2, 7, 14].find((n) => n * DAY >= apart);
