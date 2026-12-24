@@ -51,6 +51,8 @@ On the weak spots screen, pick any combination to drill only that.
 
 ![The statistics page: speed over nine months, with the last three picked](docs/images/statistics.png)
 
+**To read:** `about` at the bottom of the page says what this is, and five pages go with it: [slow letter pairs](https://typemaxx.com/learn/slow-letter-pairs/), [reading ahead](https://typemaxx.com/learn/reading-ahead/), [creamy sounds](https://typemaxx.com/learn/creamy-keyboard-sounds/), [how to type faster](https://typemaxx.com/learn/how-to-type-faster/) and [a comparison with Monkeytype and Keybr](https://typemaxx.com/learn/monkeytype-keybr-comparison/). A link such as `https://typemaxx.com/?mode=ahead` opens a mode.
+
 ## How it learns
 
 After each run, typemaxx looks at every letter, pair and triple you typed (a *gram*) and updates two numbers: how often you miss it and how long it takes you.

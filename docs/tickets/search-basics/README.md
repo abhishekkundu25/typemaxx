@@ -14,3 +14,24 @@ Spec: [search basics](../../specs/search-basics.md).
 ## Waves
 
 01 to 03 were built in one piece, before this list was written: they share the page frame, and splitting them would have cost more than it saved. 04 and 05 ran at the same time, on separate files. Then 06.
+
+## Departures from the plan
+
+- **All.** The spec and these tickets were written after 01 to 03 were built. They were then used to look for what was missing, which gave 04, 05 and half of 06.
+- **01.** Going back to the top on the first key waits for the next frame. Asking for the scroll position at once cost up to 4 ms on that key.
+- **01.** Tests and drives that looked for the only `h1` of the page had to name the screen's own.
+- **04.** The first draft left out that Keybr accounts keep a history too, that Monkeytype makes a text from missed words, and that both have code lists. It said the sound was "recorded key by key", which it was not.
+- **05.** All drives together failed once while other work loaded the machine. The output was cut off, so the reason is not known. Nine runs after that passed.
+
+## Validation at close
+
+| Check | Result |
+|---|---|
+| Typecheck, lint | clean |
+| Unit tests | 441 passed, also in UTC |
+| Browser tests | 210 passed |
+| Drives | all eight pass |
+| First load, script | 40.72 KB, was 40.04 (limit 45): links into modes, and the split of shared code |
+| First load, styles | 8.04 KB, was 7.62 |
+| Slowest key, two runs | 0.6 and 0.9 ms, main 0.7 and 0.5 (limit 8) |
+| Opening the menu, two runs | 17.3 and 20.8 ms, main 20.0 and 17.1. Over the limit of 16 on both: a known miss, not of this change |
