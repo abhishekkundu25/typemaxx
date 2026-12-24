@@ -19,6 +19,7 @@ import { mergeWeeks, noteWeek, parseWeeks } from "./core/weeks.ts";
 import { loadWords } from "./data/library.ts";
 import { FALLBACK, libraryFor } from "./library.ts";
 import { exportProfile, importProfile, keepRun, mergeHistory, parseHistory } from "./profile.ts";
+import { settingsFromLink } from "./settings/link.ts";
 import {
   DEFAULTS,
   mergeSettings,
@@ -97,6 +98,12 @@ function labelOf(source: Source, s: Settings, text: TestText): string {
 export function startApp(root: HTMLElement): void {
   // The site was called fettle. What earlier visits stored is under that name, so it stays.
   const settings = createSavedStore("fettle:settings", parseSettings, mergeSettings);
+  const asked = settingsFromLink(location.search);
+  if (Object.keys(asked).length > 0) {
+    settings.set({ ...settings.get(), ...asked });
+    // Asked once: a reload later must not undo what was chosen since.
+    window.history.replaceState(null, "", location.pathname + location.hash);
+  }
   const model = createSavedStore("fettle:model", parseModel, mergeModel, onFull);
   const history = createSavedStore("fettle:history", parseHistory, mergeHistory, onFull);
   const custom = createSavedStore("fettle:custom", parseCustom);
@@ -131,7 +138,13 @@ export function startApp(root: HTMLElement): void {
   const notice = h("p", { class: "app-notice", role: "status" });
   const stage = createStage({
     settings,
-    onStart: () => root.classList.add("app--typing"),
+    onStart() {
+      root.classList.add("app--typing");
+      // Whoever read on below the words and types gets them back in view.
+      requestAnimationFrame(() => {
+        if (scrollY > 0) scrollTo(0, 0);
+      });
+    },
     onFinish: finish,
     onKey(pressed, correct) {
       steps++;
@@ -181,6 +194,7 @@ export function startApp(root: HTMLElement): void {
       "footer",
       { class: "app-foot app-chrome" },
       notice,
+      h("a", { class: "app-key app-more-about", href: "#about" }, "about"),
       // A new tab: the results on screen are not kept.
       h("a", { class: "app-key", href: CREDITS, target: "_blank", rel: "noopener" }, "credits"),
     ),

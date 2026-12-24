@@ -96,7 +96,8 @@ async function doctor(url) {
     throw new Error("Chromium is missing: npx playwright install chromium");
   }
   const page = await (await fetch(`${url}/`)).text();
-  if (!page.includes("<title>typemaxx</title>")) throw new Error(`${url} does not serve typemaxx`);
+  if (!/<title>[^<]*typemaxx<\/title>/.test(page))
+    throw new Error(`${url} does not serve typemaxx`);
 }
 
 /** What a drive gets: pages with a clean storage of their own, and a place for its pictures. */

@@ -33,7 +33,9 @@ export default {
     await shot(page, "given-back");
     await page.keyboard.type(text.slice(24), { delay: 15 });
     await expect(app).toHaveAttribute("data-screen", "results");
-    await expect(page.locator("h1")).toContainText("6 letters hidden, and you kept up.");
+    await expect(page.locator(".results-standing")).toContainText(
+      "6 letters hidden, and you kept up.",
+    );
     await expect(page.locator(".results-follows")).toContainText(/^1 of \d+ words came back/);
     await expect(page.locator(".results-stats")).toContainText("starting a word");
     await page.waitForTimeout(450);

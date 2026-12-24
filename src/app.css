@@ -76,7 +76,10 @@ a.app-key {
 }
 /* Its text, not its padding, ends at the edge. */
 .app-foot .app-key {
-  margin: 0 -0.8em 0 auto;
+  margin-right: -0.8em;
+}
+.app-foot .app-notice {
+  margin-right: auto;
 }
 .app-tools {
   display: flex;
@@ -169,4 +172,61 @@ a.app-key {
 }
 .app--typing {
   cursor: none;
+}
+
+/* ── Below the first screen: what this is, for whoever scrolls and for search engines ── */
+
+.about {
+  box-sizing: border-box;
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: var(--s7) var(--gutter);
+  transition: opacity var(--calm) var(--out);
+}
+.app--typing ~ .about {
+  opacity: 0;
+  pointer-events: none;
+}
+/* The other screens have words of their own, and while somebody types there are only the words. */
+#app[data-screen]:not([data-screen="test"]) ~ .about {
+  display: none;
+}
+.about h1 {
+  max-width: 40rem;
+  font-size: clamp(1.75rem, 4vw, 3rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.about p {
+  max-width: 40rem;
+  margin-top: var(--s4);
+  color: var(--sub);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.about b {
+  color: var(--text);
+  font-weight: 600;
+}
+.about h2 {
+  margin-top: var(--s6);
+  font-size: var(--fs-l);
+  font-weight: 600;
+}
+.about ul {
+  margin-top: var(--s2);
+}
+.about a {
+  display: inline-block;
+  padding-block: 0.45rem;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--sub);
+  text-underline-offset: 0.25em;
+}
+.about a:hover {
+  text-decoration-color: currentColor;
 }

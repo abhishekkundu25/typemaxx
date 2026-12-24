@@ -10,7 +10,7 @@ The default theme, Quench, is hot metal going into cold water: deep teal ground,
 
 ## Voice of the page
 
-- **Typing is the page.** On the test screen there are the words, a one-line summary of the current test above them, and the key hints at the bottom. From the first key until the end or a mouse move, everything but the words, caret and live numbers fades out.
+- **Typing is the page.** The first screen belongs to it, and what the site is stands below, out of sight until somebody scrolls. On the test screen there are the words, a one-line summary of the current test above them, and the key hints at the bottom. From the first key until the end or a mouse move, everything but the words, caret and live numbers fades out.
 - **Keyboard first.** Every action has a key, and the key is shown where the action is. A mouse needs one click for everything that is done often: start over and new words sit right under the words, the modes in the top bar, the menu at its end, and what comes next on the results stays in view. These buttons have a quiet fill, are at least 2.5rem high and fade with the rest while typing.
 - **Large type does the work.** Hierarchy comes from size and from `--text` against `--sub`, in two weights (400 and 600). No boxes around things that spacing already groups. No card grids, badges, gradients, glows, glass or drop shadows; the menu is the only floating surface.
 - **Sentence case or lower case, plain verbs.** Labels are what the thing is: "accuracy", "weak spots", "practise these". No tracked-out capitals, no eyebrow labels, no decorative icons, no emoji, no exclamation marks.

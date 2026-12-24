@@ -35,7 +35,7 @@ const boxOf = async (page: Page) => {
 
 test("it says how fast you are and were, and opens on the last three months", async ({ page }) => {
   await open(page);
-  await expect(page.locator("h1")).toHaveText(
+  await expect(page.locator(".statistics h1")).toHaveText(
     /^You type 8\d words a minute\. In April it was 5\d\. $/,
   );
   await expect(title(page)).toHaveText("25 September to 24 December");
@@ -187,7 +187,7 @@ test("the list grows, and sorts the best first", async ({ page }) => {
 
 test("a newcomer gets dots, a sentence and no invented trend", async ({ page }) => {
   await open(page, RUNS.slice(-4));
-  await expect(page.locator("h1")).toHaveText(/^You type \d+ words a minute\. $/);
+  await expect(page.locator(".statistics h1")).toHaveText(/^You type \d+ words a minute\. $/);
   await expect(lead(page)).toContainText("4 runs so far");
   await expect(page.locator(".statistics-controls")).toHaveCount(0);
   await expect(page.locator(".statistics-line").first()).toHaveAttribute("d", "");
@@ -195,7 +195,7 @@ test("a newcomer gets dots, a sentence and no invented trend", async ({ page }) 
 
 test("without a run there is a way to make one", async ({ page }) => {
   await open(page, []);
-  await expect(page.locator("h1")).toHaveText("Nothing here yet");
+  await expect(page.locator(".statistics h1")).toHaveText("Nothing here yet");
   await button(page, "start typing").click();
   await expect(page.locator("#app")).toHaveAttribute("data-screen", "test");
 });

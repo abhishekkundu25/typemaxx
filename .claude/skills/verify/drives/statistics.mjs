@@ -27,7 +27,7 @@ export default {
     await page.keyboard.press("End");
     await expect(lead).toContainText(`${Math.round(stored.at(-1).wpm)} wpm`);
     await expect(lead).toContainText("words 10, english");
-    await page.locator("h1").click();
+    await page.locator(".statistics h1").click();
     await page.waitForTimeout(1000); // The line draws itself in.
     await shot(page, "three-months");
 
