@@ -5,7 +5,7 @@ export const PEEK_MS = 1000;
 
 const FEWEST = 1;
 const MOST = 8;
-const START = 2;
+const START = 3;
 
 /** A run this clean hides one letter more. */
 const CLEAN = { accuracy: 0.95, peeked: 0.1 };

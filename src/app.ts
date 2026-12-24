@@ -332,7 +332,8 @@ export function startApp(root: HTMLElement): void {
   }
 
   /** What the typist should know or do with a text that trains no grams. */
-  function purposeOf({ pace, note }: TestText, mode: Settings["mode"]): string | undefined {
+  function purposeOf({ pace, note, hidden }: TestText, mode: Settings["mode"]): string | undefined {
+    if (hidden !== undefined) return "read ahead: the underlined letters vanish as you type";
     if (pace !== undefined) {
       const attempt =
         round.turn === "focus" && round.attempt > 1 ? `, try ${round.attempt} of 3` : "";

@@ -5,15 +5,21 @@ export default {
     const page = await open("/", { storage: { settings: { theme: "quench" } } });
     const app = page.locator("#app");
     const about = page.locator(".app-about");
-    const hidden = page.locator("[data-veiled]");
+    const hidden = page.locator('[data-veil="hidden"]');
     const wish = async (name) => {
       await page.keyboard.press("Escape");
       await page.keyboard.type(name);
       await page.keyboard.press("Enter");
       await page.keyboard.press("Escape");
     };
-    await wish("ahead");
-    await expect(about).toContainText("2 letters hidden, auto");
+    // By mouse, as someone does who sees it in the menu, and before any key.
+    await page.keyboard.press("Escape");
+    await page.locator('[data-row="mode"]').getByText("ahead", { exact: true }).click();
+    await expect(page.locator('[data-veil="shown"]')).toHaveCount(3);
+    await expect(about).toContainText("3 letters hidden, auto");
+    await page.waitForTimeout(400);
+    await shot(page, "chosen");
+    await page.keyboard.press("Escape");
     await wish("hidden 6");
     await expect(about).toContainText("6 letters hidden");
 

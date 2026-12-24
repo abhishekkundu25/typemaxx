@@ -367,48 +367,56 @@ test("pause ignores keys and sends a run back to its start", async ({ page }) =>
   expect((await state(page)).starts).toBe(2);
 });
 
-const veiled = (page: Page) => page.locator("[data-veiled]");
+const veiled = (page: Page) => page.locator('[data-veil="hidden"]');
+/** Marked and still readable. */
+const marked = (page: Page) => page.locator('[data-veil="shown"]');
 
-test("letters hide ahead of the caret, over words and lines, and only once it runs", async ({
+test("the letters to come are marked before the first key, and hidden from it on", async ({
   page,
 }) => {
   await open(page, "hidden=4");
-  await expect(veiled(page)).toHaveCount(0);
+  await expect(marked(page)).toHaveText([..."peop"]);
+  await expect(marked(page).first()).not.toHaveCSS("color", "rgba(0, 0, 0, 0)");
+  await expect(marked(page).first()).not.toHaveCSS("text-decoration-color", "rgba(0, 0, 0, 0)");
   await page.keyboard.type("p");
+  await expect(marked(page)).toHaveCount(0);
   await expect(veiled(page)).toHaveText([..."eopl"]);
   await expect(veiled(page).first()).toHaveCSS("color", "rgba(0, 0, 0, 0)");
   await page.keyboard.type("eop");
-  // The separator counts, and has nothing to hide.
-  await expect(veiled(page)).toHaveText([..."leo"]);
+  // Spaces do not count.
+  await expect(veiled(page)).toHaveText([..."leof"]);
   await expect(page.locator(".stage-ok").last()).not.toHaveCSS("color", "rgba(0, 0, 0, 0)");
   const line = (await page.locator(".stage-line").first().textContent())?.trim() ?? "";
   await page.keyboard.type(line.slice(4));
   const second = (await page.locator(".stage-line").nth(1).textContent()) ?? "";
-  await expect(veiled(page)).toHaveText([...second.slice(0, 3)]);
+  await expect(veiled(page)).toHaveText([...second.replaceAll(" ", "").slice(0, 4)]);
 });
 
-test("a miss brings the word back until it is left", async ({ page }) => {
+test("a miss shows the letters until the word is left", async ({ page }) => {
   await open(page, "hidden=8");
   await page.keyboard.type("pe");
-  await expect(veiled(page)).toHaveText([..."opleoft"]);
+  await expect(veiled(page)).toHaveText([..."opleofte"]);
   await page.keyboard.type("x");
   await expect(veiled(page)).toHaveCount(0);
+  await expect(marked(page)).toHaveCount(8);
   await page.keyboard.press("Backspace");
   await page.keyboard.type("opl");
   await expect(veiled(page)).toHaveCount(0);
   await page.keyboard.type("e o");
-  await expect(veiled(page)).toHaveText([..."ftenthi"]);
+  await expect(veiled(page)).toHaveText([..."ftenthin"]);
 });
 
-test("a wait brings the word back, and a pause everything", async ({ page }) => {
+test("a wait shows the letters, and a pause goes back to the start", async ({ page }) => {
   await open(page, "hidden=3");
   await page.keyboard.type("pe");
   await expect(veiled(page)).toHaveCount(3);
   await expect(veiled(page)).toHaveCount(0, { timeout: 3000 });
+  await expect(marked(page)).toHaveText([..."opl"]);
   await page.keyboard.type("ople o");
   await expect(veiled(page)).toHaveText([..."fte"]);
   await page.evaluate(() => window.harness.stage.setPaused(true));
   await expect(veiled(page)).toHaveCount(0);
+  await expect(marked(page)).toHaveText([..."peo"]);
 });
 
 test("letters a text trains are marked until they are typed", async ({ page }) => {

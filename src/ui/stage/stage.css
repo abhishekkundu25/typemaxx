@@ -113,12 +113,16 @@
     color: var(--accent);
   }
 }
-/* Hidden until it is typed. It goes softly and comes back at once. */
-.stage-line [data-veiled] {
+/* The line under them says which letters go, and how long the words are once they have. They go
+   softly and come back at once. */
+.stage-line [data-veil] {
+  text-decoration-color: color-mix(in oklab, var(--accent) 80%, transparent);
+}
+.stage-line [data-veil="hidden"] {
   color: transparent;
 }
-[data-glide="on"] [data-veiled] {
-  transition: color 140ms ease-out;
+[data-glide="on"] [data-veil="hidden"] {
+  transition: color 80ms ease-out;
 }
 .stage-line .stage-bad {
   color: var(--error);

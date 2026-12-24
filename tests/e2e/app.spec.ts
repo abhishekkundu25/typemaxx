@@ -192,22 +192,23 @@ test("ahead hides letters, more of them after a clean run, or as many as are set
   page,
 }) => {
   await open(page, { mode: "ahead", quoteLength: "short" });
-  await expect(about(page)).toContainText("2 letters hidden, auto");
+  await expect(about(page)).toContainText("3 letters hidden, auto");
+  await expect(about(page)).toContainText("the underlined letters vanish as you type");
   const first = await words(page);
   await page.keyboard.type(first.slice(0, 3), { delay: 12 });
-  await expect(page.locator("[data-veiled]").first()).toBeAttached();
+  await expect(page.locator('[data-veil="hidden"]').first()).toBeAttached();
   await page.keyboard.type(first.slice(3), { delay: 12 });
   await expect(screen(page)).toHaveAttribute("data-screen", "results");
   await page.waitForTimeout(450);
   await expect(page.locator(".results-standing")).toContainText(
-    "2 letters hidden, and you kept up.",
+    "3 letters hidden, and you kept up.",
   );
-  await expect(page.locator(".results-label")).toHaveText("ahead short, 2 hidden");
+  await expect(page.locator(".results-label")).toHaveText("ahead short, 3 hidden");
   await expect(page.locator(".results-follows")).toHaveText("No word had to come back.");
   // Mistakes from memory say nothing about the fingers.
   expect(await page.evaluate(() => localStorage.getItem("fettle:model"))).toBeNull();
-  await page.getByRole("button", { name: "next, 3 letters hidden" }).click();
-  await expect(about(page)).toContainText("3 letters hidden, auto");
+  await page.getByRole("button", { name: "next, 4 letters hidden" }).click();
+  await expect(about(page)).toContainText("4 letters hidden, auto");
 
   await wish(page, "hidden 6");
   await page.keyboard.press("Escape");
@@ -216,6 +217,15 @@ test("ahead hides letters, more of them after a clean run, or as many as are set
   await finish(page, 12);
   await page.keyboard.press("Tab");
   await expect(about(page)).toContainText("6 letters hidden");
+});
+
+test("a click on ahead shows at once what it will do", async ({ page }) => {
+  await open(page);
+  await page.keyboard.press("Escape");
+  await page.locator('[data-row="mode"]').getByText("ahead", { exact: true }).click();
+  // With the menu still open, before any key.
+  await expect(page.locator('[data-veil="shown"]')).toHaveCount(3);
+  await expect(about(page)).toContainText("the underlined letters vanish as you type");
 });
 
 test("your own text: chosen, pasted, typed on after a reload, exported and erased", async ({

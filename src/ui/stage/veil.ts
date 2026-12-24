@@ -2,8 +2,9 @@ import { PEEK_MS } from "../../core/ahead.ts";
 import type { Session } from "../../core/session.ts";
 
 /**
- * Hides the letters right after the cursor, so the typist has to have read them already. In a
- * word the typist loses, nothing is hidden until that word is left.
+ * Marks the letters right after the cursor and hides them once the run is under way, so the
+ * typist has to have read them already. In a word the typist loses they show again, still marked,
+ * until that word is left.
  */
 export interface Veil {
   /** After every key, and after the letters have been drawn again. */
@@ -13,27 +14,23 @@ export interface Veil {
 
 export interface VeilOptions {
   readonly session: Session;
-  /** Characters after the cursor, separators included. */
+  /** Letters after the cursor. The spaces between them do not count. */
   readonly hidden: number;
   /** The drawn letter, or undefined when its line is not drawn. */
   readonly letter: (word: number, pos: number) => HTMLElement | undefined;
 }
 
 export function createVeil({ session, hidden, letter }: VeilOptions): Veil {
-  let covered = new Set<HTMLElement>();
+  let marked = new Set<HTMLElement>();
   /** The word the typist lost, if it is the one under the cursor. */
   let lost = -1;
   let waiting = 0;
 
-  const uncover = () => {
-    for (const node of covered) delete node.dataset.veiled;
-    covered = new Set();
-  };
-
-  const cover = () => {
+  const mark = () => {
     const next = new Set<HTMLElement>();
     let { word, pos } = session.cursor;
-    for (let left = word === lost ? 0 : hidden; left > 0 && word < session.words.length; left--) {
+    let left = session.phase === "done" ? 0 : hidden;
+    while (left > 0 && word < session.words.length) {
       if (pos >= (session.words[word]?.length ?? 0)) {
         word++;
         pos = 0;
@@ -42,33 +39,30 @@ export function createVeil({ session, hidden, letter }: VeilOptions): Veil {
       const node = letter(word, pos);
       if (node) next.add(node);
       pos++;
+      left--;
     }
-    for (const node of covered) if (!next.has(node)) delete node.dataset.veiled;
-    for (const node of next) if (!covered.has(node)) node.dataset.veiled = "";
-    covered = next;
-  };
-
-  const giveBack = () => {
-    lost = session.cursor.word;
-    uncover();
+    const state = session.phase === "running" && session.cursor.word !== lost ? "hidden" : "shown";
+    for (const node of marked) if (!next.has(node)) delete node.dataset.veil;
+    for (const node of next) if (node.dataset.veil !== state) node.dataset.veil = state;
+    marked = next;
   };
 
   return {
     follow() {
       clearTimeout(waiting);
-      if (session.phase !== "running") {
-        uncover();
-        return;
-      }
       const last = session.strokes.at(-1);
       if (last?.kind === "char" && last.typed !== last.expected) lost = session.cursor.word;
       else if (session.cursor.word !== lost) lost = -1;
-      cover();
-      waiting = window.setTimeout(giveBack, PEEK_MS);
+      mark();
+      if (session.phase !== "running") return;
+      waiting = window.setTimeout(() => {
+        lost = session.cursor.word;
+        mark();
+      }, PEEK_MS);
     },
     remove() {
       clearTimeout(waiting);
-      uncover();
+      for (const node of marked) delete node.dataset.veil;
     },
   };
 }

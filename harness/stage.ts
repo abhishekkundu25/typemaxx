@@ -10,7 +10,7 @@ import { createStage, type Stage } from "../src/ui/stage/stage.ts";
 /**
  * /harness/stage.html?text=lines&caret=block&glide=off&size=2.5rem
  * text: short | lines | clock | targets | long. seconds: length of the clock text.
- * hidden: letters hidden after the caret.
+ * hidden: letters hidden after the caret, spaces not counted.
  * pace: speed of the marker, in words per minute. Without it there is none.
  */
 const query = new URLSearchParams(location.search);

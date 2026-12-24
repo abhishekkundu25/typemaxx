@@ -14,9 +14,9 @@ const run = (accuracy: number, ahead?: AheadOutcome): RunRecord => ({
   ...(ahead && { ahead }),
 });
 
-test("auto starts at two letters and follows the last run of its kind", () => {
-  expect(nextHidden([])).toBe(2);
-  expect(nextHidden([run(1)])).toBe(2);
+test("auto starts at three letters and follows the last run of its kind", () => {
+  expect(nextHidden([])).toBe(3);
+  expect(nextHidden([run(1)])).toBe(3);
   expect(nextHidden([run(0.97, { hidden: 3, peeked: 0.05 }), run(0.5)])).toBe(4);
   expect(nextHidden([run(0.92, { hidden: 3, peeked: 0.05 })])).toBe(3);
   expect(nextHidden([run(0.97, { hidden: 3, peeked: 0.2 })])).toBe(3);
