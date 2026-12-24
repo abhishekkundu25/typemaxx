@@ -28,24 +28,38 @@ export function createStore<T>(initial: T): Store<T> {
  * A store backed by one localStorage key. `parse` is the trust boundary: it gets whatever was
  * stored, or null. Storage that is missing, full or blocked degrades to memory only. A change
  * made in another tab arrives here, so the last tab to finish a run does not undo the others.
+ *
+ * That other tab may run a newer version and store what this one cannot read. So what arrives is
+ * never written back, and `merge` gets what is stored, to keep the parts this version does not know.
  */
-export function createSavedStore<T>(key: string, parse: (raw: unknown) => T): Store<T> {
-  const read = (): T => {
-    let raw: unknown = null;
+export function createSavedStore<T>(
+  key: string,
+  parse: (raw: unknown) => T,
+  merge: (stored: unknown, prev: T, next: T) => unknown = (_stored, _prev, next) => next,
+): Store<T> {
+  const stored = (): unknown => {
     try {
-      raw = JSON.parse(localStorage.getItem(key) ?? "null");
-    } catch {}
-    return parse(raw);
+      return JSON.parse(localStorage.getItem(key) ?? "null");
+    } catch {
+      return null;
+    }
   };
-  const store = createStore(read());
-  store.watch((next) => {
+  const store = createStore(parse(stored()));
+  let arriving = false;
+  store.watch((next, prev) => {
+    if (arriving) return;
     try {
-      const text = JSON.stringify(next);
-      if (text !== localStorage.getItem(key)) localStorage.setItem(key, text);
+      localStorage.setItem(key, JSON.stringify(merge(stored(), prev, next)));
     } catch {}
   });
   addEventListener("storage", (event) => {
-    if (event.key === key || event.key === null) store.set(read());
+    if (event.key !== key && event.key !== null) return;
+    arriving = true;
+    try {
+      store.set(parse(stored()));
+    } finally {
+      arriving = false;
+    }
   });
   return store;
 }

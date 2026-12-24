@@ -1,12 +1,11 @@
 import { parseSettings, type Settings } from "../src/settings/schema.ts";
 import { createSavedStore, type Store } from "../src/settings/store.ts";
 import { createMenu, type Menu } from "../src/ui/menu/menu.ts";
-import { playKey } from "../src/ui/sound/sound.ts";
 import { applyAppearance } from "../src/ui/theme/theme.ts";
 
 declare global {
   interface Window {
-    menuHarness: { menu: Menu; settings: Store<Settings>; log: string[]; playKey: typeof playKey };
+    menuHarness: { menu: Menu; settings: Store<Settings>; log: string[] };
   }
 }
 
@@ -73,4 +72,4 @@ window.addEventListener("keydown", (event) => {
   if (event.key === "Escape") menu.open();
 });
 field.focus();
-window.menuHarness = { menu, settings, log, playKey };
+window.menuHarness = { menu, settings, log };

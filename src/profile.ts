@@ -66,6 +66,17 @@ function parseAhead(raw: unknown): AheadOutcome | undefined {
 export const parseHistory = (raw: unknown): readonly RunRecord[] =>
   Array.isArray(raw) ? raw.flatMap(parseRun).slice(-KEPT) : [];
 
+/** What to store after a change. A finished run is added to what is there, readable here or not. */
+export function mergeHistory(
+  stored: unknown,
+  prev: readonly RunRecord[],
+  next: readonly RunRecord[],
+): readonly unknown[] {
+  const run = next.at(-1);
+  const added = run !== undefined && next.at(-2) === prev.at(-1);
+  return added && Array.isArray(stored) ? [...stored, run].slice(-KEPT) : next;
+}
+
 export const exportProfile = (profile: Profile): string =>
   JSON.stringify({ app: "typemaxx", version: 1, ...profile });
 

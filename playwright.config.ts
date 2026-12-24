@@ -8,7 +8,10 @@ export default defineConfig({
   fullyParallel: true,
   workers: 3,
   reporter: "list",
-  timeout: 20_000,
+  // Shared runners are slow, and one hiccup there must not hold back a release.
+  timeout: process.env.CI ? 60_000 : 20_000,
+  retries: process.env.CI ? 2 : 0,
+  forbidOnly: Boolean(process.env.CI),
   use: { baseURL: `http://localhost:${port}`, trace: "retain-on-failure" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {

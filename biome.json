@@ -3,6 +3,7 @@
     "includes": [
       "**",
       "!dist",
+      "!tests/saved",
       "!src/data/words",
       "!test-results",
       "!playwright-report",

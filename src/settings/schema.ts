@@ -96,3 +96,13 @@ export function parseSettings(raw: unknown): Settings {
     }),
   ) as unknown as Settings;
 }
+
+/**
+ * What to store after a change. Only the changed settings are replaced, so options that a newer
+ * version stored survive a change made in a tab still open on this one. `DEFAULTS` is an erase.
+ */
+export function mergeSettings(stored: unknown, prev: Settings, next: Settings): object {
+  if (next === DEFAULTS || typeof stored !== "object" || stored === null) return next;
+  const changed = Object.entries(next).filter(([key, v]) => v !== prev[key as SettingKey]);
+  return { ...next, ...stored, ...Object.fromEntries(changed) };
+}

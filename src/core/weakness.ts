@@ -256,6 +256,12 @@ export function parseModel(raw: unknown): WeaknessModel {
   return { version: 1, grams: Object.fromEntries(grams) };
 }
 
+/** What to store after a change. A model of a later version is left alone, unless all is erased. */
+export function mergeModel(stored: unknown, _prev: WeaknessModel, next: WeaknessModel): unknown {
+  const later = isRecord(stored) && typeof stored.version === "number" && stored.version > 1;
+  return later && next !== EMPTY_MODEL ? stored : next;
+}
+
 // ── One run ──────────────────────────────────────────────────────────────────
 
 interface Attempts {

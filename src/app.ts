@@ -6,12 +6,21 @@ import { FIRST_ROUND, nextGoal, nextRound, outcome, type Round, usualStarts } fr
 import type { Session } from "./core/session.ts";
 import { createDrill, createText, type Library } from "./core/text.ts";
 import type { Gram, RunRecord, TestText, WeakSpot } from "./core/types.ts";
-import { EMPTY_MODEL, learn, parseModel, pinpoint, rank, stillLearning } from "./core/weakness.ts";
+import {
+  EMPTY_MODEL,
+  learn,
+  mergeModel,
+  parseModel,
+  pinpoint,
+  rank,
+  stillLearning,
+} from "./core/weakness.ts";
 import { loadWords } from "./data/library.ts";
 import { FALLBACK, libraryFor } from "./library.ts";
-import { exportProfile, importProfile, keepRun, parseHistory } from "./profile.ts";
+import { exportProfile, importProfile, keepRun, mergeHistory, parseHistory } from "./profile.ts";
 import {
   DEFAULTS,
+  mergeSettings,
   parseSettings,
   SCHEMA,
   type SettingKey,
@@ -86,9 +95,9 @@ function labelOf(source: Source, s: Settings, text: TestText): string {
 
 export function startApp(root: HTMLElement): void {
   // The site was called fettle. What earlier visits stored is under that name, so it stays.
-  const settings = createSavedStore("fettle:settings", parseSettings);
-  const model = createSavedStore("fettle:model", parseModel);
-  const history = createSavedStore("fettle:history", parseHistory);
+  const settings = createSavedStore("fettle:settings", parseSettings, mergeSettings);
+  const model = createSavedStore("fettle:model", parseModel, mergeModel);
+  const history = createSavedStore("fettle:history", parseHistory, mergeHistory);
   const custom = createSavedStore("fettle:custom", parseCustom);
 
   let screen: Screen = "test";

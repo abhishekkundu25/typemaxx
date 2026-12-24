@@ -1,6 +1,6 @@
 export default {
   about: "change words, punctuation and theme from the Escape menu, and find them after a reload",
-  units: ["src/ui/menu", "src/settings", "src/ui/theme"],
+  units: ["src/saved", "src/ui/menu", "src/settings", "src/ui/theme"],
   async drive({ open, shot, expect }) {
     const page = await open();
     const menu = page.getByRole("dialog", { name: "menu" });

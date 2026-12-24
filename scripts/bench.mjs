@@ -3,7 +3,7 @@
  * npm run bench. Exits 1 when a budget is broken.
  *
  * Keystroke time runs from the first listener of `beforeinput` to the last, which is all of our
- * script for a key: session, letters, caret, sound off, drawn keyboard on, pace marker running.
+ * script for a key: session, letters, caret, key sound on, drawn keyboard on, pace marker running.
  */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -101,13 +101,14 @@ const p95s = [];
 const maxima = [];
 const layouts = [];
 const late = [];
+const openings = [];
 try {
   for (let i = 0; i < RUNS; i++) {
     const page = await browser.newPage();
     await page.addInitScript(() => {
       localStorage.setItem(
         "fettle:settings",
-        JSON.stringify({ mode: "push", count: 100, keyboard: true }),
+        JSON.stringify({ mode: "push", count: 100, keyboard: true, sound: "creamy" }),
       );
       const run = { when: 1, label: "words 100, english", accuracy: 1, consistency: 1 };
       localStorage.setItem(
@@ -159,6 +160,25 @@ try {
     spent.sort((a, b) => a - b);
     p95s.push(spent[Math.floor(KEYS * 0.95)]);
     maxima.push(spent.at(-1));
+    const opening = await page.evaluate(async () => {
+      const press = () =>
+        document.body.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
+        );
+      const menu = document.querySelector("dialog.menu");
+      let slowest = 0;
+      for (let i = 0; i < 10; i++) {
+        const start = performance.now();
+        press();
+        menu.getBoundingClientRect();
+        slowest = Math.max(slowest, performance.now() - start);
+        if (!menu.open) throw new Error("the menu did not open");
+        press();
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      return slowest;
+    });
+    openings.push(opening);
     await page.close();
   }
 } finally {
@@ -169,6 +189,7 @@ const list = (values) => values.map((v) => v.toFixed(2)).join(", ");
 check("keystroke script, worst p95 of 5 runs", Math.max(...p95s), 1, "ms");
 check("keystroke script, slowest key", Math.max(...maxima), 8, "ms");
 check("frames drawn late while typing, worst of 5 runs", Math.max(...late), 2, "%");
+check("open the menu, slowest of 50", Math.max(...openings), 16, "ms");
 console.log(`      p95 by run: ${list(p95s)}; slowest by run: ${list(maxima)}`);
 console.log(`      browser layout per key, mean: ${(Math.max(...layouts) / KEYS).toFixed(3)} ms`);
 process.exit(broken ? 1 : 0);
