@@ -214,7 +214,7 @@ export function createStatistics(options: StatisticsOptions): HTMLElement {
       answer?.began
         ? `Averages of ${answer.kind}, the plain kind you run most, over your first and your latest ${answer.days} days.`
         : answer
-          ? `The average of your latest runs of ${answer.kind}.${answer.soon ? " A comparison comes after two weeks." : ""}`
+          ? `The average of your latest runs of ${answer.kind}.${answer.soon ? " A comparison comes with more runs, over at least two weeks." : ""}`
           : "Speed over time, words and quote runs comes here once you have done one.",
     ),
     h(

@@ -331,6 +331,15 @@ test("the way back is named after where it leads", async ({ page }) => {
   await expect(page.locator(".statistics-list h2")).toHaveText("4 runs");
 });
 
+test("what is missing for a comparison is true early on and late", async ({ page }) => {
+  const days = [270, 269, 268, 267, 266, 265, 2, 1];
+  await open(
+    page,
+    days.map((d) => made(NOW - d * DAY)),
+  );
+  await expect(page.locator(".statistics-note").first()).toContainText("comes with more runs");
+});
+
 test("no comparison is promised that can not come", async ({ page }) => {
   const early = [270, 269].map((d) => made(NOW - d * DAY));
   await open(page, [...early, ...Array.from({ length: 20 }, (_, i) => made(NOW - (20 - i) * DAY))]);

@@ -106,7 +106,7 @@ export function startApp(root: HTMLElement): void {
   function onFull(): void {
     queueMicrotask(() =>
       say(
-        "This browser has no room left, so that run is not saved. Export your data from the menu.",
+        "This browser has no room left, so the latest is not saved. Export your data from the menu.",
       ),
     );
   }
