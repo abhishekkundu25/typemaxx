@@ -559,6 +559,47 @@ test("blocked storage and a list that will not load do not stop the typing", asy
   await expect(page.locator(".stage-ok")).toHaveCount(first.length);
 });
 
+test("feedback opens a new issue in a new tab, from the footer and from the menu", async ({
+  page,
+}) => {
+  const url = "https://github.com/abhishekkundu25/typemaxx/issues/new";
+  await page.context().route("https://github.com/**", (route) => route.fulfill({ body: "issue" }));
+  await open(page);
+  const footer = page.waitForEvent("popup");
+  await page.getByRole("link", { name: "feedback" }).click();
+  await expect(await footer).toHaveURL(url);
+  const menu = page.waitForEvent("popup");
+  await wish(page, "feedback");
+  await expect(await menu).toHaveURL(url);
+});
+
+test("the drawn keyboard shows both characters of a key, and which Shift to hold", async ({
+  page,
+}) => {
+  await store(page, "custom", { text: 'Is "Ada" 1! or 2?', at: 0 });
+  await open(page, { mode: "custom", keyboard: true });
+  const board = page.locator(".app-test .keyboard");
+  await expect(board.locator(".keyboard-key", { hasText: "?" })).toHaveText("?/");
+  await expect(board.locator(".keyboard-upper")).toHaveText([...'!@#$%^&*()_+{}|:"<>?']);
+  /** What lights for a character, read at once: it goes out after a moment. */
+  const lit = async (char: string) => {
+    await page.keyboard.type(char);
+    return board
+      .locator(".is-pressed")
+      .evaluateAll((keys) =>
+        keys.map((k) => /shift-(left|right)/.exec(k.className)?.[1] ?? k.textContent ?? ""),
+      );
+  };
+  // The hand that is free holds Shift: the left one for I, " and ?, the right one for A and !.
+  expect((await lit("I")).sort()).toEqual(["i", "left"]);
+  expect(await lit("s")).toEqual(["s"]);
+  expect(await lit(" ")).toEqual([" "]);
+  expect((await lit('"')).sort()).toEqual(["\"'", "left"]);
+  expect((await lit("A")).sort()).toEqual(["a", "right"]);
+  await page.keyboard.type('da" 1');
+  expect((await lit("!")).sort()).toEqual(["!1", "right"]);
+});
+
 test("the drawn keyboard lights the key that was pressed", async ({ page }) => {
   await open(page, { mode: "words", count: 10, keyboard: true });
   const first = (await words(page)).charAt(0);

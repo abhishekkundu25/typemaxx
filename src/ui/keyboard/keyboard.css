@@ -36,6 +36,25 @@
     background-color var(--calm) var(--out),
     color var(--calm) var(--out);
 }
+/* Both characters of a key, the one with Shift above, as on a real board. */
+.keyboard-key:has(.keyboard-upper) {
+  align-content: center;
+  gap: 0.28em;
+}
+.keyboard-upper {
+  font-size: 0.86em;
+}
+/* Beside the row and not in its padding, so the letters stay where they are without them. */
+.keyboard-shift {
+  font-size: clamp(0.6875rem, 1.8cqi, 0.8125rem);
+}
+.keyboard-shift-left {
+  width: calc(1.25 * var(--unit) - var(--gap));
+  margin-inline-start: calc(-1.25 * var(--unit));
+}
+.keyboard-shift-right {
+  width: calc(2.25 * var(--unit) - var(--gap));
+}
 .keyboard-bar {
   width: calc(6 * var(--unit) - var(--gap));
 }
@@ -68,7 +87,8 @@
     padding-inline-start: calc((var(--offset) - 0.5) * var(--unit));
   }
   .keyboard-row-0,
-  .keyboard-row-1 .keyboard-symbol {
+  .keyboard-row-1 .keyboard-symbol,
+  .keyboard-shift {
     display: none;
   }
   .keyboard-key {

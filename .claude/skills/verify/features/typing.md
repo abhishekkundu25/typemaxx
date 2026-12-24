@@ -9,6 +9,7 @@ The words are on the page and the first key starts the run. At the end the resul
 - The results show speed, accuracy, a chart and the weakest grams.
 - The weak spots screen shows every gram, and drills the ones that are picked.
 - `sound` in the top bar turns key sounds on: *creamy* is a recording, with a press and a release for each key (`tests/e2e/sound.spec.ts`).
+- `on-screen keyboard` in the menu draws a US keyboard under the words. The key that was typed lights up, with the Shift of the free hand for capitals and upper signs.
 - Tab restarts. On the results Tab or Enter gives new words and R the same ones.
 
 ## How to get to it (user POV)

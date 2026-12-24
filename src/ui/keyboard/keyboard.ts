@@ -24,17 +24,32 @@ const ROWS = [
 const UNSHIFTED = new Map(
   [...'!@#$%^&*()_+{}|:"<>?'].map((c, i) => [c, "1234567890-=[]\\;',./"[i] ?? c]),
 );
+const SHIFTED = new Map([...UNSHIFTED].map(([shifted, key]) => [key, shifted]));
+
+/** Keys of the left hand. Shift belongs to the hand that is free, so the right one goes with them. */
+const LEFT_HAND = "12345qwertasdfgzxcvb";
 
 const LIT_MS = 110;
 
-export function createKeyboard(): Keyboard {
+/** With `shift` the keys show both their characters, and there are Shift keys to hold for the upper one. */
+export function createKeyboard({ shift = false } = {}): Keyboard {
   const keys = new Map<string, HTMLElement>();
+  const shifts = {
+    left: h("span", { class: "keyboard-key keyboard-shift keyboard-shift-left" }, "shift"),
+    right: h("span", { class: "keyboard-key keyboard-shift keyboard-shift-right" }, "shift"),
+  };
   const rows = ROWS.map((row, i) =>
     h(
       "div",
       { class: `keyboard-row keyboard-row-${i}`, style: `--offset: ${row.offset}` },
       ...[...row.keys].map((c) => {
-        const el = h("span", { class: "keyboard-key" }, h("span", { class: "keyboard-letter" }, c));
+        const upper = shift && SHIFTED.get(c);
+        const el = h(
+          "span",
+          { class: "keyboard-key" },
+          upper && h("span", { class: "keyboard-upper" }, upper),
+          h("span", { class: "keyboard-letter" }, c),
+        );
         if (c === " ") el.classList.add("keyboard-bar");
         else if (!/[a-z]/.test(c)) el.classList.add("keyboard-symbol");
         if (c === "f" || c === "j") el.classList.add("keyboard-home");
@@ -43,15 +58,21 @@ export function createKeyboard(): Keyboard {
       }),
     ),
   );
+  if (shift) {
+    rows[3]?.prepend(shifts.left);
+    rows[3]?.append(shifts.right);
+  }
   const el = h(
     "div",
     { class: "keyboard", "aria-hidden": "true" },
     h("div", { class: "keyboard-board" }, ...rows),
   );
 
-  let lit: HTMLElement | undefined;
+  let lit: readonly HTMLElement[] = [];
   let timer = 0;
-  const release = (): void => lit?.classList.remove("is-pressed", "is-wrong");
+  const release = (): void => {
+    for (const key of lit) key.classList.remove("is-pressed", "is-wrong");
+  };
 
   return {
     el,
@@ -65,8 +86,12 @@ export function createKeyboard(): Keyboard {
     press(typed, correct) {
       window.clearTimeout(timer);
       release();
-      lit = keys.get(UNSHIFTED.get(typed) ?? typed.toLowerCase());
-      lit?.classList.add(correct ? "is-pressed" : "is-wrong");
+      const base = UNSHIFTED.get(typed) ?? typed.toLowerCase();
+      const key = keys.get(base);
+      const held = base === typed ? undefined : shifts[LEFT_HAND.includes(base) ? "right" : "left"];
+      key?.classList.add(correct ? "is-pressed" : "is-wrong");
+      if (key) held?.classList.add("is-pressed");
+      lit = [key, held].filter((k) => k !== undefined);
       timer = window.setTimeout(release, LIT_MS);
     },
   };

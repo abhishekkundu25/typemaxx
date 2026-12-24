@@ -47,6 +47,12 @@ In the menu, ↑↓ moves, ←→ changes, and typing finds: `1k`, `nord`, `punc
 
 On the weak spots screen, pick any combination to drill only that.
 
+**On-screen keyboard**, in the menu, draws a US keyboard under the words. Each key shows both its characters, and what you type lights up, with the Shift to hold for capitals and upper signs.
+
+![The on-screen keyboard after typing a question mark](docs/images/keyboard.png)
+
+Missing something? `feedback` at the bottom of the page opens a new issue here.
+
 **Statistics**, in the top bar, is one long line of your speed over real dates. Drag over it to look at any stretch and compare it with the one before. The line can also show accuracy, consistency, word starts or time practised. Runs of different kinds are not comparable, so only time, words and quote runs count until you say otherwise.
 
 ![The statistics page: speed over nine months, with the last three picked](docs/images/statistics.png)

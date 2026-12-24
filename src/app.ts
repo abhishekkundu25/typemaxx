@@ -60,6 +60,8 @@ const WORST = 5;
 const DRILL_WORDS = 50;
 const NOTICE_MS = 5000;
 const CREDITS = "https://github.com/abhishekkundu25/typemaxx#credits";
+/** A new issue, to write in. It needs a GitHub account. */
+const FEEDBACK = "https://github.com/abhishekkundu25/typemaxx/issues/new";
 /** Below this the keys were mashed, and would teach the model nonsense. */
 const COUNTS_FROM = 0.5;
 const FROM_SETTINGS: Source = { kind: "settings" };
@@ -153,7 +155,7 @@ export function startApp(root: HTMLElement): void {
       if (settings.get().keyboard) keyboard.press(pressed, correct);
     },
   });
-  const keyboard = createKeyboard();
+  const keyboard = createKeyboard({ shift: true });
   const test = h("div", { class: "app-test" }, about, stage.el, keyboard.el);
   const view = h("div", { class: "app-view" }, test);
   // Under the words, where the eyes and the mouse are.
@@ -195,7 +197,8 @@ export function startApp(root: HTMLElement): void {
       { class: "app-foot app-chrome" },
       notice,
       h("a", { class: "app-key app-more-about", href: "#about" }, "about"),
-      // A new tab: the results on screen are not kept.
+      // New tabs: the results on screen are not kept.
+      h("a", { class: "app-key", href: FEEDBACK, target: "_blank", rel: "noopener" }, "feedback"),
       h("a", { class: "app-key", href: CREDITS, target: "_blank", rel: "noopener" }, "credits"),
     ),
   );
@@ -232,6 +235,12 @@ export function startApp(root: HTMLElement): void {
         label: "your text",
         keywords: "custom paste code own write",
         run: showCustom,
+      },
+      {
+        id: "feedback",
+        label: "feedback",
+        keywords: "bug idea issue report contact github",
+        run: () => window.open(FEEDBACK, "_blank", "noopener"),
       },
       {
         id: "credits",
