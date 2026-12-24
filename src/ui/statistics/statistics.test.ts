@@ -74,11 +74,14 @@ test("a change is counted in what is shown, so words and numbers agree", () => {
   expect(changeWords(metric("practised"), 0.5, 0.75)).toBe("up 15 s from 30 s");
   expect(changeWords(metric("practised"), 0.4, 0.6)).toBe("up 12 s from 24 s");
   expect(changeWords(metric("practised"), 0.75, 1)).toBe("up 15 s from 45 s");
+  expect(changeWords(metric("practised"), 2, 0.5)).toBe("down 1 min 30 s from 2 min");
+  expect(changeWords(metric("practised"), 0.5, 1.5)).toBe("up 1 min 30 s from 30 s");
+  expect(changeWords(metric("practised"), 0, 0.005)).toBe("up 1 s from 0 min");
   expect(changeWords(metric("practised"), 12.2, 11.8)).toBe("level with 12 min");
 });
 
 test("the answer says faster, slower, the same, and how long ago", () => {
-  const base = { kind: "", days: 42, now: { wpm: 86.2, at: NOW }, last: NOW };
+  const base = { kind: "", days: 42, soon: false, now: { wpm: 86.2, at: NOW }, last: NOW };
   const say = (a: Partial<Parameters<typeof answerWords>[0]>) =>
     answerWords({ ...base, ...a }, NOW).join(" ");
   expect(say({})).toBe("You type 86 words a minute.");

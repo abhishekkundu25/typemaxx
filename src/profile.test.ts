@@ -52,6 +52,10 @@ test("broken runs are dropped and the good ones kept", () => {
   expect(parseHistory({ length: 3 })).toEqual([]);
 });
 
+test("a run needs a date that is one, but it may be a wrong one", () => {
+  expect(parseHistory([run(4e12), run(1e16)])).toEqual([run(4e12)]);
+});
+
 test("how a push went is kept, and dropped alone when it is broken", () => {
   const push = { goal: 62, reached: true };
   expect(parseHistory([{ ...run(1), push }])).toEqual([{ ...run(1), push }]);

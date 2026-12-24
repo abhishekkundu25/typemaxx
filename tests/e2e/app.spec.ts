@@ -471,7 +471,9 @@ test("mashed keys are shown but teach nothing", async ({ page }) => {
 
 test("data goes out to a file, is erased after a second ask, and comes back", async ({ page }) => {
   const weeks = [{ when: 1_700_000_000_000, over: { th: 142 } }];
-  await store(page, "weeks", weeks);
+  // A later version may store more than this one knows. It stays when a week is added.
+  const later = weeks.map((week) => ({ ...week, mood: "calm" }));
+  await store(page, "weeks", later);
   await store(page, "model", slowAtTh());
   await open(page);
   await run(page);
@@ -491,7 +493,7 @@ test("data goes out to a file, is erased after a second ask, and comes back", as
     ...weeks,
     { when: expect.any(Number), over: { th: expect.any(Number) } },
   ]);
-  expect(await noted()).toEqual(saved.weeks);
+  expect(await noted()).toEqual([...later, saved.weeks.at(-1)]);
 
   await action("erase");
   const runs = () =>
@@ -518,6 +520,22 @@ test("data goes out to a file, is erased after a second ask, and comes back", as
   });
   await expect(page.locator(".app-notice")).toContainText("not a typemaxx export");
   expect(await runs()).toBe(1);
+});
+
+test("a run that finds no room is not lost in silence", async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    let size = 1 << 21;
+    for (let i = 0; size >= 8; i++) {
+      try {
+        localStorage.setItem(`full${i}`, "x".repeat(size));
+      } catch {
+        size >>= 1;
+      }
+    }
+  });
+  await run(page);
+  await expect(page.locator(".app-notice")).toContainText("no room");
 });
 
 test("blocked storage and a list that will not load do not stop the typing", async ({ page }) => {

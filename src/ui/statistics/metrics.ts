@@ -80,8 +80,15 @@ export const METRICS: readonly [Metric, ...Metric[]] = [
     tick: tenth,
     unit: "min",
     // In seconds, but only as fine as `durationWords` says it.
-    steps: (n) => (Math.round(n * 60) < 60 ? Math.round(n * 60) : Math.round(n) * 60),
-    gap: (n) => durationWords(n / 60),
+    steps(n) {
+      const seconds = Math.round(n * 60);
+      return n > 0 && seconds < 60 ? Math.max(1, seconds) : Math.round(n) * 60;
+    },
+    gap(n) {
+      const seconds = n % 60;
+      const minutes = durationWords((n - seconds) / 60);
+      return seconds === 0 ? minutes : n < 60 ? `${seconds} s` : `${minutes} ${seconds} s`;
+    },
     best: "longest first",
     least: 5,
   },

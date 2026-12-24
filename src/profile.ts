@@ -30,12 +30,21 @@ export const keepRun = (history: readonly RunRecord[], run: RunRecord): readonly
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
 const amount = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0;
+/** Later than this is no date for a browser, and asking for its day throws. */
+const LAST_DATE = 8.64e15;
 const share = (v: unknown): v is number => amount(v) && v <= 1;
 
 function parseRun(raw: unknown): RunRecord[] {
   if (!isRecord(raw)) return [];
   const { when, label, wpm, raw: rawSpeed, accuracy, consistency, duration } = raw;
-  if (typeof label !== "string" || !amount(when) || !amount(wpm) || !amount(rawSpeed)) return [];
+  if (
+    typeof label !== "string" ||
+    !amount(when) ||
+    when > LAST_DATE ||
+    !amount(wpm) ||
+    !amount(rawSpeed)
+  )
+    return [];
   if (!share(accuracy) || !share(consistency) || !amount(duration)) return [];
   const length: Ms = ms(duration);
   const push = parsePush(raw.push);

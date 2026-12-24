@@ -31,11 +31,13 @@ export function createStore<T>(initial: T): Store<T> {
  *
  * That other tab may run a newer version and store what this one cannot read. So what arrives is
  * never written back, and `merge` gets what is stored, to keep the parts this version does not know.
+ * `onFull` hears of a change that found no room.
  */
 export function createSavedStore<T>(
   key: string,
   parse: (raw: unknown) => T,
   merge: (stored: unknown, prev: T, next: T) => unknown = (_stored, _prev, next) => next,
+  onFull: () => void = () => {},
 ): Store<T> {
   const stored = (): unknown => {
     try {
@@ -50,7 +52,9 @@ export function createSavedStore<T>(
     if (arriving) return;
     try {
       localStorage.setItem(key, JSON.stringify(merge(stored(), prev, next)));
-    } catch {}
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "QuotaExceededError") onFull();
+    }
   });
   addEventListener("storage", (event) => {
     if (event.key !== key && event.key !== null) return;

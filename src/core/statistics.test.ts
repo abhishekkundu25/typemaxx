@@ -121,6 +121,7 @@ test("the month that is named is the one the average was typed in", () => {
   const answer = thenAndNow([march, ...april, ...late], new Date(2026, 11, 24).getTime());
   expect(answer?.began?.wpm).toBe(80);
   expect(new Date(answer?.began?.at ?? 0).getMonth()).toBe(3);
+  expect(answer?.now.at).toBe(new Date(2026, 11, 9, 12).getTime());
 });
 
 test("days begin at midnight again after a clock change at midnight", () => {
@@ -161,6 +162,25 @@ test("a short or thin history has a now and nothing to compare it with", () => {
   );
   expect(three?.began?.wpm).toBe(50);
   expect(three?.now.wpm).toBe(60);
+});
+
+test("a comparison is announced only while it can still come", () => {
+  const two = [run(at(1), 60), run(at(2), 60)];
+  expect(thenAndNow(two, at(5))?.soon).toBe(true);
+  // The first six weeks are over, and held two runs. No later run can change that.
+  expect(thenAndNow(two, at(60))?.soon).toBe(false);
+  expect(
+    thenAndNow(
+      daily(6, () => 60),
+      at(60),
+    )?.soon,
+  ).toBe(true);
+  expect(
+    thenAndNow(
+      daily(100, () => 60),
+      at(101),
+    )?.soon,
+  ).toBe(false);
 });
 
 test("the kind is the one of today, not the one of last year", () => {

@@ -354,9 +354,8 @@ test("without a value there is no average to draw", async ({ page }) => {
   expect(await rule()).toBe("none");
 });
 
-test("a page that loads late does not take a run away, nor come back uninvited", async ({
-  page,
-}) => {
+/** Clicks statistics on a slow line, does something else meanwhile, and lets the page arrive. */
+async function late(page: Page, meanwhile: () => Promise<void>) {
   let letIn = () => {};
   await page.route(/ui\/statistics\/statistics\.ts/, async (route) => {
     await new Promise<void>((done) => {
@@ -367,20 +366,42 @@ test("a page that loads late does not take a run away, nor come back uninvited",
   await page.goto("/");
   await expect(page.locator(".stage-line").first()).toBeVisible();
   await button(page, "statistics").click();
-  const text = (await page.locator("#stage-text").textContent()) ?? "";
-  await page.keyboard.type(text.slice(0, 8), { delay: 10 });
-  await page.mouse.move(300, 300);
-  await page.mouse.move(340, 330, { steps: 3 });
-  const typed = await page.locator(".stage-ok").count();
-  expect(typed).toBeGreaterThan(4);
+  await meanwhile();
   letIn();
   await page.waitForTimeout(700);
+}
+
+test("a page that loads late does not take a run away", async ({ page }) => {
+  let typed = 0;
+  await late(page, async () => {
+    const text = (await page.locator("#stage-text").textContent()) ?? "";
+    await page.keyboard.type(text.slice(0, 8), { delay: 10 });
+    await page.mouse.move(300, 300);
+    await page.mouse.move(340, 330, { steps: 3 });
+    typed = await page.locator(".stage-ok").count();
+    expect(typed).toBeGreaterThan(4);
+  });
   await expect(page.locator("#app")).toHaveAttribute("data-screen", "test");
   await expect(page.locator(".stage-ok")).toHaveCount(typed);
   // Asked for again, it is there.
   await button(page, "statistics").click();
   await expect(page.locator("#app")).toHaveAttribute("data-screen", "statistics");
 });
+
+const ELSEWHERE: Readonly<Record<string, readonly string[]>> = {
+  "with the menu open": ["Escape"],
+  "after a look at the menu": ["Escape", "Escape"],
+  "after starting over": ["Shift+Enter"],
+  "after new words": ["Tab"],
+};
+for (const [name, keys] of Object.entries(ELSEWHERE)) {
+  test(`a page that loads late stays away ${name}`, async ({ page }) => {
+    await late(page, async () => {
+      for (const key of keys) await page.keyboard.press(key);
+    });
+    await expect(page.locator("#app")).toHaveAttribute("data-screen", "test");
+  });
+}
 
 // The page is light on a phone: nothing spills, whatever is shown.
 for (const width of [360, 768, 1057, 1440]) {

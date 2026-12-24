@@ -177,6 +177,8 @@ export interface ThenAndNow {
   readonly began?: Average;
   /** Days each of the two is the average of. */
   readonly days: number;
+  /** There is nothing to compare yet, but practising on will change that. */
+  readonly soon: boolean;
 }
 
 const SIX_WEEKS = 42;
@@ -202,6 +204,7 @@ export function thenAndNow(runs: readonly RunRecord[], now: number): ThenAndNow 
   if (!first || !last) return undefined;
   // Six weeks at either end, or the two halves of a shorter time.
   const days = Math.min(SIX_WEEKS, (last.when - first.when) / DAY / 2);
+  const sixWeeks = first.when + SIX_WEEKS * DAY;
   const early = same.filter((r) => r.when < first.when + days * DAY);
   const late = same.filter((r) => r.when > last.when - days * DAY);
   const average = (list: readonly RunRecord[]): Average => ({
@@ -215,5 +218,7 @@ export function thenAndNow(runs: readonly RunRecord[], now: number): ThenAndNow 
     last: last.when,
     ...(fair && { began: average(early) }),
     days: Math.floor(days),
+    // The first six weeks do not come back. Too few runs in them stay too few.
+    soon: !fair && (now < sixWeeks || same.filter((r) => r.when < sixWeeks).length >= ENOUGH_RUNS),
   };
 }

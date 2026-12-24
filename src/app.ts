@@ -97,10 +97,19 @@ function labelOf(source: Source, s: Settings, text: TestText): string {
 export function startApp(root: HTMLElement): void {
   // The site was called fettle. What earlier visits stored is under that name, so it stays.
   const settings = createSavedStore("fettle:settings", parseSettings, mergeSettings);
-  const model = createSavedStore("fettle:model", parseModel, mergeModel);
-  const history = createSavedStore("fettle:history", parseHistory, mergeHistory);
+  const model = createSavedStore("fettle:model", parseModel, mergeModel, onFull);
+  const history = createSavedStore("fettle:history", parseHistory, mergeHistory, onFull);
   const custom = createSavedStore("fettle:custom", parseCustom);
   const weeks = createSavedStore("fettle:weeks", parseWeeks, mergeWeeks);
+
+  /** The end of a run clears the notice line, so this waits until that is over. */
+  function onFull(): void {
+    queueMicrotask(() =>
+      say(
+        "This browser has no room left, so that run is not saved. Export your data from the menu.",
+      ),
+    );
+  }
 
   let screen: Screen = "test";
   let source: Source = FROM_SETTINGS;
@@ -227,6 +236,7 @@ export function startApp(root: HTMLElement): void {
       },
     ],
     onOpen() {
+      steps++;
       root.classList.remove("app--typing");
       stage.setPaused(true);
     },
@@ -273,6 +283,7 @@ export function startApp(root: HTMLElement): void {
   /** The very same words from the start. */
   function startOver(): void {
     if (!text) return;
+    steps++;
     stage.load(text);
     root.classList.remove("app--typing");
     stage.focus();
@@ -562,7 +573,7 @@ export function startApp(root: HTMLElement): void {
     const mine = ++steps;
     try {
       const { createStatistics } = await import("./ui/statistics/statistics.ts");
-      if (mine !== steps || menu.isOpen) return;
+      if (mine !== steps) return;
       show(
         "statistics",
         createStatistics({
