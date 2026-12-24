@@ -26,6 +26,7 @@ Spline Sans for the interface, Spline Sans Mono for the words. They are one fami
 - A typed letter changes at once: it takes the caret's colour and cools to `--text` behind it in 420 ms. Wrong letters do not cool, they are red and stay red.
 - The pace marker is a tint of `--text` behind one letter: no edge, no hue, because the accent is the caret and amber is heat. It moves evenly, never scrolls the words, and is clipped with its line. A tick above the letter was tried and read as an accent on it.
 - Hidden letters fade out in 80 ms and come back at once, because someone who needs them is waiting. A line in the caret's colour runs under them, from before the first key: without it the mode looked broken.
+- A recorded key sound follows the finger: down when the key goes down, up when it comes up, nothing while it is held. Wrong keys sound like right ones; the red letter says enough. Sound is off until somebody asks for it.
 - "Smooth typing" off, or reduced motion, turns all of that off together, and the marker steps from letter to letter.
 - Screens change with one short move (fade plus at most 8px, `--calm`, `--out`). Results may take one longer moment: the chart line draws in and the speed is already readable while it does.
 - Nothing loops, except the caret's blink while waiting.

@@ -8,6 +8,7 @@ The words are on the page and the first key starts the run. At the end the resul
 - From the first key everything but the words fades out. A mouse move brings it back.
 - The results show speed, accuracy, a chart and the weakest grams.
 - The weak spots screen shows every gram, and drills the ones that are picked.
+- `sound` in the top bar turns key sounds on: *creamy* is a recording, with a press and a release for each key (`tests/e2e/sound.spec.ts`).
 - Tab restarts. On the results Tab or Enter gives new words and R the same ones.
 
 ## How to get to it (user POV)

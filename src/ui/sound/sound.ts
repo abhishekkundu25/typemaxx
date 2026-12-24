@@ -1,42 +1,54 @@
 import type { Settings } from "../../settings/schema.ts";
+import { loadCreamy, playCreamy } from "./creamy.ts";
 import { synthesise, type Voice } from "./synth.ts";
 
-interface Player {
-  readonly context: AudioContext;
-  readonly buffers: Map<string, AudioBuffer>;
+let context: AudioContext | undefined;
+const buffers = new Map<string, AudioBuffer>();
+
+/** Call it early with the sound in use, so that the first key does not wait for a download. */
+export function prepareSound(sound: Settings["sound"]): void {
+  if (sound === "creamy") void loadCreamy();
 }
 
-let player: Player | undefined;
-
-/** Synthesised with WebAudio, so there is nothing to download. "off" does nothing. */
-export function playKey(sound: Settings["sound"], correct: boolean): void {
+/** `key` is what was typed, or "Backspace". "off" does nothing. */
+export function playKey(sound: Settings["sound"], key: string, correct: boolean): void {
   if (sound === "off") return;
-  if (player) {
-    play(player, sound, correct);
+  if (context) {
+    play(context, sound, key, correct);
     return;
   }
   // Opening the audio device can take longer than a keystroke may, so the first key does not wait.
   setTimeout(() => {
     if (typeof AudioContext === "undefined") return;
-    player ??= { context: new AudioContext({ latencyHint: "interactive" }), buffers: new Map() };
-    play(player, sound, correct);
+    context ??= new AudioContext({ latencyHint: "interactive" });
+    play(context, sound, key, correct);
   });
 }
 
-function play({ context, buffers }: Player, voice: Voice, correct: boolean): void {
-  if (context.state !== "running") void context.resume().catch(() => {});
+function play(
+  to: AudioContext,
+  sound: Exclude<Settings["sound"], "off">,
+  key: string,
+  correct: boolean,
+): void {
+  if (to.state !== "running") void to.resume().catch(() => {});
+  if (sound === "creamy") playCreamy(to, key);
+  else playVoice(to, sound, correct);
+}
+
+function playVoice(to: AudioContext, voice: Voice, correct: boolean): void {
   const id = `${voice} ${correct}`;
   let buffer = buffers.get(id);
   if (!buffer) {
-    const samples = synthesise(voice, correct, context.sampleRate);
-    buffer = context.createBuffer(1, samples.length, context.sampleRate);
+    const samples = synthesise(voice, correct, to.sampleRate);
+    buffer = to.createBuffer(1, samples.length, to.sampleRate);
     buffer.copyToChannel(samples, 0);
     buffers.set(id, buffer);
   }
-  const source = context.createBufferSource();
+  const source = to.createBufferSource();
   source.buffer = buffer;
   // No two presses of a real key sound quite alike.
   source.playbackRate.value = 0.96 + Math.random() * 0.08;
-  source.connect(context.destination);
+  source.connect(to.destination);
   source.start();
 }

@@ -32,6 +32,8 @@ npm run preview    # serve dist/ locally
 
 Or use the mouse: the modes are in the top bar, and the buttons under the words start over or bring new ones.
 
+**Key sounds:** `sound` in the top bar turns them on. *creamy* is a real keyboard, a Rainy 75, recorded key by key: you hear each key go down, and come up when you let go. *thock*, *click* and *tick* are synthetic. The recording is only downloaded when it is used.
+
 In the menu, ↑↓ moves, ←→ changes, and typing finds: `1k`, `nord`, `punct`, `adapt`, `paste`.
 
 | Mode | What you type |
@@ -78,5 +80,6 @@ Benchmark on an Apple silicon Mac with 12 cores, headless Chromium, 5 runs of 30
 
 - The English word lists, and the table of how often each combination occurs, are adapted from [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave and are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). They also draw on [wikipedia-word-frequency](https://github.com/IlyaSemenov/wikipedia-word-frequency) and [SCOWL](http://wordlist.aspell.net/). Changes and full notices: [src/data/SOURCES.md](src/data/SOURCES.md).
 - Quotes come from books in the public domain in the United States, checked against Project Gutenberg.
+- The creamy key sound is cut from [Typing on a rainy 75](https://freesound.org/people/Techrul/sounds/815614/) by Techrul, CC0.
 - Fonts: Spline Sans, Spline Sans Mono, JetBrains Mono, IBM Plex Mono and Commit Mono, all under the SIL Open Font License, packaged by Fontsource.
 - The nord, dracula, gruvbox, catppuccin, rosé pine, tokyo night, solarized and github themes follow those projects' palettes, adjusted for contrast.

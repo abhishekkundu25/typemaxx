@@ -38,6 +38,7 @@ test.each([
   ["1k", "words: english 1k"],
   ["60", "seconds: 60"],
   ["thock", "sound: thock"],
+  ["creamy", "sound: creamy"],
   ["rose pine", "theme: rose pine"],
   ["theme nord", "theme: nord"],
   ["punct on", "punctuation: on"],

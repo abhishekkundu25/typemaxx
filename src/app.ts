@@ -25,7 +25,7 @@ import { createKeyboard } from "./ui/keyboard/keyboard.ts";
 import { createMenu } from "./ui/menu/menu.ts";
 import { createResults, type Next } from "./ui/results/results.ts";
 import { plural } from "./ui/results/wording.ts";
-import { playKey } from "./ui/sound/sound.ts";
+import { playKey, prepareSound } from "./ui/sound/sound.ts";
 import { createStage } from "./ui/stage/stage.ts";
 import { applyAppearance } from "./ui/theme/theme.ts";
 
@@ -113,7 +113,7 @@ export function startApp(root: HTMLElement): void {
     onFinish: finish,
     onKey(pressed, correct) {
       root.classList.add("app--typing");
-      playKey(settings.get().sound, correct);
+      playKey(settings.get().sound, pressed, correct);
       if (settings.get().keyboard) keyboard.press(pressed, correct);
     },
   });
@@ -130,6 +130,14 @@ export function startApp(root: HTMLElement): void {
   const modes = new Map(
     SCHEMA.mode.options.map((mode) => [mode, button("app-mode", () => chooseMode(mode), mode)]),
   );
+  /** What a click on the button turns on. */
+  let lastSound: Settings["sound"] = "creamy";
+  const soundButton = button("app-key app-sound", () => {
+    const s = settings.get();
+    settings.set({ ...s, sound: s.sound === "off" ? lastSound : "off" });
+    playKey(settings.get().sound, "a", true);
+    if (screen === "test") stage.focus();
+  });
   root.append(
     h(
       "header",
@@ -139,6 +147,7 @@ export function startApp(root: HTMLElement): void {
       h(
         "span",
         { class: "app-more" },
+        soundButton,
         button("app-key app-weak", showWeakSpots, "weak spots"),
         button("app-key app-menu", () => menu.open(), "menu", key("esc")),
       ),
@@ -582,6 +591,9 @@ export function startApp(root: HTMLElement): void {
 
   function dress(s: Settings): void {
     applyAppearance(s);
+    prepareSound(s.sound);
+    if (s.sound !== "off") lastSound = s.sound;
+    soundButton.replaceChildren("sound ", h("b", {}, s.sound));
     for (const [mode, el] of modes) {
       if (mode === s.mode) el.setAttribute("aria-current", "true");
       else el.removeAttribute("aria-current");

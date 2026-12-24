@@ -1,6 +1,7 @@
 import type { Settings } from "../../settings/schema.ts";
 
-export type Voice = Exclude<Settings["sound"], "off">;
+/** The voices made with arithmetic. "creamy" is a recording. */
+export type Voice = Exclude<Settings["sound"], "off" | "creamy">;
 
 /** One decaying part of a sound: a sine at `hz`, or noise with everything below `hz` kept. */
 interface Part {

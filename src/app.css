@@ -94,9 +94,17 @@ a.app-key {
 #app[data-screen="weak spots"] .app-weak {
   color: var(--text);
 }
+.app-sound b {
+  font-weight: 600;
+}
 /* No room for seven modes: the menu has them. */
-@media (max-width: 52rem) {
+@media (max-width: 62rem) {
   .app-modes {
+    display: none;
+  }
+}
+@media (max-width: 30rem) {
+  .app-sound {
     display: none;
   }
 }

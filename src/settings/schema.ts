@@ -67,7 +67,7 @@ export const SCHEMA = {
   glide: toggle("smooth typing", true),
   live: toggle("live speed", true),
   keyboard: toggle("on-screen keyboard", false),
-  sound: choice("key sound", ["off", "click", "thock", "tick"], "off"),
+  sound: choice("key sound", ["off", "creamy", "thock", "click", "tick"], "off"),
 } as const;
 
 type Schema = typeof SCHEMA;

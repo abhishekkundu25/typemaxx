@@ -198,7 +198,7 @@ export function createMenu({ settings, actions, onOpen, onClose }: MenuOptions):
 
   function set(row: SettingRow, option: number): void {
     settings.set(choose(settings.get(), row.id, option));
-    if (row.id === "sound") playKey(settings.get().sound, true);
+    if (row.id === "sound") playKey(settings.get().sound, "a", true);
     say(`${row.label} ${row.options[option]}`);
   }
 

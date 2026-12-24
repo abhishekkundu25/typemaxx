@@ -301,10 +301,10 @@ test("a key sound is scheduled in under 5 ms", async ({ page }) => {
   await page.keyboard.press("a");
   const times = await page.evaluate(async () => {
     const out: number[] = [];
-    for (const voice of ["click", "thock", "tick"] as const) {
+    for (const voice of ["creamy", "click", "thock", "tick"] as const) {
       for (const correct of [true, false, true]) {
         const start = performance.now();
-        window.menuHarness.playKey(voice, correct);
+        window.menuHarness.playKey(voice, "a", correct);
         out.push(performance.now() - start);
         await new Promise((resolve) => setTimeout(resolve, 20));
       }

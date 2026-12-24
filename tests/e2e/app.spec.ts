@@ -532,10 +532,11 @@ test("the drawn keyboard lights the key that was pressed", async ({ page }) => {
   await expect(page.locator(".keyboard .is-pressed")).toHaveText(first);
 });
 
-for (const width of [360, 768, 1440]) {
+// 993 is the narrowest page with the modes in the top bar.
+for (const width of [360, 768, 993, 1440]) {
   test(`nothing spills sideways at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    await open(page, { mode: "words", count: 10, keyboard: true });
+    await open(page, { mode: "words", count: 10, keyboard: true, sound: "creamy" });
     const spill = () =>
       page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
