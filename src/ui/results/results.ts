@@ -130,13 +130,15 @@ export function createResults(options: ResultsOptions): HTMLElement {
     h(
       "nav",
       { class: "results-actions", "aria-label": "What next" },
-      button(
-        canTrain ? "screen-button" : "screen-main-button",
-        options.onNext,
-        nextWords(next),
-        key("tab"),
-      ),
+      button("screen-main-button", options.onNext, nextWords(next), key("tab")),
       again ? null : button("screen-button", options.onRepeat, "repeat", key("R")),
+      canTrain &&
+        button(
+          "screen-button",
+          options.onTrain,
+          weakest.length === 1 ? "practise this" : "practise these",
+          key("T"),
+        ),
       button("screen-button", options.onWeakSpots, "weak spots", key("W")),
     ),
   );
@@ -186,16 +188,6 @@ function stats({ result, text, usualStarts }: ResultsOptions): HTMLElement {
 function learning(options: ResultsOptions, weakest: readonly WeakSpot[]): HTMLElement {
   const before = new Map(options.before.map((s) => [s.gram, s]));
   const after = new Map(options.after.map((s) => [s.gram, s]));
-  const train =
-    weakest.length > 0
-      ? button(
-          "screen-main-button",
-          options.onTrain,
-          weakest.length === 1 ? "practise this" : "practise these",
-          key("T"),
-        )
-      : null;
-
   const { targets } = options.text;
   if (targets.length > 0) {
     const trained = targets.map((gram) => {
@@ -230,7 +222,6 @@ function learning(options: ResultsOptions, weakest: readonly WeakSpot[]): HTMLEl
                 " ",
               ]),
             ),
-        train,
       ),
     );
   }
@@ -276,7 +267,6 @@ function learning(options: ResultsOptions, weakest: readonly WeakSpot[]): HTMLEl
         );
       }),
     ),
-    h("div", { class: "results-train" }, train),
   );
 }
 

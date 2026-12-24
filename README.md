@@ -27,7 +27,10 @@ npm run preview    # serve dist/ locally
 | Esc | opens and closes the menu, on every screen |
 | Tab | restarts, or starts what the results say comes next |
 | T, R, W on the results | practise your weak spots, repeat the same words, open weak spots |
+| Shift+Enter | starts the same words over |
 | Shift+Tab | leaves a drill |
+
+Or use the mouse: the modes are in the top bar, and the buttons under the words start over or bring new ones.
 
 In the menu, ↑↓ moves, ←→ changes, and typing finds: `1k`, `nord`, `punct`, `adapt`, `paste`.
 

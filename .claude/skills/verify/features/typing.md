@@ -14,7 +14,8 @@ The words are on the page and the first key starts the run. At the end the resul
 
 - Open the page and type.
 - After a run: W for weak spots, T to practise them, Backspace to go back.
-- `weak spots` at the bottom right of the test screen, or in the Escape menu.
+- By mouse: the modes in the top bar, `start over` and `new words` under the words.
+- `weak spots` at the top right, or in the Escape menu.
 
 ## Driving it with verify.mjs
 

@@ -74,6 +74,18 @@
   font-size: var(--fs-s);
   white-space: nowrap;
 }
+.menu-close {
+  align-self: center;
+  min-height: 2.25rem;
+  margin-left: auto;
+  padding: 0 1em;
+  border-radius: var(--r-s);
+  background: color-mix(in oklab, var(--text) 10%, transparent);
+  font-size: var(--menu-fs);
+}
+.menu-close:hover {
+  background: color-mix(in oklab, var(--text) 18%, transparent);
+}
 .menu-key b {
   font-weight: 600;
   color: var(--text);

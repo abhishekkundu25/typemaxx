@@ -10,7 +10,13 @@ import { EMPTY_MODEL, learn, parseModel, pinpoint, rank, stillLearning } from ".
 import { loadWords } from "./data/library.ts";
 import { FALLBACK, libraryFor } from "./library.ts";
 import { exportProfile, importProfile, keepRun, parseHistory } from "./profile.ts";
-import { DEFAULTS, parseSettings, type SettingKey, type Settings } from "./settings/schema.ts";
+import {
+  DEFAULTS,
+  parseSettings,
+  SCHEMA,
+  type SettingKey,
+  type Settings,
+} from "./settings/schema.ts";
 import { createSavedStore } from "./settings/store.ts";
 import { createCustomPage } from "./ui/custom/custom.ts";
 import { button, h, key } from "./ui/dom.ts";
@@ -114,33 +120,36 @@ export function startApp(root: HTMLElement): void {
   const keyboard = createKeyboard();
   const test = h("div", { class: "app-test" }, about, stage.el, keyboard.el);
   const view = h("div", { class: "app-view" }, test);
-  const leave = button("app-key", () => begin(FROM_SETTINGS), key("shift tab"), " leave drill");
-  const testKeys = h(
-    "span",
-    { class: "app-test-keys" },
-    button("app-key", restart, key("tab"), " restart"),
-    leave,
+  // Under the words, where the eyes and the mouse are.
+  const same = button("app-tool", startOver);
+  const other = button("app-tool", freshText);
+  const leave = button("app-tool", () => begin(FROM_SETTINGS), "leave drill", key("shift tab"));
+  const tools = h("div", { class: "app-tools app-chrome" }, same, other, leave);
+  stage.el.after(tools);
+
+  const modes = new Map(
+    SCHEMA.mode.options.map((mode) => [mode, button("app-mode", () => chooseMode(mode), mode)]),
   );
   root.append(
     h(
       "header",
       { class: "app-head app-chrome" },
       button("app-name", () => begin(FROM_SETTINGS), "typemaxx"),
-      notice,
+      h("nav", { class: "app-modes", "aria-label": "Mode" }, ...modes.values()),
+      h(
+        "span",
+        { class: "app-more" },
+        button("app-key app-weak", showWeakSpots, "weak spots"),
+        button("app-key app-menu", () => menu.open(), "menu", key("esc")),
+      ),
     ),
     view,
     h(
       "footer",
       { class: "app-foot app-chrome" },
-      button("app-key", () => menu.open(), key("esc"), " menu"),
-      testKeys,
-      h(
-        "span",
-        { class: "app-more" },
-        button("app-key app-weak", showWeakSpots, "weak spots"),
-        // A new tab: the results on screen are not kept.
-        h("a", { class: "app-key", href: CREDITS, target: "_blank", rel: "noopener" }, "credits"),
-      ),
+      notice,
+      // A new tab: the results on screen are not kept.
+      h("a", { class: "app-key", href: CREDITS, target: "_blank", rel: "noopener" }, "credits"),
     ),
   );
 
@@ -230,6 +239,27 @@ export function startApp(root: HTMLElement): void {
   function restart(): void {
     begin(source);
   }
+  /** The very same words from the start. */
+  function startOver(): void {
+    if (!text) return;
+    stage.load(text);
+    root.classList.remove("app--typing");
+    stage.focus();
+  }
+  /** Other words, also where restarting would bring the same ones. */
+  function freshText(): void {
+    if (inOwnText()) custom.set({ ...custom.get(), at: nextPlace });
+    else firstRound();
+    begin(source);
+  }
+  const inOwnText = (): boolean => source.kind === "settings" && settings.get().mode === "custom";
+  /** From any screen, and out of a drill. The mode in use gives another text. */
+  function chooseMode(mode: Settings["mode"]): void {
+    const s = settings.get();
+    if (mode !== s.mode) settings.set({ ...s, mode });
+    // On the test screen the change has begun a text already.
+    if (mode === s.mode || screen !== "test") begin(FROM_SETTINGS);
+  }
 
   /** Only the last request counts: a slow list must not replace a newer text. */
   let request = 0;
@@ -282,6 +312,16 @@ export function startApp(root: HTMLElement): void {
     text = next;
     describe(text, s, from, place);
     leave.hidden = from.kind !== "drill";
+    // Tab restarts. In these two cases that means the same words, and the hint goes with it.
+    const retry = round.turn === "focus" && round.attempt > 1;
+    const own = from.kind === "settings" && s.mode === "custom";
+    const tabRepeats = own || (from.kind === "settings" && retry);
+    const quoted = from.kind === "settings" && (s.mode === "quote" || s.mode === "ahead");
+    same.replaceChildren("start over", key(tabRepeats ? "tab" : "shift enter"));
+    other.replaceChildren(
+      own ? "next passage" : quoted ? "new quote" : "new words",
+      ...(tabRepeats ? [] : [key("tab")]),
+    );
     const letters = rank(model.get(), { length: 1 });
     keyboard.setHeat(new Map(letters.map((spot) => [spot.gram, spot.heat])));
     stage.load(text);
@@ -542,6 +582,10 @@ export function startApp(root: HTMLElement): void {
 
   function dress(s: Settings): void {
     applyAppearance(s);
+    for (const [mode, el] of modes) {
+      if (mode === s.mode) el.setAttribute("aria-current", "true");
+      else el.removeAttribute("aria-current");
+    }
     root.classList.toggle("app--keyboard", s.keyboard);
   }
   settings.watch((next, prev) => {
@@ -560,6 +604,9 @@ export function startApp(root: HTMLElement): void {
     if (event.key === "Escape") {
       event.preventDefault();
       menu.open();
+    } else if (event.key === "Enter" && event.shiftKey && screen === "test") {
+      event.preventDefault();
+      if (!event.repeat) startOver();
     } else if (event.key === "Tab" && screen === "test") {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.shiftKey && source.kind !== "drill") return;
@@ -567,9 +614,12 @@ export function startApp(root: HTMLElement): void {
       if (!event.repeat) event.shiftKey ? begin(FROM_SETTINGS) : restart();
     }
   });
+  const showChrome = () => root.classList.remove("app--typing");
   document.addEventListener("pointermove", (event) => {
-    if (event.movementX !== 0 || event.movementY !== 0) root.classList.remove("app--typing");
+    if (event.movementX !== 0 || event.movementY !== 0) showChrome();
   });
+  // A finger does not move first. What faded out comes back, and the next tap reaches it.
+  document.addEventListener("pointerdown", showChrome);
 
   dress(settings.get());
   begin(FROM_SETTINGS);

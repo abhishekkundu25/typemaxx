@@ -12,7 +12,7 @@ Escape opens it from any screen and closes it again. Every setting and action is
 
 ## How to get to it (user POV)
 
-- Escape on any screen, or `menu` at the bottom left.
+- Escape on any screen, or `menu` at the top right. `close` in the menu, Escape or a click on the page closes it.
 - A click on a part of the line above the words opens it on that setting.
 
 ## Driving it with verify.mjs

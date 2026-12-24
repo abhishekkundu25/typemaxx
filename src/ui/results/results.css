@@ -295,11 +295,26 @@
   font: 400 var(--fs-l) / 1 var(--font-type);
 }
 
+/* Stays in view however long the results are. */
 .results-actions {
+  position: sticky;
+  bottom: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--s5);
+  gap: var(--s2);
   margin-top: var(--s5);
+  padding-block: var(--s3);
+  background: var(--bg);
+}
+.results-actions .screen-button {
+  min-height: 2.75rem;
+  padding: 0 1.1em;
+  border-radius: var(--r-m);
+  background: color-mix(in oklab, var(--raise) 70%, var(--bg));
+  color: var(--text);
+}
+.results-actions .screen-button:hover {
+  background: color-mix(in oklab, var(--raise) 80%, var(--sub));
 }
 
 @media (max-width: 40rem) {

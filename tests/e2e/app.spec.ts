@@ -228,6 +228,75 @@ test("a click on ahead shows at once what it will do", async ({ page }) => {
   await expect(about(page)).toContainText("the underlined letters vanish as you type");
 });
 
+test("everything can be done with the mouse alone", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await open(page);
+  const tool = (name: RegExp) => page.locator(".app-tools").getByRole("button", { name });
+  const mode = (name: string) =>
+    page.getByRole("navigation", { name: "Mode" }).getByRole("button", { name });
+  const first = await words(page);
+  /** A hand on the mouse moves it before it clicks. */
+  const reach = async () => {
+    await page.mouse.move(300, 300);
+    await page.mouse.move(320, 310, { steps: 3 });
+  };
+
+  // In the middle of a run the buttons are away, and a move of the mouse brings them back.
+  await page.keyboard.type(first.slice(0, 4));
+  await expect(page.locator(".app-tools")).toHaveCSS("opacity", "0");
+  await reach();
+  await expect(page.locator(".app-tools")).toHaveCSS("opacity", "1");
+  await tool(/start over/).click();
+  expect(await words(page)).toBe(first);
+  await expect(page.locator(".stage-ok")).toHaveCount(0);
+  await tool(/new words/).click();
+  await expect.poll(() => words(page)).not.toBe(first);
+  // The next key goes into the words, not into the button.
+  await page.keyboard.type((await words(page)).charAt(0));
+  await expect(page.locator(".stage-ok")).toHaveCount(1);
+  await reach();
+
+  for (const name of ["quote", "ahead", "adapt", "time", "words"]) {
+    await mode(name).click();
+    await expect(mode(name)).toHaveAttribute("aria-current", "true");
+    await expect(about(page)).toContainText(name);
+  }
+  await finish(page, 12);
+  for (const button of await page.locator(".results-actions button").all()) {
+    await expect(button).toBeInViewport({ ratio: 1 });
+  }
+  await mode("quote").click();
+  await expect(screen(page)).toHaveAttribute("data-screen", "test");
+  await expect(about(page)).toContainText("quote");
+
+  await page.getByRole("button", { name: "menu" }).click();
+  await page.locator('[data-theme="nord"]').click();
+  await page.getByRole("button", { name: "close" }).click();
+  await expect(page.locator("dialog.menu")).toBeHidden();
+  await expect(page.locator("html")).toHaveCSS("background-color", "rgb(46, 52, 64)");
+  await page.locator(".app-weak").click();
+  await expect(screen(page)).toHaveAttribute("data-screen", "weak spots");
+});
+
+test("start over keeps the words, also from the keyboard", async ({ page }) => {
+  await open(page);
+  const first = await words(page);
+  await page.keyboard.type(first.slice(0, 5));
+  await page.keyboard.press("Shift+Enter");
+  await expect(page.locator(".stage-ok")).toHaveCount(0);
+  expect(await words(page)).toBe(first);
+});
+
+test("in your own text the button goes on to the next passage", async ({ page }) => {
+  await store(page, "custom", { text: "One two three four. ".repeat(10).trim(), at: 0 });
+  await open(page, { mode: "custom", count: 10 });
+  await expect(about(page)).toContainText("passage 1 of");
+  await page.getByRole("button", { name: /next passage/ }).click();
+  await expect(about(page)).toContainText("passage 2 of");
+  await page.getByRole("button", { name: /start over/ }).click();
+  await expect(about(page)).toContainText("passage 2 of");
+});
+
 test("your own text: chosen, pasted, typed on after a reload, exported and erased", async ({
   page,
 }) => {

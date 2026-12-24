@@ -138,7 +138,14 @@ export function createMenu({ settings, actions, onOpen, onClose }: MenuOptions):
   }
 
   const head = element("div", "menu-head");
-  head.append(input, hint);
+  const shut = document.createElement("button");
+  shut.type = "button";
+  shut.className = "menu-close";
+  shut.textContent = "close";
+  // The keyboard has Escape for it and never leaves the field.
+  shut.tabIndex = -1;
+  shut.addEventListener("click", close);
+  head.append(input, hint, shut);
   const sheet = element("div", "menu-sheet");
   sheet.append(head, list, spoken);
   dialog.append(sheet);

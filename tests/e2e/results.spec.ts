@@ -109,7 +109,7 @@ test("Shift+Tab walks back to the controls, and Enter then presses the one in fo
   page,
 }) => {
   await open(page, "rich");
-  await page.getByRole("button", { name: "repeat" }).focus();
+  await page.getByRole("button", { name: "practise these" }).focus();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "weak spots" })).toBeFocused();
   await page.keyboard.press("Enter");
