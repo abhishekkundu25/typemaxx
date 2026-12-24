@@ -47,7 +47,7 @@ In the menu, ↑↓ moves, ←→ changes, and typing finds: `1k`, `nord`, `punc
 
 On the weak spots screen, pick any combination to drill only that.
 
-**On-screen keyboard**, in the menu, draws a US keyboard under the words. Each key shows both its characters, and what you type lights up, with the Shift to hold for capitals and upper signs.
+**On-screen keyboard**, in the menu, draws a US keyboard under the words. The keys for numbers and signs show both their characters, and what you type lights up, with the Shift to hold for capitals and upper signs. On a phone there is only room for the letters and a few signs.
 
 ![The on-screen keyboard after typing a question mark](docs/images/keyboard.png)
 

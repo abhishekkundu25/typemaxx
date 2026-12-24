@@ -8,7 +8,7 @@ interface ScreenOptions {
   readonly label: string;
   /** Keys pressed this soon after the screen appears are swallowed, not acted on. */
   readonly graceMs?: number;
-  /** Runs for plain keys only: no ctrl, alt or meta, and never under an open dialog. */
+  /** Runs for plain keys only: no ctrl, alt or meta, no Enter on a link, and never under an open dialog. */
   readonly onKey: (event: KeyboardEvent) => void;
 }
 
@@ -42,6 +42,8 @@ class ScreenElement extends HTMLElement {
       event.preventDefault();
       return;
     }
+    // Enter on a link opens the link.
+    if (event.key === "Enter" && event.target instanceof HTMLAnchorElement) return;
     this.onKey(event);
   };
 }

@@ -22,16 +22,16 @@ const ROWS = [
 ] as const;
 
 const UNSHIFTED = new Map(
-  [...'!@#$%^&*()_+{}|:"<>?'].map((c, i) => [c, "1234567890-=[]\\;',./"[i] ?? c]),
+  [...'~!@#$%^&*()_+{}|:"<>?'].map((c, i) => [c, "`1234567890-=[]\\;',./"[i] ?? c]),
 );
 const SHIFTED = new Map([...UNSHIFTED].map(([shifted, key]) => [key, shifted]));
 
 /** Keys of the left hand. Shift belongs to the hand that is free, so the right one goes with them. */
-const LEFT_HAND = "12345qwertasdfgzxcvb";
+const LEFT_HAND = "`12345qwertasdfgzxcvb";
 
 const LIT_MS = 110;
 
-/** With `shift` the keys show both their characters, and there are Shift keys to hold for the upper one. */
+/** With `shift` every sign is there: both characters of a key, the ` key, and Shift to hold for the upper ones. */
 export function createKeyboard({ shift = false } = {}): Keyboard {
   const keys = new Map<string, HTMLElement>();
   const shifts = {
@@ -42,7 +42,7 @@ export function createKeyboard({ shift = false } = {}): Keyboard {
     h(
       "div",
       { class: `keyboard-row keyboard-row-${i}`, style: `--offset: ${row.offset}` },
-      ...[...row.keys].map((c) => {
+      ...[...(shift && i === 0 ? `\`${row.keys}` : row.keys)].map((c) => {
         const upper = shift && SHIFTED.get(c);
         const el = h(
           "span",
@@ -65,7 +65,7 @@ export function createKeyboard({ shift = false } = {}): Keyboard {
   const el = h(
     "div",
     { class: "keyboard", "aria-hidden": "true" },
-    h("div", { class: "keyboard-board" }, ...rows),
+    h("div", { class: shift ? "keyboard-board keyboard-full" : "keyboard-board" }, ...rows),
   );
 
   let lit: readonly HTMLElement[] = [];

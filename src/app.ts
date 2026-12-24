@@ -203,6 +203,11 @@ export function startApp(root: HTMLElement): void {
     ),
   );
 
+  // A click leaves the focus where it was. Back from a new tab, the keys still type or go on.
+  root.querySelector(".app-foot")?.addEventListener("mousedown", (event) => {
+    if (event.target instanceof HTMLAnchorElement) event.preventDefault();
+  });
+
   const menu = createMenu({
     settings,
     actions: [

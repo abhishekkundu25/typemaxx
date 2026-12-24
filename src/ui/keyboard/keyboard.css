@@ -5,15 +5,21 @@
 }
 .keyboard-board {
   --unit: calc(100cqi / 13.5);
+  /* What stands left of the 1 key, in key widths. */
+  --lead: 0;
   --gap: clamp(3px, 0.7cqi, 6px);
   display: grid;
   gap: var(--gap);
   /* The last key's own gap falls outside the board, so the drawing ends flush. */
   margin-inline-end: calc(var(--gap) * -1);
 }
+.keyboard-full {
+  --unit: calc(100cqi / 14.5);
+  --lead: 1;
+}
 .keyboard-row {
   display: flex;
-  padding-inline-start: calc(var(--offset) * var(--unit));
+  padding-inline-start: calc((var(--offset) + var(--lead)) * var(--unit));
 }
 .keyboard-key {
   --fill: color-mix(in oklab, var(--hot) calc(var(--heat) * 100%), var(--raise));
@@ -44,13 +50,16 @@
 .keyboard-upper {
   font-size: 0.86em;
 }
-/* Beside the row and not in its padding, so the letters stay where they are without them. */
+/* These stand in the padding of their row, so the letters stay where they are without them. */
+.keyboard-full .keyboard-row-0 .keyboard-key:first-child {
+  margin-inline-start: calc(-1 * var(--unit));
+}
 .keyboard-shift {
   font-size: clamp(0.6875rem, 1.8cqi, 0.8125rem);
 }
 .keyboard-shift-left {
-  width: calc(1.25 * var(--unit) - var(--gap));
-  margin-inline-start: calc(-1.25 * var(--unit));
+  width: calc(2.25 * var(--unit) - var(--gap));
+  margin-inline-start: calc(-2.25 * var(--unit));
 }
 .keyboard-shift-right {
   width: calc(2.25 * var(--unit) - var(--gap));
@@ -82,9 +91,7 @@
 @container (max-width: 30rem) {
   .keyboard-board {
     --unit: calc(100cqi / 11.25);
-  }
-  .keyboard-row {
-    padding-inline-start: calc((var(--offset) - 0.5) * var(--unit));
+    --lead: -0.5;
   }
   .keyboard-row-0,
   .keyboard-row-1 .keyboard-symbol,

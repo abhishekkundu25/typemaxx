@@ -573,31 +573,71 @@ test("feedback opens a new issue in a new tab, from the footer and from the menu
   await expect(await menu).toHaveURL(url);
 });
 
-test("the drawn keyboard shows both characters of a key, and which Shift to hold", async ({
+test("Enter on a link in the footer opens it, and a click leaves the keys to the screen", async ({
   page,
 }) => {
-  await store(page, "custom", { text: 'Is "Ada" 1! or 2?', at: 0 });
-  await open(page, { mode: "custom", keyboard: true });
+  await page.context().route("https://github.com/**", (route) => route.fulfill({ body: "issue" }));
+  await open(page);
+  await run(page);
+  const link = page.getByRole("link", { name: "feedback" });
+  const clicked = page.waitForEvent("popup");
+  await link.click();
+  await (await clicked).close();
+  await expect(link).not.toBeFocused();
+  const entered = page.waitForEvent("popup");
+  await link.focus();
+  await page.keyboard.press("Enter");
+  await (await entered).close();
+  await expect(screen(page)).toHaveAttribute("data-screen", "results");
+});
+
+test("the drawn keyboard has every sign, and shows which Shift to hold", async ({ page }) => {
+  // Every key with its lower and upper character. The hand that is free holds Shift.
+  const left = "`~ 1! 2@ 3# 4$ 5% qQ wW eE rR tT aA sS dD fF gG zZ xX cC vV bB";
+  const right = "6^ 7& 8* 9( 0) -_ =+ yY uU iI oO pP [{ ]} \\| hH jJ kK lL ;: '\" nN mM ,< .> /?";
+  // The clock stands still, so a lit key stays lit until it has been read.
+  await page.clock.install({ time: 0 });
+  await store(page, "custom", { text: `${left} ${right} end`, at: 0 });
+  await open(page, { mode: "custom", count: 100, keyboard: true });
+  await page.clock.pauseAt(60_000);
   const board = page.locator(".app-test .keyboard");
-  await expect(board.locator(".keyboard-key", { hasText: "?" })).toHaveText("?/");
-  await expect(board.locator(".keyboard-upper")).toHaveText([...'!@#$%^&*()_+{}|:"<>?']);
-  /** What lights for a character, read at once: it goes out after a moment. */
-  const lit = async (char: string) => {
-    await page.keyboard.type(char);
-    return board
-      .locator(".is-pressed")
-      .evaluateAll((keys) =>
-        keys.map((k) => /shift-(left|right)/.exec(k.className)?.[1] ?? k.textContent ?? ""),
+  const lit = board.locator(".is-pressed").filter({ visible: true });
+  for (const [keys, shift] of [
+    [left, "right"],
+    [right, "left"],
+  ] as const) {
+    for (const [lower = "", upper = ""] of keys.split(" ")) {
+      const cap = /[a-z]/.test(lower) ? lower : upper + lower;
+      await page.keyboard.type(lower);
+      await expect(lit).toHaveText([cap]);
+      await page.keyboard.type(upper);
+      await expect(lit.and(board.locator(".keyboard-shift"))).toHaveClass(
+        new RegExp(`shift-${shift}`),
       );
-  };
-  // The hand that is free holds Shift: the left one for I, " and ?, the right one for A and !.
-  expect((await lit("I")).sort()).toEqual(["i", "left"]);
-  expect(await lit("s")).toEqual(["s"]);
-  expect(await lit(" ")).toEqual([" "]);
-  expect((await lit('"')).sort()).toEqual(["\"'", "left"]);
-  expect((await lit("A")).sort()).toEqual(["a", "right"]);
-  await page.keyboard.type('da" 1');
-  expect((await lit("!")).sort()).toEqual(["!1", "right"]);
+      await expect(lit.and(board.locator(":not(.keyboard-shift)"))).toHaveText([cap]);
+      await page.keyboard.type(" ");
+    }
+  }
+  await page.clock.runFor(200);
+  await expect(lit).toHaveCount(0);
+});
+
+test("the keyboard to pick weak letters on stays plain", async ({ page }) => {
+  await open(page);
+  await run(page);
+  await page.locator(".app-weak").click();
+  const board = page.locator(".insights .keyboard");
+  await expect(board.locator(".keyboard-key").first()).toHaveText("1");
+  await expect(board.locator(".keyboard-shift, .keyboard-upper")).toHaveCount(0);
+});
+
+test("on a phone the notice stands above the links", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await open(page);
+  const notice = await page.locator(".app-notice").boundingBox();
+  const link = await page.getByRole("link", { name: "feedback" }).boundingBox();
+  if (!notice || !link) throw new Error("no footer");
+  expect(notice.y + notice.height).toBeLessThanOrEqual(link.y);
 });
 
 test("the drawn keyboard lights the key that was pressed", async ({ page }) => {
