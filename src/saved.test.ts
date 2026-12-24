@@ -4,6 +4,7 @@ import pack from "../package.json" with { type: "json" };
 import { NO_CUSTOM, parseCustom } from "./core/custom.ts";
 import type { RunRecord } from "./core/types.ts";
 import { EMPTY_MODEL, mergeModel, parseModel } from "./core/weakness.ts";
+import { parseWeeks } from "./core/weeks.ts";
 import { importProfile, keepRun, mergeHistory, parseHistory } from "./profile.ts";
 import { DEFAULTS, mergeSettings, parseSettings, SCHEMA } from "./settings/schema.ts";
 
@@ -44,13 +45,14 @@ describe.each([...samples])("what %s saved", (_name, { options, storage, file })
     expect(lost).toEqual([]);
   });
 
-  test("the settings, runs, weak spots and custom text are all kept", () => {
+  test("the settings, runs, weak spots, custom text and weeks are all kept", () => {
     expect(parseSettings(stored("settings"))).toEqual({ ...DEFAULTS, ...stored("settings") });
     expect(stored("history").length).toBeGreaterThan(3);
     expect(parseHistory(stored("history"))).toEqual(stored("history"));
     expect(Object.keys(stored("model").grams).length).toBeGreaterThan(100);
     expect(parseModel(stored("model"))).toEqual(stored("model"));
     expect(parseCustom(stored("custom"))).toEqual(stored("custom") ?? NO_CUSTOM);
+    expect(parseWeeks(stored("weeks"))).toEqual(stored("weeks") ?? []);
   });
 
   test("its export file imports to the same", () => {
@@ -59,6 +61,7 @@ describe.each([...samples])("what %s saved", (_name, { options, storage, file })
       model: stored("model"),
       history: stored("history"),
       custom: stored("custom") ?? NO_CUSTOM,
+      weeks: stored("weeks") ?? [],
     });
   });
 });
@@ -94,8 +97,8 @@ describe("what a newer version saved, in a tab still open on this one", () => {
   });
 
   test("history does not outgrow its limit", () => {
-    const full = parseHistory(Array.from({ length: 2000 }, () => run));
-    expect(add([...full], full)).toHaveLength(2000);
+    const full = parseHistory(Array.from({ length: 10_000 }, () => run));
+    expect(add([...full], full)).toHaveLength(10_000);
   });
 
   test("weak spots in a later form are not overwritten, only erased", () => {

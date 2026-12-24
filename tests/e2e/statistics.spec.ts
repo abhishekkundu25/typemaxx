@@ -1,0 +1,254 @@
+import { readFile } from "node:fs/promises";
+import { expect, type Page, test } from "@playwright/test";
+import { sampleRuns } from "../../src/core/statistics.fixture.ts";
+import type { RunRecord } from "../../src/core/types.ts";
+
+// Dates are the subject here, so the day and the place are fixed.
+test.use({ timezoneId: "Europe/Berlin", locale: "en-GB" });
+const NOW = Date.UTC(2026, 11, 24, 20);
+const RUNS = sampleRuns(NOW);
+
+async function open(page: Page, runs: readonly RunRecord[] = RUNS) {
+  await page.clock.setFixedTime(NOW);
+  await page.addInitScript((history) => {
+    if (localStorage.getItem("fettle:history") === null) {
+      localStorage.setItem("fettle:history", history);
+    }
+  }, JSON.stringify(runs));
+  await page.goto("/");
+  await expect(page.locator(".stage-line").first()).toBeVisible();
+  await page.getByRole("button", { name: "statistics", exact: true }).click();
+  await expect(page.locator("#app")).toHaveAttribute("data-screen", "statistics");
+}
+const title = (page: Page) => page.locator(".statistics-when h2");
+const lead = (page: Page) => page.locator(".statistics-when p");
+const plot = (page: Page) => page.getByRole("slider");
+const button = (page: Page, name: string | RegExp) =>
+  page.getByRole("button", { name, exact: typeof name === "string" });
+const figure = (page: Page, name: string) =>
+  page.locator(".statistics-figure", { hasText: name }).locator(".statistics-value");
+const boxOf = async (page: Page) => {
+  const box = await plot(page).boundingBox();
+  if (!box) throw new Error("no plot");
+  return box;
+};
+
+test("it says how fast you are and were, and opens on the last three months", async ({ page }) => {
+  await open(page);
+  await expect(page.locator("h1")).toHaveText(
+    /^You type 8\d words a minute\. In March it was 5\d\. $/,
+  );
+  await expect(title(page)).toHaveText("25 September to 24 December");
+  await expect(lead(page)).toContainText("compared with the 91 days before");
+  await expect(button(page, "three months")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".statistics-change").first()).toContainText(/^up \d+ from \d+$/);
+  await expect(button(page, /^later/)).toBeDisabled();
+});
+
+test("buttons and arrow keys move the stretch, and everything follows", async ({ page }) => {
+  await open(page);
+  await button(page, "month").click();
+  await expect(title(page)).toHaveText("25 November to 24 December");
+  const latest = await figure(page, "speed").textContent();
+  await page.keyboard.press("ArrowLeft");
+  await expect(title(page)).toHaveText("26 October to 24 November");
+  await expect(figure(page, "speed")).not.toHaveText(latest ?? "");
+  const count = await page.locator(".statistics-list h2").textContent();
+  await expect(lead(page)).toContainText(`${count?.split(" ")[0]} plain run`);
+  await page.keyboard.press("ArrowRight");
+  await expect(title(page)).toHaveText("25 November to 24 December");
+  await button(page, "all").click();
+  await expect(title(page)).toHaveText(/^\d+ March to 24 December$/);
+  await expect(page.locator(".statistics-change").first()).toContainText("at first");
+  await page.keyboard.press("Backspace");
+  await expect(page.locator("#app")).toHaveAttribute("data-screen", "test");
+});
+
+test("a stretch is dragged, moved and pulled on the line", async ({ page }) => {
+  await open(page);
+  await button(page, "all").click();
+  const { x, y, width, height } = await boxOf(page);
+  const drag = async (from: number, to: number) => {
+    await page.mouse.move(x + width * from, y + height / 2);
+    await page.mouse.down();
+    await page.mouse.move(x + width * to, y + height / 2, { steps: 6 });
+    await page.mouse.up();
+    await page.mouse.move(x + 5, y - 200);
+  };
+  const days = async () => {
+    const [from = "", to = ""] = ((await title(page).textContent()) ?? "").split(" to ");
+    return (Date.parse(`${to} 2026 UTC`) - Date.parse(`${from} 2026 UTC`)) / 86_400_000 + 1;
+  };
+  await drag(0.3, 0.5);
+  const picked = await title(page).textContent();
+  const length = await days();
+  expect(length).toBeGreaterThan(40);
+  await expect(page.locator(".statistics-band")).toBeVisible();
+
+  await drag(0.4, 0.6);
+  await expect(title(page)).not.toHaveText(picked ?? "");
+  expect(await days()).toBe(length);
+
+  const band = await page.locator(".statistics-band").boundingBox();
+  if (!band) throw new Error("no band");
+  await drag((band.x + band.width - x) / width, 0.9);
+  expect(await days()).toBeGreaterThan(length + 20);
+});
+
+test("a run says everything it knows, under the pointer and with the keyboard", async ({
+  page,
+}) => {
+  await open(page);
+  const { x, y, width, height } = await boxOf(page);
+  const calm = await title(page).textContent();
+  await page.mouse.move(x + width * 0.8, y + height * 0.4);
+  await expect(lead(page)).toHaveText(/wpm, raw \d+, accuracy .+%, consistency \d+%.+/);
+  await expect(page.locator(".statistics-mark i")).toBeVisible();
+  await page.mouse.move(x, y - 200);
+  await expect(title(page)).toHaveText(calm ?? "");
+
+  await plot(page).focus();
+  await page.keyboard.press("End");
+  const last = RUNS.at(-1);
+  await expect(lead(page)).toContainText(`${Math.round(last?.wpm ?? 0)} wpm`);
+  await expect(plot(page)).toHaveAttribute("aria-valuetext", /^24 December, .+ wpm/);
+  await page.keyboard.press("ArrowLeft");
+  await expect(plot(page)).toHaveAttribute("aria-valuenow", String(RUNS.length - 1));
+  // The keys step from run to run here, and do not move the stretch.
+  await page.keyboard.press("Tab");
+  await expect(title(page)).toHaveText(calm ?? "");
+});
+
+test("a break is a break", async ({ page }) => {
+  await open(page);
+  const off = page.locator(".statistics-break", { hasText: "days off" }).first();
+  const box = await off.boundingBox();
+  if (!box) throw new Error("no break");
+  await page.mouse.move(box.x + box.width / 2, box.y - 60);
+  await expect(title(page)).toHaveText(await off.innerText());
+  await expect(lead(page)).toHaveText(/^No runs from .+ to .+\.$/);
+});
+
+test("each figure can be the line, and practice is a bar for every day", async ({ page }) => {
+  await open(page);
+  await button(page, /^accuracy/).click();
+  await expect(plot(page)).toHaveAccessibleName("accuracy over time");
+  await expect(page.locator(".statistics-rule span").first()).toContainText("%");
+  await button(page, /^practised/).click();
+  await expect(page.locator(".statistics-days")).toBeVisible();
+  await expect(page.locator(".statistics-kind").first()).toBeDisabled();
+  await expect(lead(page)).not.toContainText("other kinds");
+  await button(page, "longest first").click();
+  await expect(button(page, "longest first")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("kinds are not mixed unless asked, and one can stand alone", async ({ page }) => {
+  await open(page);
+  await expect(
+    page.locator(".statistics-list td.statistics-label", { hasText: "ahead" }),
+  ).toHaveCount(0);
+  await page.locator(".statistics-kind", { hasText: "ahead" }).click();
+  await expect(lead(page)).not.toContainText("plain");
+  await button(page, "back to plain runs").click();
+  await expect(lead(page)).toContainText("plain");
+  await button(page, "quote medium").click();
+  await expect(lead(page)).toContainText("of quote medium and");
+  const kinds = page.locator(".statistics-list td.statistics-label");
+  expect(new Set(await kinds.allTextContents())).toEqual(new Set(["quote medium"]));
+});
+
+test("look closer fills the width with the stretch, and gives the whole line back", async ({
+  page,
+}) => {
+  await open(page);
+  await button(page, "month").click();
+  await button(page, "look closer").click();
+  await expect(button(page, "whole line")).toBeVisible();
+  await expect(page.locator(".statistics-band")).toBeHidden();
+  await expect(page.locator(".statistics-date").first()).toHaveText(/ (Nov|Dec)$/);
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.locator(".statistics-date").first()).toHaveText(/ (Oct|Nov)$/);
+  await button(page, "whole line").click();
+  await expect(page.locator(".statistics-band")).toBeVisible();
+});
+
+test("the list grows, and sorts the best first", async ({ page }) => {
+  await open(page);
+  const rows = page.locator(".statistics-list tbody tr:not(.statistics-day-row)");
+  await expect(rows).toHaveCount(24);
+  await button(page, /^show 60 more/).click();
+  await expect(rows).toHaveCount(84);
+  await button(page, "fastest first").click();
+  const speeds = (await page.locator(".statistics-list td.statistics-speed").allTextContents()).map(
+    Number,
+  );
+  expect(speeds).toEqual([...speeds].sort((a, b) => b - a));
+});
+
+test("a newcomer gets dots, a sentence and no invented trend", async ({ page }) => {
+  await open(page, RUNS.slice(-4));
+  await expect(page.locator("h1")).toHaveText(/^You type \d+ words a minute\. $/);
+  await expect(lead(page)).toContainText("4 runs so far");
+  await expect(page.locator(".statistics-controls")).toHaveCount(0);
+  await expect(page.locator(".statistics-line").first()).toHaveAttribute("d", "");
+});
+
+test("without a run there is a way to make one", async ({ page }) => {
+  await open(page, []);
+  await expect(page.locator("h1")).toHaveText("Nothing here yet");
+  await button(page, "start typing").click();
+  await expect(page.locator("#app")).toHaveAttribute("data-screen", "test");
+});
+
+test("save a copy gives the file that import takes back, weeks included", async ({ page }) => {
+  const weeks = [{ when: NOW - 9 * 86_400_000, over: { th: 142 } }];
+  await page.addInitScript((w) => localStorage.setItem("fettle:weeks", w), JSON.stringify(weeks));
+  await open(page);
+  const downloading = page.waitForEvent("download");
+  await button(page, "save a copy").click();
+  const saved = JSON.parse(await readFile(await (await downloading).path(), "utf8"));
+  expect(saved.history).toHaveLength(RUNS.length);
+  expect(saved.weeks).toEqual(weeks);
+});
+
+test("ten thousand runs open and move without a wait", async ({ page }) => {
+  const many = Array.from({ length: 10_000 }, (_, i) => ({
+    ...(RUNS[i % RUNS.length] as RunRecord),
+    when: NOW - (10_000 - i) * 3 * 3_600_000,
+  }));
+  await open(page, many);
+  await expect(title(page)).toHaveText("25 September to 24 December");
+  await button(page, "all").click();
+  await expect(page.locator(".statistics-list h2")).toHaveText(/^\d{4} runs$/);
+});
+
+// The page is light on a phone: nothing spills, whatever is shown.
+for (const width of [360, 768, 1057, 1440]) {
+  test(`nothing spills sideways at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page);
+    const spill = () =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+    expect(await spill()).toBe(0);
+    for (const name of [/^practised/, /^word starts/]) {
+      await button(page, name).click();
+      expect(await spill()).toBe(0);
+    }
+  });
+}
+
+test("the page is only loaded when it is asked for, and says so when it cannot", async ({
+  page,
+}) => {
+  const asked: string[] = [];
+  page.on("request", (r) => r.url().includes("ui/statistics/") && asked.push(r.url()));
+  await page.route(/ui\/statistics\/statistics\.ts/, (route) => route.abort());
+  await page.goto("/");
+  await expect(page.locator(".stage-line").first()).toBeVisible();
+  expect(asked).toEqual([]);
+  await button(page, "statistics").click();
+  await expect(page.locator(".app-notice")).toContainText("could not be loaded");
+  await expect(page.locator("#app")).toHaveAttribute("data-screen", "test");
+});

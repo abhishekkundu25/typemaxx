@@ -9,7 +9,7 @@
  * from later code.
  */
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { extname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -89,6 +89,12 @@ try {
   await page.goto("http://typemaxx.test/");
   if (SCHEMA.mode.options.includes("custom")) {
     await put({ "fettle:custom": { text: LETTER.repeat(4).trim(), at: 0 } });
+  }
+  // An older week, so that the version notes the next one itself. Unknown to versions before 0.7.
+  if (existsSync(join(source, "src/core/weeks.ts"))) {
+    await put({
+      "fettle:weeks": [{ when: Date.now() - 8 * 86_400_000, over: { th: 142, ing: 96 } }],
+    });
   }
   for (const mode of SCHEMA.mode.options) {
     const short = { seconds: 15, count: 25, quoteLength: "short", words: "english 1k" };

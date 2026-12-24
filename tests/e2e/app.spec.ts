@@ -532,8 +532,8 @@ test("the drawn keyboard lights the key that was pressed", async ({ page }) => {
   await expect(page.locator(".keyboard .is-pressed")).toHaveText(first);
 });
 
-// 993 is the narrowest page with the modes in the top bar.
-for (const width of [360, 768, 993, 1440]) {
+// 1057 is the narrowest page with the modes in the top bar.
+for (const width of [360, 768, 1057, 1440]) {
   test(`nothing spills sideways at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await open(page, { mode: "words", count: 10, keyboard: true, sound: "creamy" });

@@ -8,6 +8,7 @@ import {
   type WeaknessModel,
 } from "./core/types.ts";
 import { parseModel } from "./core/weakness.ts";
+import { parseWeeks, type Week } from "./core/weeks.ts";
 import { parseSettings, type Settings } from "./settings/schema.ts";
 
 /** Everything typemaxx knows about one typist, and the shape of an export file. */
@@ -16,10 +17,12 @@ export interface Profile {
   readonly model: WeaknessModel;
   readonly history: readonly RunRecord[];
   readonly custom: CustomText;
+  /** The weak spots of every week. */
+  readonly weeks: readonly Week[];
 }
 
-/** Enough for a year of daily practice, and small enough for localStorage. */
-const KEPT = 2000;
+/** Years of daily practice. About 2.2 MB, and browsers give a site 5 MB of localStorage. */
+const KEPT = 10_000;
 
 export const keepRun = (history: readonly RunRecord[], run: RunRecord): readonly RunRecord[] =>
   [...history, run].slice(-KEPT);
@@ -96,5 +99,7 @@ export function importProfile(text: string): Profile | undefined {
     history: parseHistory(raw.history),
     // Absent from files made before version 0.3.
     custom: parseCustom(raw.custom),
+    // Absent from files made before version 0.7.
+    weeks: parseWeeks(raw.weeks),
   };
 }

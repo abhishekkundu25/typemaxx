@@ -15,6 +15,7 @@ import {
   rank,
   stillLearning,
 } from "./core/weakness.ts";
+import { noteWeek, parseWeeks } from "./core/weeks.ts";
 import { loadWords } from "./data/library.ts";
 import { FALLBACK, libraryFor } from "./library.ts";
 import { exportProfile, importProfile, keepRun, mergeHistory, parseHistory } from "./profile.ts";
@@ -41,7 +42,7 @@ import { applyAppearance } from "./ui/theme/theme.ts";
 /** What the test screen makes texts from: the settings, or grams the typist asked for. */
 type Source =
   { readonly kind: "settings" } | { readonly kind: "drill"; readonly grams: readonly Gram[] };
-type Screen = "test" | "results" | "weak spots" | "your text";
+type Screen = "test" | "results" | "weak spots" | "statistics" | "your text";
 
 /** Settings that change the words. Any other setting leaves a run alone. */
 const TEXT_KEYS: readonly SettingKey[] = [
@@ -99,6 +100,7 @@ export function startApp(root: HTMLElement): void {
   const model = createSavedStore("fettle:model", parseModel, mergeModel);
   const history = createSavedStore("fettle:history", parseHistory, mergeHistory);
   const custom = createSavedStore("fettle:custom", parseCustom);
+  const weeks = createSavedStore("fettle:weeks", parseWeeks);
 
   let screen: Screen = "test";
   let source: Source = FROM_SETTINGS;
@@ -158,6 +160,7 @@ export function startApp(root: HTMLElement): void {
         { class: "app-more" },
         soundButton,
         button("app-key app-weak", showWeakSpots, "weak spots"),
+        button("app-key app-statistics", showStatistics, "statistics"),
         button("app-key app-menu", () => menu.open(), "menu", key("esc")),
       ),
     ),
@@ -183,8 +186,14 @@ export function startApp(root: HTMLElement): void {
       {
         id: "weak spots",
         label: "weak spots",
-        keywords: "ngram bigram trigram heat stats history progress",
+        keywords: "ngram bigram trigram heat",
         run: showWeakSpots,
+      },
+      {
+        id: "statistics",
+        label: "statistics",
+        keywords: "stats history progress chart speed runs",
+        run: showStatistics,
       },
       {
         id: "new",
@@ -446,6 +455,7 @@ export function startApp(root: HTMLElement): void {
       history.set(keepRun(history.get(), record));
     }
     const after = rank(model.get());
+    weeks.set(noteWeek(weeks.get(), after, record.when));
     if (source.kind === "settings") {
       if (s.mode === "custom") custom.set({ ...custom.get(), at: nextPlace });
       // Adapt had nothing to train, so this was ordinary text already.
@@ -543,6 +553,27 @@ export function startApp(root: HTMLElement): void {
     );
   }
 
+  /** Loaded when it is first asked for: nobody who only types should wait for it. */
+  async function showStatistics(): Promise<void> {
+    const from = screen;
+    try {
+      const { createStatistics } = await import("./ui/statistics/statistics.ts");
+      // Typing goes first: whoever moved on while it loaded is not pulled back.
+      if (screen !== from || root.classList.contains("app--typing")) return;
+      show(
+        "statistics",
+        createStatistics({
+          runs: history.get(),
+          now: Date.now(),
+          onSave: saveFile,
+          onBack: () => begin(FROM_SETTINGS),
+        }),
+      );
+    } catch {
+      say("The statistics could not be loaded. Reload the page to try again.");
+    }
+  }
+
   // ── Data ───────────────────────────────────────────────────────────────────
 
   function saveFile(): void {
@@ -551,6 +582,7 @@ export function startApp(root: HTMLElement): void {
       model: model.get(),
       history: history.get(),
       custom: custom.get(),
+      weeks: weeks.get(),
     };
     const url = URL.createObjectURL(
       new Blob([exportProfile(profile)], { type: "application/json" }),
@@ -568,6 +600,7 @@ export function startApp(root: HTMLElement): void {
       model.set(profile.model);
       history.set(profile.history);
       custom.set(profile.custom);
+      weeks.set(profile.weeks);
       settings.set(profile.settings);
       firstRound();
       begin(FROM_SETTINGS);
@@ -581,6 +614,7 @@ export function startApp(root: HTMLElement): void {
     model.set(EMPTY_MODEL);
     history.set([]);
     custom.set(NO_CUSTOM);
+    weeks.set([]);
     settings.set(DEFAULTS);
     firstRound();
     begin(FROM_SETTINGS);

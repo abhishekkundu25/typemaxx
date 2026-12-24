@@ -32,6 +32,10 @@ Spline Sans for the interface, Spline Sans Mono for the words. They are one fami
 - Nothing loops, except the caret's blink while waiting.
 - `prefers-reduced-motion` removes movement and keeps every state readable.
 
+## The line
+
+The statistics page is one chart, not a dashboard. Everything on it answers to the stretch of the line that is looked at: the title, the five figures, the list and the kinds. The figures are also the choice of what the line shows, and the list repeats the line turned downwards, one dot a run on one scale. Dates are real, so a break in practice is a gap. The line and the picked stretch are `--text`, the rest `--sub`; the accent marks only the run under the pointer, and heat has no place here. A number that mixes kinds of runs says which ones count.
+
 ## Floors
 
 - 4.5:1 for `--sub`, `--accent`, `--error` and `--hot` on `--bg`; 7:1 for `--text`. A test holds every theme to it. The one letter under the pace marker may fall below, to 3.7:1 at worst, for the moment the marker is on it.

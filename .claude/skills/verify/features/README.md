@@ -9,4 +9,5 @@ One page and one drive for each. `node .claude/skills/verify/scripts/verify.mjs 
 | Go faster than is comfortable, against a marker | [push](push.md) | `drives/push.mjs` |
 | Read ahead of the caret, with letters hidden | [ahead](ahead.md) | `drives/ahead.mjs` |
 | Type your own text or code | [custom text](custom-text.md) | `drives/custom-text.mjs` |
+| See how your typing changed over the months | [statistics](statistics.md) | `drives/statistics.mjs` |
 | Change anything from the Escape menu | [menu](menu.md) | `drives/menu.mjs` |

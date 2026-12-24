@@ -1,0 +1,574 @@
+.statistics {
+  width: 100%;
+  align-self: start;
+  padding-bottom: var(--s6);
+  font-variant-numeric: tabular-nums;
+}
+.statistics h1 {
+  max-width: 52rem;
+  font-size: clamp(1.75rem, 4vw, 3rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+/* A sentence that does not fit goes to the next line whole. */
+.statistics-sentence {
+  display: inline-block;
+}
+.statistics h2 {
+  font-size: var(--fs-l);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.statistics p {
+  color: var(--sub);
+}
+.statistics b {
+  color: var(--text);
+  font-weight: 600;
+}
+.statistics-top {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--s5);
+  padding: var(--s4) var(--gutter) 0;
+}
+.statistics-note {
+  max-width: 48rem;
+  margin-top: var(--s3);
+  padding-inline: var(--gutter);
+  text-wrap: pretty;
+}
+.statistics-save {
+  margin-top: var(--s7);
+}
+.statistics-link {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--sub);
+  text-underline-offset: 0.25em;
+}
+.statistics-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--s2) var(--s6);
+  margin-top: var(--s6);
+  padding-inline: var(--gutter);
+}
+/* The words change with every run that is touched. The line below must not move. */
+.statistics-when {
+  flex: 1 1 30rem;
+  min-width: 0;
+  min-height: 4.5rem;
+}
+
+/* Words that can be chosen, the way the modes in the top bar look. */
+.statistics-controls {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--s6);
+}
+.statistics-group {
+  display: flex;
+  gap: var(--s5);
+}
+.statistics-group[hidden] {
+  display: none;
+}
+.statistics-choice {
+  min-height: 2.5rem;
+  color: var(--sub);
+  white-space: nowrap;
+  transition: color var(--quick) var(--out);
+}
+.statistics-choice:hover,
+.statistics-choice[aria-pressed="true"] {
+  color: var(--text);
+}
+.statistics-choice[aria-pressed="true"] {
+  font-weight: 600;
+}
+.statistics-choice:disabled {
+  color: var(--sub);
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ── The line ── */
+
+.statistics-plot {
+  position: relative;
+  height: clamp(20rem, 50vh, 36rem);
+  margin-top: var(--s3);
+  overflow: hidden;
+  cursor: crosshair;
+  /* A finger scrolls the page up and down, and drags the stretch sideways. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.statistics-plot:focus-visible {
+  outline-offset: -3px;
+}
+.statistics-plot[data-grip="move"] {
+  cursor: grab;
+}
+.statistics-plot[data-grip="move"]:active {
+  cursor: grabbing;
+}
+.statistics-plot:is([data-grip="from"], [data-grip="to"]) {
+  cursor: ew-resize;
+}
+.statistics-drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: statistics-draw 900ms var(--out);
+}
+@keyframes statistics-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .statistics-drawing {
+    animation: none;
+  }
+}
+.statistics-drawing path {
+  fill: none;
+  stroke: var(--sub);
+  stroke-width: var(--dot);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.statistics-drawing .statistics-others {
+  stroke-width: calc(var(--dot) * 0.7);
+  opacity: 0.32;
+}
+.statistics-drawing .statistics-line {
+  stroke: var(--text);
+  stroke-width: 2.5px;
+}
+.statistics-muted {
+  opacity: 0.5;
+}
+.statistics-days .statistics-runs {
+  stroke-linecap: butt;
+  opacity: 0.6;
+}
+.statistics-rule {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px solid color-mix(in oklab, var(--line) 55%, transparent);
+}
+.statistics-rule span,
+.statistics-date,
+.statistics-break {
+  position: absolute;
+  color: var(--sub);
+  font-size: var(--fs-s);
+  line-height: 1;
+  white-space: nowrap;
+}
+.statistics-rule span {
+  left: var(--gutter);
+  bottom: 5px;
+}
+.statistics-date,
+.statistics-break {
+  bottom: 6px;
+  translate: -50% 0;
+}
+.statistics-break {
+  bottom: 44px;
+}
+.statistics-band {
+  position: absolute;
+  top: 0;
+  bottom: 34px;
+  background: color-mix(in oklab, var(--text) 4.5%, transparent);
+}
+.statistics-band-end,
+.statistics-band-start {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--sub);
+}
+.statistics-band-end {
+  left: auto;
+  right: 0;
+}
+.statistics-level {
+  position: absolute;
+  border-top: 1px dashed var(--text);
+}
+.statistics-level::after {
+  content: attr(data-value);
+  position: absolute;
+  left: var(--s2);
+  bottom: 4px;
+  padding: 2px 4px;
+  font-size: var(--fs-s);
+  line-height: 1;
+}
+.statistics-level-was {
+  border-color: var(--sub);
+  color: var(--sub);
+}
+.statistics-level-under::after {
+  top: 4px;
+  bottom: auto;
+}
+.statistics-end {
+  position: absolute;
+  margin-left: var(--s3);
+  translate: 0 -50%;
+  font-size: var(--fs-l);
+  font-weight: 600;
+  line-height: 1;
+}
+.statistics-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+.statistics-mark::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 34px;
+  left: -0.5px;
+  width: 1px;
+  background: var(--sub);
+}
+.statistics-mark i {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.statistics-mark-value,
+.statistics-mark-date {
+  position: absolute;
+  line-height: 1;
+  white-space: nowrap;
+}
+.statistics-mark-value {
+  top: 0;
+  left: 0;
+  padding: 4px 8px;
+  font-weight: 600;
+}
+.statistics-mark-left .statistics-mark-value {
+  left: auto;
+  right: 0;
+}
+.statistics-mark-date {
+  bottom: 0;
+  translate: -50% 0;
+  padding: 6px 10px;
+  font-size: var(--fs-s);
+}
+.statistics-mark-left .statistics-mark-date {
+  translate: -85% 0;
+}
+
+/* ── What counts ── */
+
+.statistics-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s5);
+  padding: var(--s1) var(--gutter) 0;
+  font-size: var(--fs-s);
+}
+.statistics-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: 2.5rem;
+  color: var(--sub);
+}
+.statistics-kind[hidden] {
+  display: none;
+}
+.statistics-kind i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: var(--counts, 0.4);
+}
+.statistics-kind span {
+  color: var(--sub);
+}
+.statistics-kind:disabled {
+  cursor: default;
+}
+.statistics-kind[aria-pressed="true"],
+.statistics-kind:not(:disabled):hover {
+  color: var(--text);
+}
+.statistics-kind[aria-pressed="true"] {
+  --counts: 1;
+}
+.statistics-reset {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--sub);
+  text-underline-offset: 0.25em;
+}
+.statistics-hint {
+  margin-inline-start: auto;
+}
+
+/* ── Figures: each one can be the line ── */
+
+.statistics-figures {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--s5);
+  margin: var(--s5) var(--gutter) 0;
+}
+.statistics-figure {
+  display: grid;
+  align-content: start;
+  padding-top: var(--s3);
+  border-top: 2px solid transparent;
+  text-align: start;
+  transition: border-color var(--quick) var(--out);
+}
+.statistics-figure:hover {
+  border-color: var(--line);
+}
+.statistics-figure[aria-pressed="true"] {
+  border-color: var(--text);
+}
+.statistics-name,
+.statistics-change {
+  color: var(--sub);
+}
+.statistics-figure[aria-pressed="true"] .statistics-name {
+  color: var(--text);
+}
+.statistics-value {
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.statistics-value small {
+  color: var(--sub);
+  font-size: var(--fs-l);
+  letter-spacing: 0;
+}
+.statistics-figure[aria-pressed="true"] .statistics-value {
+  font-weight: 600;
+}
+
+/* ── The runs ── */
+
+.statistics-below {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  gap: var(--s7);
+  align-items: start;
+  margin: var(--s7) var(--gutter) 0;
+}
+.statistics-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--s5);
+}
+.statistics-side h2 {
+  line-height: 2.5rem;
+}
+.statistics-table {
+  width: 100%;
+  margin-top: var(--s3);
+  border-collapse: collapse;
+}
+.statistics-table :is(td, th) {
+  padding: 0.28rem 0 0.28rem var(--s4);
+  color: var(--sub);
+  font-weight: 400;
+  text-align: end;
+  white-space: nowrap;
+}
+.statistics-table th {
+  font-size: var(--fs-s);
+}
+.statistics-table :is(td, th):first-child {
+  padding-left: 0;
+}
+.statistics-table :is(.statistics-day, .statistics-time, .statistics-label) {
+  text-align: start;
+}
+.statistics-table td:is(.statistics-day, .statistics-speed, .statistics-label) {
+  color: var(--text);
+}
+.statistics-table .statistics-speed {
+  font-weight: 600;
+}
+.statistics-side .statistics-label {
+  white-space: normal;
+}
+.statistics-pick {
+  min-height: 2.5rem;
+  text-align: start;
+}
+.statistics-pick:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.statistics-pick[aria-pressed="true"] {
+  font-weight: 600;
+}
+.statistics-list tbody tr:hover td {
+  color: var(--text);
+}
+.statistics-table .statistics-fresh:not(:nth-child(2)) td {
+  padding-top: 0.9rem;
+}
+.statistics-day-row {
+  display: none;
+}
+/* The line again, turned downwards: one dot for a run, all on one scale. */
+.statistics-table .statistics-strip {
+  position: relative;
+  width: 30%;
+}
+.statistics-strip div {
+  position: absolute;
+  inset: 0 var(--s4) 0 var(--s6);
+}
+td.statistics-strip div::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: var(--mean);
+  border-left: 1px solid var(--line);
+}
+.statistics-strip i {
+  position: absolute;
+  bottom: calc(0.28rem + 0.75em - 3.5px);
+  width: 7px;
+  height: 7px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: var(--sub);
+}
+.statistics-list tbody tr:hover .statistics-strip i {
+  background: var(--accent);
+}
+.statistics-strip span {
+  position: absolute;
+  left: var(--mean);
+  bottom: 0.28rem;
+  translate: -50% 0;
+}
+
+@media (max-width: 72rem) {
+  .statistics-below {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s6);
+  }
+  .statistics-side {
+    max-width: 34rem;
+  }
+}
+@media (max-width: 56rem) {
+  .statistics-table .statistics-wide {
+    display: none;
+  }
+  /* Five numbers in a column read better than five squeezed into a row. */
+  .statistics-figures {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-top: var(--s3);
+  }
+  .statistics-figure {
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    padding: var(--s2) 0;
+    border-top: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .statistics-value {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    align-self: center;
+    font-size: 1.75rem;
+  }
+  .statistics-change {
+    font-size: var(--fs-s);
+  }
+}
+@media (max-width: 40rem) {
+  .statistics-bar {
+    margin-top: var(--s5);
+  }
+  .statistics-when {
+    flex-basis: 100%;
+    min-height: 6.5rem;
+  }
+  .statistics-group {
+    gap: var(--s4);
+  }
+  .statistics-plot {
+    height: 21rem;
+  }
+  .statistics-kinds {
+    column-gap: var(--s4);
+  }
+  .statistics-hint {
+    margin: var(--s1) 0;
+  }
+  .statistics-end {
+    margin-left: var(--s2);
+    font-size: var(--fs-m);
+  }
+  /* The day gets a row of its own, so that a kind fits on one line. */
+  .statistics-list :is(.statistics-strip, .statistics-day) {
+    display: none;
+  }
+  .statistics-list .statistics-time {
+    padding-left: 0;
+  }
+  .statistics-day-row {
+    display: table-row;
+  }
+  .statistics-table .statistics-day-row td {
+    padding: 0.9rem 0 0.1rem;
+    color: var(--text);
+    text-align: start;
+  }
+  .statistics-table .statistics-fresh:not(:nth-child(2)) td {
+    padding-top: 0.28rem;
+  }
+  .statistics-list .statistics-label {
+    width: 100%;
+    white-space: normal;
+  }
+  .statistics-table :is(td, th) {
+    padding-left: var(--s3);
+    vertical-align: baseline;
+  }
+  .statistics-below {
+    margin-top: var(--s6);
+  }
+}

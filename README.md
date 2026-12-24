@@ -29,6 +29,7 @@ npm run preview    # serve dist/ locally
 | T, R, W on the results | practise your weak spots, repeat the same words, open weak spots |
 | Shift+Enter | starts the same words over |
 | Shift+Tab | leaves a drill |
+| ←→ on the statistics | an earlier or a later stretch, or from run to run when the line has the focus |
 
 Or use the mouse: the modes are in the top bar, and the buttons under the words start over or bring new ones.
 
@@ -46,6 +47,10 @@ In the menu, ↑↓ moves, ←→ changes, and typing finds: `1k`, `nord`, `punc
 
 On the weak spots screen, pick any combination to drill only that.
 
+**Statistics**, in the top bar, is one long line of your speed over real dates. Drag over it to look at any stretch and compare it with the one before. The line can also show accuracy, consistency, word starts or time practised. Runs of different kinds are not comparable, so only time, words and quote runs count until you say otherwise.
+
+![The statistics page: speed over nine months, with the last three picked](docs/images/statistics.png)
+
 ## How it learns
 
 After each run, typemaxx looks at every letter, pair and triple you typed (a *gram*) and updates two numbers: how often you miss it and how long it takes you.
@@ -62,7 +67,7 @@ After each run, typemaxx looks at every letter, pair and triple you typed (a *gr
 
 What the evidence says about typing practice, and where it is thin: [docs/research/typing-practice.md](docs/research/typing-practice.md).
 
-Your data, your own text included, stays in your browser's storage. Export, import and erase are in the menu.
+Your data, your own text included, stays in your browser's storage. Export, import and erase are in the menu. The last 10,000 runs are kept, which is years, but only in that browser: clearing its data erases them, and Safari may do so after a week without a visit. Save a copy now and then.
 
 ## Checks
 

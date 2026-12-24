@@ -25,7 +25,7 @@ This is the check while you work. It does not replace the full one before a rele
 
 ## Launch
 
-The script starts its own Vite server for this checkout on a free port and its own headless Chromium, and stops both when it ends, also when it fails. Two checks can run side by side, in one checkout or in several worktrees. There is nothing to start first and nothing to tear down. Never drive a server you did not start: port 4173 or 5173 may be the user's.
+The script starts its own Vite server for this checkout on a free port and its own headless Chromium, and stops both when it ends, also when it fails. Two checks can run side by side, in one checkout or in several worktrees. A dev server of the same checkout does not disturb them, though `npm run e2e` refuses to start beside one. There is nothing to start first and nothing to tear down. Never drive a server you did not start: port 4173 or 5173 may be the user's.
 
 Dependencies come from `npm ci`, the browser once from `npx playwright install chromium`.
 
@@ -45,12 +45,12 @@ export default {
 };
 ```
 
-- `open(path, { storage, ...context })` opens a page as a new visitor. `storage` fills typemaxx's keys: `settings`, `model`, `history`, `custom`. It is written once, so a reload finds what the app stored.
+- `open(path, { storage, ...context })` opens a page as a new visitor. `storage` fills typemaxx's keys: `settings`, `model`, `history`, `custom`, `weeks`. It is written once, so a reload finds what the app stored.
 - `words(page)` gives the words on the test screen. Type them with `page.keyboard.type(text, { delay })`.
 - `shot(page, name)` keeps a picture. `expect` is Playwright's.
 - A page error or a response of 400 or more fails the drive.
 
-Handles that hold: `#app[data-screen]` (`test`, `results`, `weak spots`, `your text`), `.app--typing`, `.app-about`, `.app-target`, `.app-purpose`, `.stage-marker`, `[data-veil]`, `.app-notice`, `#stage-text`, `.stage-ok`, `.stage-bad`, `.stage-caret`, `.results-standing`, the dialog named `menu`, `[data-row="<setting>"]`. In the menu, type what you want and press Enter; do not count arrow presses.
+Handles that hold: `#app[data-screen]` (`test`, `results`, `weak spots`, `statistics`, `your text`), `.app--typing`, `.app-about`, `.app-target`, `.app-purpose`, `.stage-marker`, `[data-veil]`, `.app-notice`, `#stage-text`, `.stage-ok`, `.stage-bad`, `.stage-caret`, `.results-standing`, the slider named `speed over time`, the dialog named `menu`, `[data-row="<setting>"]`. In the menu, type what you want and press Enter; do not count arrow presses.
 
 ## Evidence
 

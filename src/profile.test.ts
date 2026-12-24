@@ -21,6 +21,7 @@ test("an export comes back as it was", () => {
     model: EMPTY_MODEL,
     history: [run(1), run(2)],
     custom: { text: "One two three.", at: 1 },
+    weeks: [{ when: 5, over: { th: 142 } }],
   };
   expect(importProfile(exportProfile(profile))).toEqual(profile);
 });
@@ -70,9 +71,9 @@ test("how a run with hidden letters went is kept, and dropped alone when it is b
 });
 
 test("history forgets its oldest runs, not its newest", () => {
-  const full = Array.from({ length: 2000 }, (_, i) => run(i));
-  const kept = keepRun(full, run(9999));
-  expect(kept).toHaveLength(2000);
-  expect(kept.at(-1)?.when).toBe(9999);
+  const full = Array.from({ length: 10_000 }, (_, i) => run(i));
+  const kept = keepRun(full, run(99_999));
+  expect(kept).toHaveLength(10_000);
+  expect(kept.at(-1)?.when).toBe(99_999);
   expect(kept[0]?.when).toBe(1);
 });

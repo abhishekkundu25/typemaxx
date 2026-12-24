@@ -91,20 +91,30 @@ a.app-key {
 .app-tool[hidden] {
   display: none;
 }
-#app[data-screen="weak spots"] .app-weak {
+#app[data-screen="weak spots"] .app-weak,
+#app[data-screen="statistics"] .app-statistics {
   color: var(--text);
 }
 .app-sound b {
   font-weight: 600;
 }
 /* No room for seven modes: the menu has them. */
-@media (max-width: 62rem) {
+@media (max-width: 66rem) {
   .app-modes {
     display: none;
   }
 }
 @media (max-width: 30rem) {
   .app-sound {
+    display: none;
+  }
+  .app-head {
+    gap: var(--s2);
+  }
+  .app-head .app-key {
+    padding-inline: 0.5em;
+  }
+  .app-menu .key-hint {
     display: none;
   }
 }
