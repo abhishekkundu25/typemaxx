@@ -4,13 +4,13 @@ import { USAGE_TABLE } from "../core/usage-table.ts";
 /** Every page a search engine should know, home first. A test holds public/sitemap.xml to it. */
 export const SITE = "https://typemaxx.com";
 export const PAGES = [
-  { path: "learn/slow-letter-pairs/", name: "Practise the letter pairs that slow you down" },
-  { path: "learn/reading-ahead/", name: "Read ahead while you type" },
+  { path: "learn/slow-letter-pairs/", name: "How to practise slow letter pairs" },
+  { path: "learn/reading-ahead/", name: "How to read ahead while you type" },
   { path: "learn/creamy-keyboard-sounds/", name: "Type with creamy keyboard sounds" },
   { path: "learn/how-to-type-faster/", name: "How to type faster, and what is proven" },
   {
     path: "learn/monkeytype-keybr-comparison/",
-    name: "typemaxx, Monkeytype and Keybr compared",
+    name: "How typemaxx compares with Monkeytype and Keybr",
   },
 ] as const;
 
@@ -60,7 +60,7 @@ const links = (path: string): string => `<ul>
 const foot = (path: string): string => `<footer class="learn-foot">
       <h2>Read next</h2>
       ${links(path)}
-      <p>typemaxx is a free typing test and trainer. No account, no ads. <a href="/">Start typing</a></p>
+      <p>typemaxx is a free typing test and trainer with no account and no ads. <a href="/">Start typing</a></p>
     </footer>`;
 
 /** The ten commonest grams of a length, as rows. From the same table that ranks weak spots. */

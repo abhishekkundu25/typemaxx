@@ -35,3 +35,7 @@ Spec: [search basics](../../specs/search-basics.md).
 | First load, styles | 8.04 KB, was 7.62 |
 | Slowest key, two runs | 0.6 and 0.9 ms, main 0.7 and 0.5 (limit 8) |
 | Opening the menu, two runs | 17.3 and 20.8 ms, main 20.0 and 17.1. Over the limit of 16 on both: a known miss, not of this change |
+
+## The wording of the pages
+
+The first text was correct and read like a machine. Neon, Opus 5.5 and GPT-6.3 Astra each rewrote all six pages under the same rules: same length, same facts, same links. Opus 5.6 judged them without the names, and Astra's version won because it reads like a person. The judge found 48 places where that version had changed the meaning, 21 of them serious. Those were repaired, better sentences came in from the other two, and another agent then compared the result with the checked text: 18 more points, all taken over. The last trims to size were not checked again by somebody else.
