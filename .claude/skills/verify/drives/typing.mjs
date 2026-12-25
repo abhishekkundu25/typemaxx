@@ -25,7 +25,7 @@ export default {
     await page.waitForTimeout(450);
     await page.keyboard.press("w");
     await expect(app).toHaveAttribute("data-screen", "weak spots");
-    await page.keyboard.press("Backspace");
+    await page.keyboard.press("Escape");
     await expect(app).toHaveAttribute("data-screen", "test");
     expect(await words(page)).not.toBe(text);
   },

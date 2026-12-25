@@ -45,7 +45,7 @@ export default {
     await expect(weak.locator(".insights-gram-hero")).toHaveText("th");
     await expect(weak.locator(".insights-everyday")).toContainText("in every 1,000 characters");
     await shot(weak, "weak-spots");
-    await weak.keyboard.press("Backspace");
+    await weak.keyboard.press("Escape");
     await expect(weak.locator(".app-purpose")).toHaveText("ordinary text");
 
     await weak.locator(".app-weak").click();

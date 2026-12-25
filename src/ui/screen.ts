@@ -1,3 +1,4 @@
+import { dropRepeats, isEscape } from "./keys.ts";
 import { standsFor, vimOn } from "./vim.ts";
 
 /**
@@ -12,6 +13,10 @@ interface ScreenOptions {
   readonly graceMs?: number;
   /** Runs for plain keys only: no ctrl, alt or meta, no Enter on a link, and never under an open dialog. */
   readonly onKey: (event: KeyboardEvent) => void;
+  /** One step out: Esc, and q with vim keys on. A screen without it leaves Esc to the app. */
+  readonly onBack?: () => void;
+  /** Asked before going back. True when there was something on the screen to end first. */
+  readonly onCancel?: () => boolean;
 }
 
 /** What the browser does with these keys when no screen wants them, in pixels. */
@@ -27,6 +32,8 @@ const TAG = "typemaxx-screen";
 class ScreenElement extends HTMLElement {
   graceMs = 0;
   onKey: (event: KeyboardEvent) => void = () => {};
+  onBack: (() => void) | undefined;
+  onCancel: () => boolean = () => false;
   #listening: AbortController | null = null;
   #shownAt = 0;
 
@@ -44,11 +51,19 @@ class ScreenElement extends HTMLElement {
     this.#listening = null;
   }
 
-  /** With vim keys on, a letter goes on as the key it stands for. No screen has to know. */
+  /** Before anybody else hears a key: the way out, and with vim keys on, what a letter stands for. */
   readonly #steer = (event: KeyboardEvent): void => {
-    if (!vimOn() || event.isComposing || dialogOpen()) return;
-    if (takesText(event.target) || this.hasAttribute("data-finding")) return;
-    const key = standsFor(event);
+    if (event.defaultPrevented || event.isComposing || dialogOpen()) return;
+    const moves = vimOn() && !this.hasAttribute("data-letters");
+    const key = moves ? standsFor(event) : undefined;
+    if (key === "Escape" || isEscape(event)) {
+      if (!this.onBack) return;
+      event.preventDefault();
+      if (event.repeat) return;
+      dropRepeats();
+      if (!this.onCancel()) this.onBack();
+      return;
+    }
     if (!key || !event.target) return;
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -57,7 +72,7 @@ class ScreenElement extends HTMLElement {
       new KeyboardEvent("keydown", { key, repeat, bubbles: true, cancelable: true }),
     );
     // A made-up key does not scroll by itself.
-    if (unused && !takesText(document.activeElement)) scrollBy(0, SCROLLS[key] ?? 0);
+    if (unused && !this.hasAttribute("data-letters")) scrollBy(0, SCROLLS[key] ?? 0);
   };
 
   readonly #hear = (event: KeyboardEvent): void => {
@@ -73,13 +88,12 @@ class ScreenElement extends HTMLElement {
     // Enter on a link opens the link.
     if (event.key === "Enter" && event.target instanceof HTMLAnchorElement) return;
     this.onKey(event);
+    // WebKit can take it for the way back in the history, and leave with what was picked or pasted.
+    if (event.key === "Backspace" && !this.hasAttribute("data-letters")) event.preventDefault();
   };
 }
 
 if (!customElements.get(TAG)) customElements.define(TAG, ScreenElement);
-
-const takesText = (target: EventTarget | null): boolean =>
-  target instanceof Element && target.matches("input, textarea, select, [contenteditable]");
 
 function dialogOpen(): boolean {
   const dialogs = document.querySelectorAll('dialog[open], [role="dialog"], [role="alertdialog"]');
@@ -90,7 +104,7 @@ function dialogOpen(): boolean {
   );
 }
 
-/** With `data-finding` on it, a screen takes letters as letters, also with vim keys on. */
+/** While `data-letters` is on it, a screen takes letters as letters, also with vim keys on. */
 export function createScreen(options: ScreenOptions): HTMLElement {
   const el = document.createElement(TAG) as ScreenElement;
   el.className = `screen ${options.className}`;
@@ -99,5 +113,7 @@ export function createScreen(options: ScreenOptions): HTMLElement {
   el.setAttribute("aria-label", options.label);
   el.graceMs = options.graceMs ?? 0;
   el.onKey = options.onKey;
+  el.onBack = options.onBack;
+  if (options.onCancel) el.onCancel = options.onCancel;
   return el;
 }

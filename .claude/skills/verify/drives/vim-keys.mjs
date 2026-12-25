@@ -53,9 +53,17 @@ export default {
     await shot(page, "weak-spots-finding");
     await page.keyboard.press("Space");
     await page.keyboard.type("jl");
+    const gram = await page.locator(".insights-gram-hero").textContent();
+    await page.keyboard.type("/th");
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".insights-gram-hero")).toHaveText(gram);
     await expect(page.locator(".insights-gram-hero")).not.toHaveText("th");
     await expect(page.locator(".insights-picks")).toHaveText("th");
     await shot(page, "weak-spots-moving");
+    await page.keyboard.press("q");
+    await expect(app).toHaveAttribute("data-screen", "test");
+    await page.locator(".app-weak").click();
+    await expect(page.locator(".insights-picks")).toHaveText("th");
 
     await page.getByRole("button", { name: "statistics", exact: true }).click();
     await expect(app).toHaveAttribute("data-screen", "statistics");
@@ -63,6 +71,8 @@ export default {
     const latest = await title.textContent();
     await page.keyboard.press("h");
     await expect(title).not.toHaveText(latest);
+    await page.waitForTimeout(1000); // The line draws itself in.
+    await shot(page, "statistics");
 
     const small = await open("/", {
       storage: { ...storage, settings: { ...storage.settings, vim: true } },

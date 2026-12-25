@@ -158,7 +158,9 @@ test("typing a gram finds it even where the list has not been opened yet", async
   await expect(option(page, "zsz")).toBeInViewport();
 });
 
-test("Backspace goes back, and nothing is heard under an open dialog", async ({ page }) => {
+test("Escape goes back, Backspace does not, and nothing is heard under an open dialog", async ({
+  page,
+}) => {
   await open(page, "rich");
   await page.evaluate(() => {
     const dialog = document.createElement("dialog");
@@ -168,12 +170,14 @@ test("Backspace goes back, and nothing is heard under an open dialog", async ({ 
     dialog.showModal();
   });
   await page.keyboard.press("5");
-  await page.keyboard.press("Backspace");
   expect(await calls(page)).toEqual([]);
   await expect(page.locator('[aria-selected="true"]')).toHaveCount(0);
   await page.evaluate(() => document.querySelector("dialog")?.close());
-  await page.keyboard.press("Escape");
+  // A letter is corrected that way, and the page has to stay for it.
+  await page.keyboard.type("tb");
   await page.keyboard.press("Backspace");
+  expect(await calls(page)).toEqual([]);
+  await page.keyboard.press("Escape");
   expect(await calls(page)).toEqual(["back"]);
 });
 
@@ -297,17 +301,17 @@ test("with vim keys / finds a gram by its letters, at any pace", async ({ page }
   await page.keyboard.down("/");
   await page.keyboard.down("/");
   await page.keyboard.up("/");
-  await expect(line).toHaveText("type a gram, enter ends");
+  await expect(line).toHaveText("type a gram, enter keeps, esc cancels");
   await page.keyboard.press("g");
   await page.clock.runFor(5000);
   await page.keyboard.press("h");
   await expect(option(page, "gh")).toBeFocused();
-  await expect(line).toHaveText("finding “gh”, enter ends");
+  await expect(line).toHaveText("finding “gh”, enter keeps, esc cancels");
   await page.keyboard.press("x");
-  await expect(line).toHaveText("nothing starts with “ghx”");
+  await expect(line).toHaveText("nothing starts with “ghx”, enter keeps, esc cancels");
   // It takes back a letter, and does not leave the page.
   await page.keyboard.press("Backspace");
-  await expect(line).toHaveText("finding “gh”, enter ends");
+  await expect(line).toHaveText("finding “gh”, enter keeps, esc cancels");
   await page.keyboard.press("Enter");
   await expect(picks(page)).toHaveClass(/insights-picks-none/);
   await page.keyboard.press("l");
@@ -320,6 +324,59 @@ test("with vim keys / finds a gram by its letters, at any pace", async ({ page }
   await expect(option(page, "mb")).not.toBeFocused();
   await page.keyboard.press("Enter");
   expect(await calls(page)).toEqual(["drill mb"]);
+});
+
+test("Escape gives up a search and goes back to where it began", async ({ page }) => {
+  await open(page, "rich&vim");
+  await option(page, "gr").focus();
+  await page.keyboard.type("/mb");
+  await expect(option(page, "mb")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(option(page, "gr")).toBeFocused();
+  expect(await calls(page)).toEqual([]);
+  // The letters move again, and the next Escape is the way out.
+  await page.keyboard.press("l");
+  await expect(option(page, "gr")).not.toBeFocused();
+  await page.keyboard.press("Escape");
+  expect(await calls(page)).toEqual(["back"]);
+});
+
+test("in a search q is a letter, and outside it goes back", async ({ page }) => {
+  await open(page, "rich&vim");
+  const back = page.getByRole("button", { name: "back" });
+  await expect(back).toHaveText("backq", { useInnerText: true });
+  await page.keyboard.type("/q");
+  await expect(option(page, "q")).toBeFocused();
+  await expect(back).toHaveText("backesc", { useInnerText: true });
+  expect(await calls(page)).toEqual([]);
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("q");
+  expect(await calls(page)).toEqual(["back"]);
+});
+
+test("Tab and a click elsewhere end a search, so Enter is the button's", async ({ page }) => {
+  await open(page, "rich&vim");
+  const line = page.locator(".insights-keys");
+  const more = page.getByRole("button", { name: "show all 64" });
+  for (const leave of [
+    () => page.keyboard.press("Tab"),
+    // Without the mouse: a click would press the button.
+    () => more.focus(),
+  ]) {
+    await page.keyboard.type("/mb");
+    await expect(line).toContainText("finding “mb”");
+    await leave();
+    await expect(more).toBeFocused();
+    await expect(line).toHaveText("h j k l move, space picks, / finds", { useInnerText: true });
+  }
+  await page.keyboard.press("Enter");
+  await expect(more).toBeHidden();
+  // From one list into the next, too.
+  await page.keyboard.type("/b");
+  await expect(option(page, "b")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.locator('.insights-grams [role="option"]:focus')).toHaveCount(1);
+  await expect(line).toHaveText("h j k l move, space picks, / finds", { useInnerText: true });
 });
 
 test("the hints say what the letters do, with vim keys and without", async ({ page }) => {

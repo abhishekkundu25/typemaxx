@@ -65,7 +65,7 @@ test("the same text keeps its place, another one starts at the beginning", async
   expect(await calls(page)).toEqual(["use from 0"]);
 });
 
-test("keys in the field only write, and Escape is left to the app", async ({ page }) => {
+test("keys in the field only write, and Escape leaves it for the button", async ({ page }) => {
   await open(page);
   await page.keyboard.type("no 10");
   await page.keyboard.press("Backspace");
@@ -73,7 +73,64 @@ test("keys in the field only write, and Escape is left to the app", async ({ pag
   await expect(field(page)).toHaveValue("no 1\n");
   expect(await calls(page)).toEqual([]);
   await page.keyboard.press("Escape");
-  expect(await calls(page)).toEqual(["menu"]);
+  await expect(button(page, "type this")).toBeFocused();
+  await expect(field(page)).toHaveValue("no 1\n");
+  expect(await calls(page)).toEqual([]);
+  await page.keyboard.press("Escape");
+  expect(await calls(page)).toEqual(["back"]);
+});
+
+test("an empty field is left with the page, and one with nothing to type still lets go", async ({
+  page,
+}) => {
+  await open(page);
+  await field(page).fill("\u{1F44B}");
+  await expect(button(page, "type this")).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(button(page, "clear")).toBeFocused();
+  await page.keyboard.press("0");
+  await expect(field(page)).toBeFocused();
+  await expect(field(page)).toHaveValue("");
+  expect(await calls(page)).toEqual([]);
+  await page.keyboard.press("Escape");
+  expect(await calls(page)).toEqual(["back"]);
+});
+
+test("Escape that ends an input method's word stays with it", async ({ page }) => {
+  await open(page, "case=prose");
+  const press = (init: object) =>
+    field(page).evaluate(
+      (el, more) =>
+        el.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "Escape",
+            bubbles: true,
+            cancelable: true,
+            ...more,
+          }),
+        ),
+      init,
+    );
+  for (const composing of [{ isComposing: true }, { keyCode: 229 }]) {
+    // True when nobody took it from the browser.
+    expect(await press(composing)).toBe(true);
+    await expect(field(page)).toBeFocused();
+  }
+  expect(await press({})).toBe(false);
+  await expect(field(page)).not.toBeFocused();
+});
+
+test("with vim keys q goes back from a button and is a letter in the field", async ({ page }) => {
+  await open(page, "vim");
+  const back = button(page, "back");
+  await page.keyboard.type("q");
+  await expect(field(page)).toHaveValue("q");
+  await expect(back).toHaveText("backesc", { useInnerText: true });
+  await page.keyboard.press("Escape");
+  await expect(back).toHaveText("backq", { useInnerText: true });
+  expect(await calls(page)).toEqual([]);
+  await page.keyboard.press("q");
+  expect(await calls(page)).toEqual(["back"]);
 });
 
 test("a key finds the field again when nothing has the focus", async ({ page }) => {
@@ -84,9 +141,12 @@ test("a key finds the field again when nothing has the focus", async ({ page }) 
   expect(await calls(page)).toEqual([]);
 });
 
-test("outside the field, 0 clears, undo restores and Backspace goes back", async ({ page }) => {
+test("on a button 0 clears, undo restores and Backspace does nothing", async ({ page }) => {
   await open(page, "case=prose");
   const text = await field(page).inputValue();
+  await expect(button(page, "clear").locator("kbd")).toBeHidden();
+  // With the focus nowhere a key is meant for the text, so it is not offered there either.
+  await field(page).blur();
   await expect(button(page, "clear").locator("kbd")).toBeHidden();
   await button(page, "clear").focus();
   await expect(button(page, "clear").locator("kbd")).toBeVisible();
@@ -97,6 +157,8 @@ test("outside the field, 0 clears, undo restores and Backspace goes back", async
   await expect(field(page)).toHaveValue(text);
   await button(page, "back").focus();
   await page.keyboard.press("Backspace");
+  expect(await calls(page)).toEqual([]);
+  await page.keyboard.press("Enter");
   expect(await calls(page)).toEqual(["back"]);
 });
 

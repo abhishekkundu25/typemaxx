@@ -444,3 +444,28 @@ test("switching vim keys changes the open menu at once, both ways", async ({ pag
   await page.keyboard.type(" k");
   await expect(filter(page)).toHaveValue("vim k");
 });
+
+test("q answers a question like Escape, and closes only without one", async ({ page }) => {
+  await openMenu(page, { vim: true });
+  await page.keyboard.press("G");
+  await page.keyboard.press("Enter");
+  await expect(selected(page)).toHaveText("Erase every run, weak spot and setting?");
+  await expect(hint(page)).toHaveText("enter go aheadq cancel");
+  await page.keyboard.down("q");
+  await page.keyboard.down("q");
+  await page.keyboard.up("q");
+  await expect(selected(page)).toHaveText("erase everything");
+  await expect(menu(page)).toBeVisible();
+  await page.keyboard.press("q");
+  await expect(menu(page)).toBeHidden();
+});
+
+test("Escape with a modifier does nothing in the menu", async ({ page }) => {
+  await openMenu(page);
+  for (const held of ["Shift", "Control", "Alt", "Meta"]) {
+    await page.keyboard.press(`${held}+Escape`);
+    expect(await menu(page).isVisible(), held).toBe(true);
+  }
+  await page.keyboard.press("Escape");
+  await expect(menu(page)).toBeHidden();
+});

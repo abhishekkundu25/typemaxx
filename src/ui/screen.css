@@ -6,8 +6,10 @@
   font: 400 var(--fs-s) / 1 var(--font-ui);
   margin-inline-start: 0.5em;
 }
+/* With vim keys on, letters are still letters while a page takes text. */
 :root:not([data-vim]) .vim-keys,
-:root[data-vim] .plain-keys {
+.screen[data-letters] .vim-keys,
+:root[data-vim] .screen:not([data-letters]) .plain-keys {
   display: none;
 }
 /* A phone has no keys to hint at. */

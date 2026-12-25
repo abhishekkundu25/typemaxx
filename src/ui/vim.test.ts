@@ -4,14 +4,15 @@ import { standsFor } from "./vim.ts";
 const press = (key: string, held: Partial<KeyboardEvent> = {}) =>
   standsFor({ key, ctrlKey: false, metaKey: false, altKey: false, ...held } as KeyboardEvent);
 
-test("letters stand for arrows, and capitals and other letters for nothing", () => {
-  expect([..."hjkl"].map((key) => press(key))).toEqual([
+test("letters stand for arrows, q for Escape, and capitals and other letters for nothing", () => {
+  expect([..."hjklq"].map((key) => press(key))).toEqual([
     "ArrowLeft",
     "ArrowDown",
     "ArrowUp",
     "ArrowRight",
+    "Escape",
   ]);
-  expect([..."HJKLxq/"].map((key) => press(key)).filter(Boolean)).toEqual([]);
+  expect([..."HJKLxQ/"].map((key) => press(key)).filter(Boolean)).toEqual([]);
 });
 
 test("gg is the start and G the end, and any key in between breaks a gg", () => {

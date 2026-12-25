@@ -24,7 +24,7 @@ npm run preview    # serve dist/ locally
 | Key | Does |
 |---|---|
 | any letter | starts the test |
-| Esc | opens and closes the menu, on every screen |
+| Esc | one step back: from weak spots, statistics or your text to the words. On the words and the results it opens the menu, and in the menu it closes it |
 | Tab | restarts, or starts what the results say comes next |
 | T, R, W on the results | practise your weak spots, repeat the same words, open weak spots |
 | Shift+Enter | starts the same words over |
@@ -38,9 +38,9 @@ npm run preview    # serve dist/ locally
 | h j k l | what ←↓↑→ do, in the menu and on every screen but the test |
 | gg, G | the first and the last row or combination, or the top and the bottom of the page |
 | / | finds: a setting in the menu, a combination on the weak spots. Until then letters do not search |
-| Enter | chooses what the menu has found, or ends the search on the weak spots. Then letters move again |
-| Esc | leaves the filter of the menu, and closes the menu when nothing is being looked for |
-| q | closes the menu |
+| Enter | chooses what the menu has found, or keeps what the weak spots have. Then letters move again |
+| Esc | gives up what `/` began. When nothing is being looked for, one step back, as without vim keys |
+| q | the same step back: out of the menu, weak spots, statistics or your text |
 
 Or use the mouse: the modes are in the top bar, and the buttons under the words start over or bring new ones.
 
@@ -54,11 +54,11 @@ In the menu, ↑↓ moves, ←→ changes, and typing finds: `1k`, `nord`, `punc
 | adapt | words around your weakest combinations, then an ordinary text, in turns. When nothing stands out it says so and gives ordinary text |
 | push | words with a marker 2 wpm above your recent speed. Stay ahead of it and do not mind the mistakes. You get three tries at the same words, then an easy run |
 | ahead | a passage from a book with the next letters hidden, so you have to read ahead. `hidden letters` is auto, which follows how you do, or 1 to 8. A miss or a second's wait shows them again |
-| custom | your own text or code, a passage at a time. typemaxx remembers where you were |
+| custom | your own text or code, a passage at a time. typemaxx remembers where you were. What you pasted and have not used yet stays in the field until the tab closes |
 
 A new best throws sparks, once you have three earlier runs of the same kind. So does reaching the goal of a *push*. If your system asks for reduced motion, there are none.
 
-On the weak spots screen, pick any combination to drill only that.
+On the weak spots screen, pick any combination to drill only that. Picks stay until you drill or clear them, or the tab closes.
 
 **On-screen keyboard**, in the menu, draws a US keyboard under the words. The keys for numbers and signs show both their characters, and what you type lights up, with the Shift to hold for capitals and upper signs. On a phone there is only room for the letters and a few signs.
 

@@ -80,6 +80,8 @@ if (query.has("live")) {
   app?.replaceChildren(
     createInsights({
       ...fixture,
+      picked: [],
+      onPick() {},
       onDrill: (grams) => calls.push(`drill ${grams.join(" ")}`),
       onBack: () => calls.push("back"),
     }),

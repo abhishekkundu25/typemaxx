@@ -57,8 +57,8 @@ export function createStatistics(options: StatisticsOptions): HTMLElement {
   const tonight = addDays(midnight(now), 1);
   const runs = options.runs.filter((r) => r.when < tonight).toSorted((a, b) => a.when - b.when);
   const [first, last] = [runs[0], runs.at(-1)];
-  const el = createScreen({ className: "statistics", label: "Statistics", onKey });
-  const back = button("screen-button", onBack, "back", key("backspace"));
+  const el = createScreen({ className: "statistics", label: "Statistics", onKey, onBack });
+  const back = button("screen-button", onBack, "back", key("esc", "q"));
   if (!first || !last) {
     el.append(
       h("header", { class: "statistics-top" }, h("h1", {}, "Nothing here yet"), back),
@@ -495,8 +495,7 @@ export function createStatistics(options: StatisticsOptions): HTMLElement {
     drawAll();
   }
   function onKey(event: KeyboardEvent): void {
-    if (event.key === "Backspace") onBack();
-    else if (event.key === "ArrowLeft" && !few && !earlier.disabled) shift(-1);
+    if (event.key === "ArrowLeft" && !few && !earlier.disabled) shift(-1);
     else if (event.key === "ArrowRight" && !few && !later.disabled) shift(1);
     else return;
     event.preventDefault();

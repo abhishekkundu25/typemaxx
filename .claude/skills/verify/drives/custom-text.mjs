@@ -8,7 +8,8 @@ and the garden was full of apples that were not ours.
 `;
 
 export default {
-  about: "choose custom, paste a letter, type a passage, reload and find the next one",
+  about:
+    "choose custom, paste a letter, leave and find it again, type a passage, reload and find the next one",
   units: ["src/core/custom", "src/ui/custom", "src/profile"],
   async drive({ open, words, shot, expect }) {
     const page = await open("/", { permissions: ["clipboard-read", "clipboard-write"] });
@@ -27,6 +28,18 @@ export default {
     await page.keyboard.press("ControlOrMeta+V");
     await expect(page.locator(".custom-loss")).toHaveText("Left out: 1 emoji.");
     await shot(page, "pasted");
+
+    // Out of the field, out of the page, and the paste waits there. It is not stored.
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: "type this" })).toBeFocused();
+    await shot(page, "on-the-button");
+    await page.keyboard.press("Escape");
+    await expect(app).toHaveAttribute("data-screen", "test");
+    expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toContain("Zoë");
+    await page.keyboard.press("Escape");
+    await page.keyboard.type("your text");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("textbox", { name: "Your text" })).toHaveValue(LETTER);
     await page.keyboard.press("ControlOrMeta+Enter");
 
     await expect(about).toContainText("passage 1 of 3");

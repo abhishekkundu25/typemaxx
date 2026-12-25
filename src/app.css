@@ -105,6 +105,10 @@ a.app-key {
 .app-menu .key-hint {
   color: var(--sub);
 }
+/* There Esc goes back, and only the button opens the menu. */
+#app:not([data-screen="test"], [data-screen="results"]) .app-menu .key-hint {
+  display: none;
+}
 .app-tool[hidden] {
   display: none;
 }

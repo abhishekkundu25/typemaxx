@@ -1,8 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "@playwright/test";
-import { WORDS } from "../../src/core/text.fixture.ts";
-import { seeded, typeAs } from "../../src/core/weakness.fixture.ts";
-import { EMPTY_MODEL, learn } from "../../src/core/weakness.ts";
+import { slowAtTh } from "./typists.ts";
 
 const screen = (page: Page) => page.locator("#app");
 const words = async (page: Page) => (await page.locator("#stage-text").textContent()) ?? "";
@@ -113,17 +111,6 @@ const wish = async (page: Page, name: string) => {
   await page.keyboard.press("Enter");
 };
 
-/** What the site knows after 20 runs of somebody who is slow at "th". */
-function slowAtTh() {
-  const random = seeded(4);
-  let model = EMPTY_MODEL;
-  for (let i = 0; i < 20; i++) {
-    const text = Array.from({ length: 50 }, (_, w) => WORDS[(i * 50 + w * 7) % WORDS.length] ?? "");
-    model = learn(model, text, typeAs({ slow: { th: 2 } }, text, random));
-  }
-  return model;
-}
-
 test("adapt takes turns: training, ordinary text, training", async ({ page }) => {
   await store(page, "model", slowAtTh());
   await open(page, { mode: "adapt", count: 10 });
@@ -184,7 +171,7 @@ test("a try waits behind the weak spots, and other settings start a new push", a
   await finish(page, 55);
   await page.keyboard.press("w");
   await expect(screen(page)).toHaveAttribute("data-screen", "weak spots");
-  await page.keyboard.press("Backspace");
+  await page.keyboard.press("Escape");
   await expect(about(page)).toContainText("try 2 of 3");
   await wish(page, "25");
   await page.keyboard.press("Escape");
@@ -316,7 +303,9 @@ test("your own text: chosen, pasted, typed on after a reload, exported and erase
 
   // Another count does not cost what was pasted.
   for (const count of ["25", "10"]) {
-    await wish(page, count);
+    await page.locator(".app-menu").click();
+    await page.keyboard.type(count);
+    await page.keyboard.press("Enter");
     await page.keyboard.press("Escape");
     await expect(field).toHaveValue(own.join("\n"));
   }
@@ -358,7 +347,7 @@ test("custom without a text asks for one, and going back means words", async ({ 
   await expect(about(page)).toContainText("words");
 });
 
-test("escape opens and closes the menu on every screen", async ({ page }) => {
+test("escape opens and closes the menu on the test and on the results", async ({ page }) => {
   await open(page);
   const menu = page.locator("dialog.menu");
   const toggle = async () => {
@@ -377,9 +366,9 @@ test("escape opens and closes the menu on every screen", async ({ page }) => {
   await expect(screen(page)).toHaveAttribute("data-screen", "results");
   await page.keyboard.press("w");
   await expect(screen(page)).toHaveAttribute("data-screen", "weak spots");
-  await toggle();
-  await page.keyboard.press("Backspace");
+  await page.keyboard.press("Escape");
   await expect(screen(page)).toHaveAttribute("data-screen", "test");
+  await toggle();
   await page.keyboard.type((await words(page)).charAt(0));
   await expect(page.locator(".stage-ok")).toHaveCount(1);
 });
@@ -744,7 +733,7 @@ test("vim keys on the statistics: the stretch, the runs on the line, and the hin
 
   const earlier = page.locator(".statistics-choice", { hasText: "earlier" });
   await expect(earlier).toHaveText("earlierh", { useInnerText: true });
-  await page.keyboard.press("Escape");
+  await page.locator(".app-menu").click();
   await page.keyboard.type("/vim");
   await page.keyboard.press("Enter");
   await expect(earlier).toHaveText("earlier←", { useInnerText: true });
@@ -769,21 +758,4 @@ test("in the field for your text, vim keys are letters", async ({ page }) => {
   await page.keyboard.press("j");
   expect(await top(page)).toBeGreaterThan(0);
   await expect(field).toHaveValue("hjkl gg G /q");
-});
-
-test("Escape opens the menu in the middle of a search, and ends the search", async ({ page }) => {
-  await store(page, "model", slowAtTh());
-  await open(page, VIM);
-  await page.locator(".app-weak").click();
-  await page.keyboard.type("/th");
-  const gram = page.locator(".insights-gram-hero");
-  await expect(gram).toHaveText("th");
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog", { name: "menu" })).toBeVisible();
-  await page.keyboard.press("q");
-  await expect(page.locator(".insights-keys")).toHaveText("h j k l move, space picks, / finds", {
-    useInnerText: true,
-  });
-  await page.keyboard.press("l");
-  await expect(gram).not.toHaveText("th");
 });

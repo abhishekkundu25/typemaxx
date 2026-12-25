@@ -1,6 +1,7 @@
 import "./menu.css";
 import { type SettingKey, type Settings, THEME_IDS } from "../../settings/schema.ts";
 import type { Store } from "../../settings/store.ts";
+import { dropRepeats, isEscape } from "../keys.ts";
 import { playKey } from "../sound/sound.ts";
 import { applyAppearance, THEMES } from "../theme/theme.ts";
 import { standsFor, vimName } from "../vim.ts";
@@ -342,7 +343,7 @@ export function createMenu({ settings, actions, onOpen, onClose }: MenuOptions):
         const part = element("span", "menu-key");
         part.dataset.key = key;
         const name = document.createElement("b");
-        const vim = does === "close" ? "q" : vimName(key);
+        const vim = key === "esc" ? "q" : vimName(key);
         name.textContent = (vimMoves() && vim) || key;
         part.append(name, ` ${does}`);
         return part;
@@ -397,8 +398,9 @@ export function createMenu({ settings, actions, onOpen, onClose }: MenuOptions):
     const vim = vimMoves();
     const key = (vim && standsFor(event)) || event.key;
     if (key === "Escape") {
+      // q says the same as Esc.
+      if (isEscape(event) || (event.key !== key && !event.repeat)) back();
       event.preventDefault();
-      if (!event.repeat) back();
       return;
     }
     if (key === "Tab") {
@@ -425,9 +427,8 @@ export function createMenu({ settings, actions, onOpen, onClose }: MenuOptions):
       if (row) select(row.id);
     } else if (vim && key.length === 1) {
       event.preventDefault();
-      if (key === "/") find();
-      else if (key === "q" && !event.repeat) close();
-      else return;
+      if (key !== "/") return;
+      find();
     } else {
       // A space would be an empty filter, and the "/" that started it may still be held. Any other
       // key belongs to the field.
@@ -451,16 +452,6 @@ export function createMenu({ settings, actions, onOpen, onClose }: MenuOptions):
   }
 
   const stopKey = (event: KeyboardEvent): void => event.stopImmediatePropagation();
-
-  /** The key that closed the menu may still be held. Its repeats are not meant for the page. */
-  function dropRepeats(event: KeyboardEvent): void {
-    if (event.repeat) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    } else {
-      window.removeEventListener("keydown", dropRepeats, true);
-    }
-  }
 
   function partAt(event: Event): { row: Row; option: number | undefined } | undefined {
     const el = event.target instanceof Element ? event.target : undefined;
@@ -569,7 +560,6 @@ export function createMenu({ settings, actions, onOpen, onClose }: MenuOptions):
     // On a touch screen the field would bring up a keyboard that hides the menu.
     if (matchMedia("(pointer: coarse)").matches) dialog.focus();
     else input.focus();
-    window.removeEventListener("keydown", dropRepeats, true);
     window.addEventListener("keydown", onKeydown, true);
     window.addEventListener("keyup", stopKey, true);
     window.addEventListener("keypress", stopKey, true);
@@ -581,7 +571,7 @@ export function createMenu({ settings, actions, onOpen, onClose }: MenuOptions):
   function close(): void {
     if (!dialog.open) return;
     window.removeEventListener("keydown", onKeydown, true);
-    window.addEventListener("keydown", dropRepeats, true);
+    dropRepeats();
     window.removeEventListener("keyup", stopKey, true);
     window.removeEventListener("keypress", stopKey, true);
     if (previewing) applyAppearance(settings.get());

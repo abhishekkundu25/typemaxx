@@ -7,6 +7,8 @@ A page to paste a text or code into. typemaxx types it back a passage at a time 
 - Counts words and passages while the text changes, and shows how the next passage reads.
 - Says what was left out: emoji, characters no keyboard has, invisible ones, all after 50,000 characters.
 - The same text keeps its place. An edited one starts at the beginning.
+- What was pasted and not used is still in the field after leaving the page, until it is used, cleared or erased or the tab closes. It is never stored.
+- Escape leaves the field for `type this`, and from there or from an empty field the page.
 - `clear` empties the field and undo brings the text back. `remove my text` then forgets the stored one.
 
 ## How to get to it (user POV)
@@ -16,13 +18,13 @@ A page to paste a text or code into. typemaxx types it back a passage at a time 
 
 ## Driving it with verify.mjs
 
-`verify.mjs custom-text`. It chooses custom, pastes a letter with curly quotes, a long dash and an emoji, reads what was lost, types the first passage, reloads and finds the second.
+`verify.mjs custom-text`. It chooses custom, pastes a letter with curly quotes, a long dash and an emoji, reads what was lost, leaves with Escape and finds it again, types the first passage, reloads and finds the second.
 
-Proof: `.verify/custom-text/empty.png`, `pasted.png` and `second-passage.png`.
+Proof: `.verify/custom-text/empty.png`, `pasted.png`, `on-the-button.png` and `second-passage.png`.
 
 ## Gotchas
 
 - Paste needs the `clipboard-read` and `clipboard-write` permissions, given to `open`.
-- In the field `0` and Backspace are ordinary keys. They act, and are shown, only while a button has the focus.
+- In the field `0` is an ordinary key. It acts, and is shown, only while a button has the focus. With the focus nowhere a key is meant for the text.
 - The numbers are spoken 700 ms after the last change, in the element with the role `status`.
 - The field itself takes 100,000 characters. A browser is slow with much more in one textarea.

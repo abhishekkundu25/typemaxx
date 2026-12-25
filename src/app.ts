@@ -33,6 +33,7 @@ import { createCustomPage } from "./ui/custom/custom.ts";
 import { button, h, key } from "./ui/dom.ts";
 import { createInsights } from "./ui/insights/insights.ts";
 import { createKeyboard } from "./ui/keyboard/keyboard.ts";
+import { isEscape } from "./ui/keys.ts";
 import { createMenu } from "./ui/menu/menu.ts";
 import { createResults, type Next } from "./ui/results/results.ts";
 import { plural } from "./ui/results/wording.ts";
@@ -130,6 +131,13 @@ export function startApp(root: HTMLElement): void {
   let coming: Round | undefined;
   /** Where the passage after the current one starts, in a text of the typist's own. */
   let nextPlace = 0;
+  /** Pasted and not used yet, and picked and not drilled yet. Kept while the tab is open, never stored. */
+  let draft: string | undefined;
+  let picked: readonly Gram[] = [];
+  // Taken away or erased in another tab, it must not come back out of this one.
+  custom.watch((next) => {
+    if (next.text === "") draft = undefined;
+  });
   /** Counts what the typist does, so that a page that loads late can tell it is no longer wanted. */
   let steps = 0;
   /** Set while the menu is open and a change has made the text out of date. */
@@ -207,10 +215,15 @@ export function startApp(root: HTMLElement): void {
     ),
   );
 
-  // A click leaves the focus where it was. Back from a new tab, the keys still type or go on.
-  root.querySelector(".app-foot")?.addEventListener("mousedown", (event) => {
-    if (event.target instanceof HTMLAnchorElement) event.preventDefault();
-  });
+  // A click leaves the focus where it was. Back from a new tab or the menu, the keys still type or
+  // go on.
+  for (const bar of root.querySelectorAll(".app-head, .app-foot")) {
+    bar.addEventListener("mousedown", (event) => {
+      if (event.target instanceof Element && event.target.closest("a, button")) {
+        event.preventDefault();
+      }
+    });
+  }
 
   const menu = createMenu({
     settings,
@@ -570,7 +583,12 @@ export function startApp(root: HTMLElement): void {
       createCustomPage({
         custom: custom.get(),
         count: settings.get().count,
+        draft,
+        onDraft(unused) {
+          draft = unused;
+        },
         onUse(next) {
+          draft = undefined;
           custom.set(next);
           if (next.text === "") return leaveCustom();
           settings.set({ ...settings.get(), mode: "custom" });
@@ -589,12 +607,22 @@ export function startApp(root: HTMLElement): void {
   }
 
   function showWeakSpots(): void {
+    const spots = rank(model.get());
+    const listed = new Set(spots.map((spot) => spot.gram));
+    picked = picked.filter((gram) => listed.has(gram));
     show(
       "weak spots",
       createInsights({
-        spots: rank(model.get()),
+        spots,
         history: history.get(),
-        onDrill: (grams) => begin({ kind: "drill", grams }),
+        picked,
+        onPick(grams) {
+          picked = grams;
+        },
+        onDrill(grams) {
+          picked = [];
+          begin({ kind: "drill", grams });
+        },
         onBack: () => begin(FROM_SETTINGS),
       }),
     );
@@ -660,6 +688,8 @@ export function startApp(root: HTMLElement): void {
     model.set(EMPTY_MODEL);
     history.set([]);
     custom.set(NO_CUSTOM);
+    draft = undefined;
+    picked = [];
     weeks.set([]);
     settings.set(DEFAULTS);
     firstRound();
@@ -703,7 +733,7 @@ export function startApp(root: HTMLElement): void {
 
   document.addEventListener("keydown", (event) => {
     if (event.defaultPrevented || event.isComposing) return;
-    if (event.key === "Escape") {
+    if (isEscape(event)) {
       event.preventDefault();
       menu.open();
     } else if (event.key === "Enter" && event.shiftKey && screen === "test") {

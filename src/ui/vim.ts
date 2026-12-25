@@ -1,6 +1,6 @@
 /**
  * Vim keys, for getting around and never for typing. A letter goes on as the key it stands for, so
- * a screen or a row only ever hears of arrows, Home and End.
+ * a screen or a row only ever hears of arrows, Home, End and Esc.
  */
 
 const STANDS_FOR: Readonly<Record<string, string>> = {
@@ -9,6 +9,7 @@ const STANDS_FOR: Readonly<Record<string, string>> = {
   k: "ArrowUp",
   l: "ArrowRight",
   G: "End",
+  q: "Escape",
 };
 /** What a hint says in place of a key's own name. */
 const NAMES: Readonly<Record<string, string>> = {

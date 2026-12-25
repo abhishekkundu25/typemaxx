@@ -31,11 +31,5 @@ export const either = (plain: string, vim: string): HTMLElement[] => [
 ];
 
 /** The key that does the same thing as the control it sits in. */
-export const key = (name: string): HTMLElement => {
-  const vim = vimName(name);
-  return h(
-    "kbd",
-    { class: "key-hint", "aria-hidden": "true" },
-    ...(vim ? either(name, vim) : [name]),
-  );
-};
+export const key = (name: string, vim = vimName(name)): HTMLElement =>
+  h("kbd", { class: "key-hint", "aria-hidden": "true" }, ...(vim ? either(name, vim) : [name]));

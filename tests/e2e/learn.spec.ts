@@ -38,8 +38,8 @@ test("the other screens keep their own words", async ({ page }) => {
     await expect(app(page)).toHaveAttribute("data-screen", name);
     await expect(about(page)).toBeHidden();
     await expect(page.locator("h1:visible")).toHaveCount(1);
-    await page.keyboard.press("Backspace");
-    await expect(about(page)).toBeAttached();
+    await page.keyboard.press("Escape");
+    await expect(about(page)).toBeVisible();
   }
 });
 

@@ -29,8 +29,8 @@
   margin-top: var(--s2);
   text-wrap: pretty;
 }
-/* These keys are letters while the typist is in the field, so there they are not offered. */
-.custom:has(.custom-field:focus) .custom-outside .key-hint {
+/* This key is text in the field and with the focus nowhere, so only on a button is it offered. */
+.custom:not(:has(button:focus)) .custom-clear .key-hint {
   display: none;
 }
 

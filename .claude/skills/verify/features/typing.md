@@ -16,7 +16,7 @@ The words are on the page and the first key starts the run. At the end the resul
 ## How to get to it (user POV)
 
 - Open the page and type.
-- After a run: W for weak spots, T to practise them, Backspace to go back.
+- After a run: W for weak spots, T to practise them, Escape to go back.
 - By mouse: the modes in the top bar, `start over` and `new words` under the words.
 - `weak spots` at the top right, or in the Escape menu.
 

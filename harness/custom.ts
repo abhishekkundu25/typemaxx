@@ -6,6 +6,7 @@ import { createStore } from "../src/settings/store.ts";
 import { createCustomPage } from "../src/ui/custom/custom.ts";
 import { createStage } from "../src/ui/stage/stage.ts";
 import { applyAppearance } from "../src/ui/theme/theme.ts";
+import { setVim } from "../src/ui/vim.ts";
 
 /**
  * /harness/custom.html?case=prose&count=25&theme=porcelain
@@ -31,6 +32,7 @@ const settings = parseSettings({
   count: Number(query.get("count") ?? 25),
 });
 applyAppearance(settings);
+setVim(query.has("vim"));
 const start = CASES[query.get("case") ?? "empty"];
 if (!start) throw new Error("no such case");
 let custom = start;
@@ -52,6 +54,8 @@ function showPage(): void {
     createCustomPage({
       custom,
       count: settings.count,
+      draft: undefined,
+      onDraft() {},
       onUse(next) {
         custom = next;
         calls.push(next.text === "" ? "remove" : `use from ${next.at}`);
