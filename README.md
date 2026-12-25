@@ -100,7 +100,7 @@ npm run e2e
 npm run bench                     # speed budgets on the production build
 ```
 
-Benchmark on an Apple silicon Mac with 12 cores, headless Chromium, 5 runs of 300 keys: 95% of keys take at most 0.3 ms of script, the slowest 0.5 ms. First load is 42 KB of JavaScript, gzipped.
+Benchmark on an Apple silicon Mac with 12 cores, headless Chromium, 5 runs of 300 keys: 95% of keys take at most 0.3 ms of script, the slowest 0.5 ms. First load is 43 KB of JavaScript, gzipped.
 
 ## Credits
 
