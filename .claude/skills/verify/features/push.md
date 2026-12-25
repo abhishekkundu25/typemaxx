@@ -8,7 +8,7 @@ A mode that asks for a little more than is comfortable. A marker runs along the 
 - The marker is 2 wpm over recent speed, or over the last goal that was reached, and never more than 15% over recent speed.
 - It sets off with the first key, moves evenly through letters and spaces, leaves the view with its line and never scrolls. With smooth typing off or reduced motion it steps.
 - Reached: an easy run without a marker comes next. Missed: the same words again, three tries in all.
-- Under 80% of the letters right is a miss, also ahead of the marker. The results say so.
+- The goal is reached when the wpm of the run, the big number, is at least the marker's. Mistyped words count for nothing in it, so a run ahead of the marker can still be a miss. The results say so.
 - A push run is stored and not learned from. The easy run is an ordinary words run and is.
 
 ## How to get to it (user POV)

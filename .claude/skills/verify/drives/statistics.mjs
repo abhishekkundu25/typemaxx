@@ -50,7 +50,7 @@ export default {
     await page.getByRole("button", { name: "save a copy" }).click();
     expect((await downloading).suggestedFilename()).toMatch(/^typemaxx-\d{4}-\d\d-\d\d\.json$/);
 
-    await page.keyboard.press("Backspace");
+    await page.keyboard.press("Escape");
     await expect(app).toHaveAttribute("data-screen", "test");
 
     const phone = await open("/", {

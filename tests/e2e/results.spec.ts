@@ -235,12 +235,19 @@ test("the first run ever says what comes next and offers no training yet", async
 const lead = (page: Page) => page.locator("h1");
 const follows = (page: Page) => page.locator(".results-follows");
 const onward = (page: Page) => page.locator(".results-actions button").first();
+/** The first line and the big number say the same speed, and "reached" only when it is enough. */
+async function agrees(page: Page): Promise<void> {
+  const [, how, wpm, goal] =
+    /Goal (reached|missed): (\d+) wpm, goal (\d+)/.exec((await lead(page).textContent()) ?? "") ??
+    [];
+  await expect(page.locator(".results-wpm")).toHaveText(wpm ?? "a speed");
+  expect(how).toBe(Number(wpm) >= Number(goal) ? "reached" : "missed");
+}
 
 test("a push that was reached leads with the goal, and an easy run follows", async ({ page }) => {
   await open(page, "push-reached");
-  await expect(lead(page)).toHaveText(
-    "Goal reached. 1.2 s ahead of the 76 wpm marker. push 25, english",
-  );
+  await expect(lead(page)).toHaveText(/^Goal reached: \d+ wpm, goal 76\. push 25, english$/);
+  await agrees(page);
   await expect(follows(page)).toHaveText("An easy run comes next, with no marker.");
   await expect(onward(page)).toContainText("next, an easy run");
   await expect(page.locator(".results")).toContainText("did not learn from this run");
@@ -251,7 +258,8 @@ test("a push that was reached leads with the goal, and an easy run follows", asy
 
 test("a missed push says how far off it was and brings the same words", async ({ page }) => {
   await open(page, "push-missed");
-  await expect(lead(page)).toContainText("1.4 s behind the 76 wpm marker.");
+  await expect(lead(page)).toContainText("goal 76. You finished 1.4 s behind the marker.");
+  await agrees(page);
   await expect(follows(page)).toHaveText("The same words come again, try 2 of 3.");
   await expect(onward(page)).toContainText("same words again");
   await expect(page.getByRole("button", { name: "repeat" })).toHaveCount(0);
@@ -261,18 +269,16 @@ test("a missed push says how far off it was and brings the same words", async ({
 
 test("after the third miss an easy run follows", async ({ page }) => {
   await open(page, "push-last");
-  await expect(lead(page)).toContainText("0.6 s behind the 76 wpm marker.");
+  await expect(lead(page)).toContainText("goal 76. You finished 0.6 s behind the marker.");
   await expect(follows(page)).toContainText("Three tries are enough for these words.");
   await expect(onward(page)).toContainText("next, an easy run");
 });
 
-test("a push with too few right letters says so, in time or late", async ({ page }) => {
+test("ahead of the marker but too slow without the mistyped words is a miss", async ({ page }) => {
   await open(page, "push-loose");
-  await expect(lead(page)).toContainText(
-    "2.1 s ahead of the 76 wpm marker, but with 67.5% of the letters right. It takes 80%.",
-  );
-  await open(page, "push-late-loose");
-  await expect(lead(page)).toContainText("2.1 s behind the 76 wpm marker, with 67.5%");
+  await expect(lead(page)).toContainText("Goal missed: ");
+  await expect(lead(page)).toContainText("You beat the marker, but mistakes cost you 9 words.");
+  await agrees(page);
 });
 
 test("a screen reader hears the goal, the outcome and what follows", async ({ page }) => {
@@ -280,7 +286,7 @@ test("a screen reader hears the goal, the outcome and what follows", async ({ pa
   const screen = page.getByRole("region", { name: "Results" });
   await expect(screen).toBeFocused();
   await expect(screen).toHaveAccessibleDescription(
-    "1.4 s behind the 76 wpm marker. push 25, english The same words come again, try 2 of 3.",
+    /^Goal missed: \d+ wpm, goal 76\. You finished 1\.4 s behind the marker\. push 25, english The same words come again, try 2 of 3\.$/,
   );
 });
 

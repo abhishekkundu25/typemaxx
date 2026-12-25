@@ -158,7 +158,9 @@ test("typing a gram finds it even where the list has not been opened yet", async
   await expect(option(page, "zsz")).toBeInViewport();
 });
 
-test("Backspace goes back, and nothing is heard under an open dialog", async ({ page }) => {
+test("Escape goes back, Backspace does not, and nothing is heard under an open dialog", async ({
+  page,
+}) => {
   await open(page, "rich");
   await page.evaluate(() => {
     const dialog = document.createElement("dialog");
@@ -168,12 +170,14 @@ test("Backspace goes back, and nothing is heard under an open dialog", async ({ 
     dialog.showModal();
   });
   await page.keyboard.press("5");
-  await page.keyboard.press("Backspace");
   expect(await calls(page)).toEqual([]);
   await expect(page.locator('[aria-selected="true"]')).toHaveCount(0);
   await page.evaluate(() => document.querySelector("dialog")?.close());
-  await page.keyboard.press("Escape");
+  // A letter is corrected that way, and the page has to stay for it.
+  await page.keyboard.type("tb");
   await page.keyboard.press("Backspace");
+  expect(await calls(page)).toEqual([]);
+  await page.keyboard.press("Escape");
   expect(await calls(page)).toEqual(["back"]);
 });
 
@@ -213,6 +217,17 @@ test("with little typed so far, it says it is learning and not that nothing is w
   await expect(option(page, "e")).toBeVisible();
 });
 
+test("a narrow page shows what is typed after /", async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 700 });
+  await open(page, "rich&vim");
+  const line = page.locator(".insights-keys");
+  await expect(line).toBeHidden();
+  await page.keyboard.type("/th");
+  await expect(line).toBeInViewport();
+  await page.keyboard.press("Enter");
+  await expect(line).toBeHidden();
+});
+
 test("a pressed key lights on the drawn keyboard and goes out again", async ({ page }) => {
   await page.goto("/harness/insights.html?live");
   const lit = page.locator(".is-pressed");
@@ -233,6 +248,148 @@ test("a pressed key lights on the drawn keyboard and goes out again", async ({ p
   await expect(lit).toHaveCount(0);
   await expect(page.locator(".is-wrong")).toHaveCount(0);
   expect(await press("é", true)).toBeUndefined();
+});
+
+test("with vim keys letters move like the arrows, and no letter jumps to a gram", async ({
+  page,
+}) => {
+  await open(page, "rich&vim");
+  const at = page.locator('[role="option"]:focus');
+  const label = () => at.getAttribute("aria-label");
+  await page.keyboard.press("j");
+  await expect(at).toHaveCount(1);
+  for (const [letter, arrow, back] of [
+    ["l", "ArrowRight", "ArrowLeft"],
+    ["j", "ArrowDown", "ArrowUp"],
+    ["h", "ArrowLeft", "ArrowRight"],
+    ["k", "ArrowUp", "ArrowDown"],
+  ] as const) {
+    // From the middle of the lists, where every way is open.
+    await option(page, "mb").focus();
+    await page.keyboard.press(back);
+    await page.keyboard.press(arrow);
+    const start = await label();
+    await page.keyboard.press(arrow);
+    const there = await label();
+    expect(there).not.toBe(start);
+    await page.keyboard.press(back);
+    await option(page, (start ?? "").split(",")[0] ?? "").focus();
+    await page.keyboard.press(letter);
+    expect(await label(), letter).toBe(there);
+  }
+  const before = await label();
+  await page.keyboard.type("bxgz");
+  expect(await label()).toBe(before);
+
+  const all = page.locator('[role="option"]:visible');
+  await page.keyboard.press("G");
+  await expect(all.last()).toBeFocused();
+  await expect(all.last()).toBeInViewport();
+  await page.keyboard.type("gg");
+  await expect(all.first()).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(all.first()).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("ArrowRight");
+  await expect(all.nth(1)).toBeFocused();
+});
+
+test("with vim keys / finds a gram by its letters, at any pace", async ({ page }) => {
+  await page.clock.install({ time: 0 });
+  await open(page, "rich&vim");
+  const line = page.locator(".insights-keys");
+  await expect(line).toHaveText("h j k l move, space picks, / finds", { useInnerText: true });
+  await page.keyboard.down("/");
+  await page.keyboard.down("/");
+  await page.keyboard.up("/");
+  await expect(line).toHaveText("type a gram, enter keeps, esc cancels");
+  await page.keyboard.press("g");
+  await page.clock.runFor(5000);
+  await page.keyboard.press("h");
+  await expect(option(page, "gh")).toBeFocused();
+  await expect(line).toHaveText("finding “gh”, enter keeps, esc cancels");
+  await page.keyboard.press("x");
+  await expect(line).toHaveText("nothing starts with “ghx”, enter keeps, esc cancels");
+  // It takes back a letter, and does not leave the page.
+  await page.keyboard.press("Backspace");
+  await expect(line).toHaveText("finding “gh”, enter keeps, esc cancels");
+  await page.keyboard.press("Enter");
+  await expect(picks(page)).toHaveClass(/insights-picks-none/);
+  await page.keyboard.press("l");
+  await expect(option(page, "gh")).not.toBeFocused();
+
+  await page.keyboard.type("/mb");
+  await page.keyboard.press("Space");
+  await expect(picks(page)).toHaveText("mb");
+  await page.keyboard.press("h");
+  await expect(option(page, "mb")).not.toBeFocused();
+  await page.keyboard.press("Enter");
+  expect(await calls(page)).toEqual(["drill mb"]);
+});
+
+test("Escape gives up a search and goes back to where it began", async ({ page }) => {
+  await open(page, "rich&vim");
+  await option(page, "gr").focus();
+  await page.keyboard.type("/mb");
+  await expect(option(page, "mb")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(option(page, "gr")).toBeFocused();
+  expect(await calls(page)).toEqual([]);
+  // The letters move again, and the next Escape is the way out.
+  await page.keyboard.press("l");
+  await expect(option(page, "gr")).not.toBeFocused();
+  await page.keyboard.press("Escape");
+  expect(await calls(page)).toEqual(["back"]);
+});
+
+test("in a search q is a letter, and outside it goes back", async ({ page }) => {
+  await open(page, "rich&vim");
+  const back = page.getByRole("button", { name: "back" });
+  await expect(back).toHaveText("backq", { useInnerText: true });
+  await page.keyboard.type("/q");
+  await expect(option(page, "q")).toBeFocused();
+  await expect(back).toHaveText("backesc", { useInnerText: true });
+  expect(await calls(page)).toEqual([]);
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("q");
+  expect(await calls(page)).toEqual(["back"]);
+});
+
+test("Tab and a click elsewhere end a search, so Enter is the button's", async ({ page }) => {
+  await open(page, "rich&vim");
+  const line = page.locator(".insights-keys");
+  const more = page.getByRole("button", { name: "show all 64" });
+  for (const leave of [
+    () => page.keyboard.press("Tab"),
+    // Without the mouse: a click would press the button.
+    () => more.focus(),
+  ]) {
+    await page.keyboard.type("/mb");
+    await expect(line).toContainText("finding “mb”");
+    await leave();
+    await expect(more).toBeFocused();
+    await expect(line).toHaveText("h j k l move, space picks, / finds", { useInnerText: true });
+  }
+  await page.keyboard.press("Enter");
+  await expect(more).toBeHidden();
+  // From one list into the next, too.
+  await page.keyboard.type("/b");
+  await expect(option(page, "b")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.locator('.insights-grams [role="option"]:focus')).toHaveCount(1);
+  await expect(line).toHaveText("h j k l move, space picks, / finds", { useInnerText: true });
+});
+
+test("the hints say what the letters do, with vim keys and without", async ({ page }) => {
+  await open(page, "rich");
+  const line = page.locator(".insights-keys");
+  await expect(line).toHaveText("arrows move, space picks", { useInnerText: true });
+  await expect(picks(page)).toHaveText("Pick what to practise. Type a gram to find it.", {
+    useInnerText: true,
+  });
+  await open(page, "rich&vim");
+  await expect(picks(page)).toHaveText("Pick what to practise. Type / and a gram to find it.", {
+    useInnerText: true,
+  });
 });
 
 for (const width of [360, 768, 1440]) {

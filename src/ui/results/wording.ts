@@ -1,6 +1,13 @@
 import { verdict } from "../../core/ahead.ts";
-import { type AgainstMarker, LETTERS_NEEDED } from "../../core/push.ts";
-import type { AheadOutcome, Gram, Ms, RunRecord, Sample, WeakSpot } from "../../core/types.ts";
+import type {
+  AheadOutcome,
+  Gram,
+  Ms,
+  PushOutcome,
+  RunRecord,
+  Sample,
+  WeakSpot,
+} from "../../core/types.ts";
 
 // ── Numbers ──────────────────────────────────────────────────────────────────
 
@@ -65,16 +72,21 @@ export function standingWords(s: Standing): string {
 
 // ── A run against the marker ─────────────────────────────────────────────────
 
-const seconds = (gap: number): string => (gap < 50 ? "Under 0.1 s" : `${tenth(gap / 1000)} s`);
+const seconds = (gap: number): string => (gap < 50 ? "under 0.1 s" : `${tenth(gap / 1000)} s`);
 
-export function markerWords(goal: number, { lead, right, reached }: AgainstMarker): string {
-  const late = lead < 0;
-  const place = `${seconds(Math.abs(lead))} ${late ? "behind" : "ahead of"} the ${goal} wpm marker`;
-  // Not "you reached 76 wpm": the net speed shown beside it leaves mistyped words out, and is lower.
-  if (reached) return `Goal reached. ${place}.`;
-  if (right >= LETTERS_NEEDED) return `${place}.`;
-  const letters = `with ${percent(right)} of the letters right. It takes ${percent(LETTERS_NEEDED)}.`;
-  return `${place}, ${late ? "" : "but "}${letters}`;
+/** `lead` is the time before the marker's finish, and `lost` the words that net speed leaves out. */
+export function markerWords(
+  { goal, reached }: PushOutcome,
+  { wpm, lead, lost }: { readonly wpm: number; readonly lead: Ms; readonly lost: number },
+): string {
+  const score = `${whole(wpm)} wpm, goal ${goal}.`;
+  if (reached) return `Goal reached: ${score}`;
+  // In time with every word right is always the goal, so here it was mistakes.
+  const why =
+    lead < 0
+      ? `You finished ${seconds(-lead)} behind the marker.`
+      : `You beat the marker, but mistakes cost you ${plural(lost, "word")}.`;
+  return `Goal missed: ${score} ${why}`;
 }
 
 // ── A run with hidden letters ────────────────────────────────────────────────

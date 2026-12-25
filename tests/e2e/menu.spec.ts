@@ -78,7 +78,7 @@ test("down visits every row once, in the order they are read", async ({ page }) 
   }
   expect(seen).toEqual(
     (
-      "theme mode seconds words punctuation numbers font size caret glide live keyboard sound " +
+      "theme mode seconds words punctuation numbers font size caret glide live keyboard sound vim " +
       "practise weak restart export import erase"
     ).split(" "),
   );
@@ -323,4 +323,149 @@ test("reduced motion leaves nothing moving", async ({ page }) => {
   await openMenu(page);
   const seconds = await menu(page).evaluate((el) => getComputedStyle(el).animationDuration);
   expect(Number.parseFloat(seconds)).toBeLessThan(0.001);
+});
+
+const hint = (page: Page) => page.locator(".menu-hint");
+
+test("with vim keys the menu opens ready to move, and letters stay out of the field", async ({
+  page,
+}) => {
+  await openMenu(page, { vim: true });
+  await expect(filter(page)).toHaveAttribute("placeholder", /^\/ finds/);
+  await expect(hint(page)).toHaveText("j k moveh l changeq close");
+  await page.keyboard.press("j");
+  await expect(selected(page)).toHaveAccessibleName("mode, time");
+  await page.keyboard.press("l");
+  expect((await settings(page)).mode).toBe("words");
+  await page.keyboard.press("h");
+  expect((await settings(page)).mode).toBe("time");
+  await page.keyboard.press("k");
+  await expect(selected(page)).toHaveAccessibleName("theme, quench");
+  await page.keyboard.press("G");
+  await expect(selected(page)).toHaveAccessibleName("erase everything");
+  await page.keyboard.type("gg");
+  await expect(selected(page)).toHaveAccessibleName("theme, quench");
+
+  await page.keyboard.type("xnord1 ?H");
+  await expect(filter(page)).toHaveValue("");
+  await expect(selected(page)).toHaveAccessibleName("theme, quench");
+  await expect(menu(page)).toBeVisible();
+
+  // What moved before still moves.
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Tab");
+  await expect(selected(page)).toHaveAccessibleName("time, 30");
+  await page.keyboard.press("ArrowRight");
+  expect((await settings(page)).seconds).toBe(60);
+  await page.keyboard.press("Enter");
+  expect((await settings(page)).seconds).toBe(120);
+});
+
+test("with vim keys / starts the filter, and Enter and Escape both end it", async ({ page }) => {
+  await openMenu(page, { vim: true });
+  await page.keyboard.down("/");
+  await page.keyboard.down("/");
+  await page.keyboard.up("/");
+  await expect(filter(page)).toHaveValue("");
+  await expect(filter(page)).toHaveAttribute("placeholder", /^find/);
+  await expect(hint(page)).toHaveText("↑↓ move←→ changeesc back");
+  // Letters that would move, change, go to the end and close.
+  await page.keyboard.type("jkhlGgq/");
+  await expect(filter(page)).toHaveValue("jkhlGgq/");
+  await page.keyboard.press("Escape");
+  await expect(filter(page)).toHaveValue("");
+  await expect(menu(page)).toBeVisible();
+  await page.keyboard.type("ggj");
+  await expect(selected(page)).toHaveAccessibleName("mode, time");
+  await expect(filter(page)).toHaveValue("");
+
+  await page.keyboard.type("/nord");
+  await expect(hint(page)).toHaveText("enter theme: nordesc back");
+  await page.keyboard.press("Enter");
+  expect((await settings(page)).theme).toBe("nord");
+  await page.keyboard.press("l");
+  expect((await settings(page)).theme).toBe("dracula");
+
+  // Nothing looked for, nothing changed.
+  await page.keyboard.press("/");
+  await page.keyboard.press("Enter");
+  expect((await settings(page)).theme).toBe("dracula");
+  await page.keyboard.press("Escape");
+  await expect(menu(page)).toBeHidden();
+});
+
+test("q closes, and neither it nor its repeats reach the page", async ({ page }) => {
+  await openMenu(page, { vim: true });
+  await page.keyboard.down("q");
+  await page.keyboard.down("q");
+  await page.keyboard.up("q");
+  await expect(menu(page)).toBeHidden();
+  await expect(page.getByLabel("type here")).toBeFocused();
+  await expect(page.getByLabel("type here")).toHaveValue("");
+  expect(await log(page)).toEqual(["page:Escape", "open", "close"]);
+});
+
+test("a held j goes on moving, and a j with ctrl does not move", async ({ page }) => {
+  await openMenu(page, { vim: true });
+  for (let i = 0; i < 3; i++) await page.keyboard.down("j");
+  await page.keyboard.up("j");
+  await expect(selected(page)).toHaveAccessibleName("word list, english");
+  await page.keyboard.press("Control+j");
+  await expect(selected(page)).toHaveAccessibleName("word list, english");
+});
+
+test("a click into the field starts the filter", async ({ page }) => {
+  await openMenu(page, { vim: true });
+  await filter(page).click();
+  await page.keyboard.type("jet");
+  await expect(selected(page)).toHaveAccessibleName("font, spline sans mono");
+});
+
+test("switching vim keys changes the open menu at once, both ways", async ({ page }) => {
+  await openMenu(page);
+  await expect(hint(page)).toHaveText("↑↓ move←→ changeesc close");
+  await page.keyboard.type("vim");
+  await page.keyboard.press("Enter");
+  expect((await settings(page)).vim).toBe(true);
+  await expect(hint(page)).toHaveText("j k moveh l changeq close");
+  await page.keyboard.press("k");
+  await expect(selected(page)).toHaveAccessibleName("key sound, off");
+  await page.keyboard.press("j");
+  await page.keyboard.press("l");
+  expect((await settings(page)).vim).toBe(false);
+  await expect(hint(page)).toHaveText("↑↓ move←→ changeesc close");
+  await page.keyboard.type("j");
+  await expect(filter(page)).toHaveValue("j");
+
+  // Switched while the filter holds something, the letters stay with the filter.
+  await filter(page).fill("vim");
+  await page.keyboard.press("ArrowRight");
+  await expect(hint(page)).toContainText("esc back");
+  await page.keyboard.type(" k");
+  await expect(filter(page)).toHaveValue("vim k");
+});
+
+test("q answers a question like Escape, and closes only without one", async ({ page }) => {
+  await openMenu(page, { vim: true });
+  await page.keyboard.press("G");
+  await page.keyboard.press("Enter");
+  await expect(selected(page)).toHaveText("Erase every run, weak spot and setting?");
+  await expect(hint(page)).toHaveText("enter go aheadq cancel");
+  await page.keyboard.down("q");
+  await page.keyboard.down("q");
+  await page.keyboard.up("q");
+  await expect(selected(page)).toHaveText("erase everything");
+  await expect(menu(page)).toBeVisible();
+  await page.keyboard.press("q");
+  await expect(menu(page)).toBeHidden();
+});
+
+test("Escape with a modifier does nothing in the menu", async ({ page }) => {
+  await openMenu(page);
+  for (const held of ["Shift", "Control", "Alt", "Meta"]) {
+    await page.keyboard.press(`${held}+Escape`);
+    expect(await menu(page).isVisible(), held).toBe(true);
+  }
+  await page.keyboard.press("Escape");
+  await expect(menu(page)).toBeHidden();
 });

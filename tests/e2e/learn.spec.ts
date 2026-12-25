@@ -38,10 +38,79 @@ test("the other screens keep their own words", async ({ page }) => {
     await expect(app(page)).toHaveAttribute("data-screen", name);
     await expect(about(page)).toBeHidden();
     await expect(page.locator("h1:visible")).toHaveCount(1);
-    await page.keyboard.press("Backspace");
-    await expect(about(page)).toBeAttached();
+    await page.keyboard.press("Escape");
+    await expect(about(page)).toBeVisible();
   }
 });
+
+const RUN = {
+  when: Date.UTC(2026, 11, 1),
+  label: "words 10, english",
+  wpm: 70,
+  raw: 72,
+  accuracy: 0.97,
+  consistency: 0.8,
+  duration: 9000,
+};
+
+for (const name of ["test", "results", "weak spots", "statistics", "your text"]) {
+  for (const [way, width] of [
+    ["a click", 1280],
+    ["Enter", 1280],
+    ["a click", 390],
+  ] as const) {
+    test(`about comes into view on ${name} with ${way} at ${width} px, and does not stay`, async ({
+      page,
+    }) => {
+      await page.addInitScript((run) => {
+        localStorage.setItem("fettle:settings", JSON.stringify({ mode: "words", count: 10 }));
+        localStorage.setItem("fettle:history", JSON.stringify(Array(14).fill(run)));
+      }, RUN);
+      await page.setViewportSize({ width, height: 800 });
+      await home(page);
+      if (name === "results") {
+        await page.keyboard.type((await page.locator("#stage-text").textContent()) ?? "", {
+          delay: 5,
+        });
+      } else if (name === "your text") {
+        await page.keyboard.press("Escape");
+        await page.keyboard.type("your text");
+        await page.keyboard.press("Enter");
+      } else if (name !== "test") {
+        await page.getByRole("button", { name, exact: true }).click();
+      }
+      await expect(app(page)).toHaveAttribute("data-screen", name);
+      // The results ignore the tail of the run.
+      if (name === "results") await page.waitForTimeout(450);
+      if (name !== "test") await expect(about(page)).toBeHidden();
+      const shown = await page.locator(".app-view > *").elementHandle();
+
+      const title = about(page).getByRole("heading", { level: 1 });
+      const link = page.getByRole("link", { name: "about", exact: true });
+      // The second time the address is there already.
+      for (let i = 0; i < 2; i++) {
+        await page.evaluate(() => scrollTo(0, 0));
+        if (way === "Enter") {
+          await link.focus();
+          await page.keyboard.press("Enter");
+        } else await link.click();
+        await expect(title).toBeVisible();
+        await expect(title).toBeInViewport({ ratio: 1 });
+        await expect(about(page).locator("p").first()).toBeInViewport({ ratio: 1 });
+      }
+
+      // What was on screen is still there, and the very same.
+      await expect(app(page)).toHaveAttribute("data-screen", name);
+      expect(await shown?.evaluate((el) => el.isConnected)).toBe(true);
+
+      const next = name === "statistics" ? "weak spots" : "statistics";
+      await page.getByRole("button", { name: next, exact: true }).click();
+      await expect(app(page)).toHaveAttribute("data-screen", next);
+      await expect(about(page)).toBeHidden();
+      expect(await page.evaluate(() => scrollY)).toBe(0);
+    });
+  }
+}
 
 test("a link into a mode opens it once, and is not asked again", async ({ page }) => {
   await home(page, "/?mode=words&sound=creamy&theme=nord");

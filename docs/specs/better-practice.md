@@ -87,7 +87,7 @@ fettle promises to train exactly what slows me down. Today part of that promise 
 - **Turn**: a text is asked for with a turn, focus or ordinary. In adapt an ordinary text is what words mode would give for the same settings, and its run is labelled so.
 - **Rounds**: a pure function gives the next turn from the mode, the last turn and whether the pace was reached. Adapt: focus, ordinary, focus. Push: focus until reached or three tries, then ordinary, then focus. Rounds live in memory; a reload starts with focus.
 - **Recent speed** is the median of the last five ordinary runs. The goal is 2 wpm above it, or 2 above the last goal that was reached, and never more than 15% over recent speed.
-- **Reached** means the text was finished before the marker finished it, with at least 80% of its letters right.
+- **Reached** means the text was finished before the marker finished it, with at least 80% of its letters right. *Changed in 0.10: reached means that net speed, rounded as shown, is at least the goal. The goal comes from net speed, so under the old rule mistakes made it easier.*
 - **The marker** is drawn by the stage from the measured letter positions, once a frame, by transform only. It reads no layout and does nothing on the keystroke path.
 - **Push runs** go into history and not into the model.
 - **Custom text** is stored cleaned, with the index of the word the next passage starts at. Line breaks become spaces: the session has no line breaks. Limit 50,000 characters.

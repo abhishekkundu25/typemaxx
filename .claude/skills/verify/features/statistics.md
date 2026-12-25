@@ -17,7 +17,7 @@ One long line of speed over real dates. Everything below it answers to the stret
 
 - `statistics` in the top bar, on every screen and every width.
 - `statistics` in the Escape menu. `stats`, `history` and `progress` find it too.
-- Backspace, or `back`, returns to the words.
+- Escape, `q` with vim keys on, or `back`, returns to the words.
 
 ## Driving it with verify.mjs
 
@@ -26,7 +26,7 @@ One long line of speed over real dates. Everything below it answers to the stret
 - **Type a run.** It is stored after the seeded ones, and `End` on the line lands on it with the speed that was stored.
 - **Drag over the line.** The dates and the speed change to that stretch.
 - **Save a copy.** A file named `typemaxx-<date>.json` arrives.
-- **Backspace.** The words are back.
+- **Escape.** The words are back.
 
 Proof: `.verify/statistics/three-months.png`, `stretch.png` and `phone.png`, and the run in `fettle:history`.
 

@@ -7,6 +7,10 @@ import { amount, lossWords } from "./wording.ts";
 
 export interface CustomPageOptions {
   readonly custom: CustomText;
+  /** What was in the field before and has not been used. */
+  readonly draft: string | undefined;
+  /** What is in the field and not in use, at every change. Undefined once there is nothing to keep. */
+  readonly onDraft: (text: string | undefined) => void;
   /** Words in a passage, as set. */
   readonly count: number;
   /**
@@ -28,8 +32,8 @@ const FIELD_LIMIT = 2 * CUSTOM_LIMIT;
 const USE_KEY = /Mac|iP(?:hone|ad)/.test(navigator.userAgent) ? "cmd enter" : "ctrl enter";
 
 export function createCustomPage(options: CustomPageOptions): HTMLElement {
-  const { custom, count, onUse, onBack } = options;
-  const el = createScreen({ className: "custom", label: "Your text", onKey });
+  const { custom, count, onDraft, onUse, onBack } = options;
+  const el = createScreen({ className: "custom", label: "Your text", onKey, onBack, onCancel });
   let draft = custom;
   let speaking = 0;
 
@@ -44,9 +48,9 @@ export function createCustomPage(options: CustomPageOptions): HTMLElement {
     autocapitalize: "off",
     maxlength: String(FIELD_LIMIT),
   });
-  field.value = custom.text;
+  field.value = options.draft ?? custom.text;
   // Where the next passage starts, which the browser scrolls to when the field gets the focus.
-  const place = wordsOf(custom.text).slice(0, custom.at).join(" ").length;
+  const place = options.draft?.length ?? wordsOf(custom.text).slice(0, custom.at).join(" ").length;
   field.setSelectionRange(place, place);
 
   const passages = h("p", { class: "custom-passages" });
@@ -57,7 +61,7 @@ export function createCustomPage(options: CustomPageOptions): HTMLElement {
   const nextWords = h("p", { class: "custom-next-words" });
   const spoken = h("p", { class: "sr-only", role: "status" });
   const use = button("screen-main-button", () => onUse(draft));
-  const clear = button("screen-button custom-outside", empty, "clear", key("0"));
+  const clear = button("screen-button custom-clear", empty, "clear", key("0"));
 
   function read(): void {
     const cleaned = clean(field.value);
@@ -84,22 +88,29 @@ export function createCustomPage(options: CustomPageOptions): HTMLElement {
     document.execCommand("delete");
   }
 
+  /** Out of the field first, to where Enter uses the text. */
+  function onCancel(): boolean {
+    if (document.activeElement !== field || field.value === "") return false;
+    (use.disabled ? clear : use).focus();
+    return true;
+  }
+
   function onKey(event: KeyboardEvent): void {
     if (event.target === field) return;
     // With the focus nowhere, a key is meant for the text. Only on a button is it an action.
     if (!(event.target instanceof HTMLButtonElement)) {
       if (event.key !== "Tab") field.focus();
-    } else if (event.key === "Backspace") {
-      event.preventDefault();
-      if (!event.repeat) onBack();
     } else if (event.key === "0" && !clear.hidden) {
       event.preventDefault();
       empty();
     }
   }
 
+  field.addEventListener("focus", () => el.setAttribute("data-letters", ""));
+  field.addEventListener("blur", () => el.removeAttribute("data-letters"));
   field.addEventListener("input", () => {
     read();
+    onDraft(field.value === "" || field.value === custom.text ? undefined : field.value);
     clearTimeout(speaking);
     speaking = window.setTimeout(() => {
       spoken.textContent = `${words.textContent}, ${passages.textContent} ${unit.textContent}. ${loss.textContent}`;
@@ -120,7 +131,7 @@ export function createCustomPage(options: CustomPageOptions): HTMLElement {
         "header",
         { class: "custom-head" },
         h("h1", {}, "your text"),
-        button("screen-button custom-outside", onBack, "back", key("backspace")),
+        button("screen-button", onBack, "back", key("esc", "q")),
       ),
       h(
         "p",

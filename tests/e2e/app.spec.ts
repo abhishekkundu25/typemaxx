@@ -1,8 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "@playwright/test";
-import { WORDS } from "../../src/core/text.fixture.ts";
-import { seeded, typeAs } from "../../src/core/weakness.fixture.ts";
-import { EMPTY_MODEL, learn } from "../../src/core/weakness.ts";
+import { slowAtTh } from "./typists.ts";
 
 const screen = (page: Page) => page.locator("#app");
 const words = async (page: Page) => (await page.locator("#stage-text").textContent()) ?? "";
@@ -54,6 +52,14 @@ test("a first visit types at once, and ends in a result", async ({ page }) => {
 
 test("it learns a slow pair, trains it in adapt, and drills exactly it", async ({ page }) => {
   test.slow();
+  // The same words every time. In some texts nearly every h follows a t, and then h is as slow.
+  await page.addInitScript(() => {
+    let seed = 1;
+    Math.random = () => {
+      seed = (seed * 48271) % 2147483647;
+      return seed / 2147483647;
+    };
+  });
   await open(page, { mode: "words", count: 100, words: "english" });
   for (let i = 0; i < 2; i++) {
     await run(page, ["th"]);
@@ -113,17 +119,6 @@ const wish = async (page: Page, name: string) => {
   await page.keyboard.press("Enter");
 };
 
-/** What the site knows after 20 runs of somebody who is slow at "th". */
-function slowAtTh() {
-  const random = seeded(4);
-  let model = EMPTY_MODEL;
-  for (let i = 0; i < 20; i++) {
-    const text = Array.from({ length: 50 }, (_, w) => WORDS[(i * 50 + w * 7) % WORDS.length] ?? "");
-    model = learn(model, text, typeAs({ slow: { th: 2 } }, text, random));
-  }
-  return model;
-}
-
 test("adapt takes turns: training, ordinary text, training", async ({ page }) => {
   await store(page, "model", slowAtTh());
   await open(page, { mode: "adapt", count: 10 });
@@ -178,13 +173,41 @@ test("a push gives the same words three times, then an easy run", async ({ page 
   expect(await page.evaluate(() => localStorage.getItem("fettle:model"))).toBeNull();
 });
 
+test("rushing ahead of the marker with mistakes is a miss, the same words typed well are not", async ({
+  page,
+}) => {
+  test.slow();
+  await store(
+    page,
+    "history",
+    FAST.map((r) => ({ ...r, wpm: 60, raw: 60 })),
+  );
+  await open(page, { mode: "push", count: 10 });
+  await expect(about(page)).toContainText("stay ahead of 62 wpm");
+  const text = await words(page);
+  // Six words of ten with a wrong first letter, far quicker than the marker.
+  const spoilt = text
+    .split(" ")
+    .map((word, i) => (i < 6 ? `${word[0] === "x" ? "y" : "x"}${word.slice(1)}` : word))
+    .join(" ");
+  await page.keyboard.type(spoilt, { delay: 90 });
+  const first = page.locator(".results-standing");
+  await expect(first).toContainText(/Goal missed: \d+ wpm, goal 62\. You beat the marker/);
+  await expect(first).toContainText("mistakes cost you 6 words.");
+  await page.waitForTimeout(450);
+  await page.keyboard.press("Tab");
+  await expect(about(page)).toContainText("try 2 of 3");
+  await page.keyboard.type(text, { delay: 90 });
+  await expect(first).toContainText(/Goal reached: \d+ wpm, goal 62\./);
+});
+
 test("a try waits behind the weak spots, and other settings start a new push", async ({ page }) => {
   await store(page, "history", FAST);
   await open(page, { mode: "push", count: 10 });
   await finish(page, 55);
   await page.keyboard.press("w");
   await expect(screen(page)).toHaveAttribute("data-screen", "weak spots");
-  await page.keyboard.press("Backspace");
+  await page.keyboard.press("Escape");
   await expect(about(page)).toContainText("try 2 of 3");
   await wish(page, "25");
   await page.keyboard.press("Escape");
@@ -316,7 +339,9 @@ test("your own text: chosen, pasted, typed on after a reload, exported and erase
 
   // Another count does not cost what was pasted.
   for (const count of ["25", "10"]) {
-    await wish(page, count);
+    await page.locator(".app-menu").click();
+    await page.keyboard.type(count);
+    await page.keyboard.press("Enter");
     await page.keyboard.press("Escape");
     await expect(field).toHaveValue(own.join("\n"));
   }
@@ -358,7 +383,7 @@ test("custom without a text asks for one, and going back means words", async ({ 
   await expect(about(page)).toContainText("words");
 });
 
-test("escape opens and closes the menu on every screen", async ({ page }) => {
+test("escape opens and closes the menu on the test and on the results", async ({ page }) => {
   await open(page);
   const menu = page.locator("dialog.menu");
   const toggle = async () => {
@@ -377,9 +402,9 @@ test("escape opens and closes the menu on every screen", async ({ page }) => {
   await expect(screen(page)).toHaveAttribute("data-screen", "results");
   await page.keyboard.press("w");
   await expect(screen(page)).toHaveAttribute("data-screen", "weak spots");
-  await toggle();
-  await page.keyboard.press("Backspace");
+  await page.keyboard.press("Escape");
   await expect(screen(page)).toHaveAttribute("data-screen", "test");
+  await toggle();
   await page.keyboard.type((await words(page)).charAt(0));
   await expect(page.locator(".stage-ok")).toHaveCount(1);
 });
@@ -664,3 +689,109 @@ for (const width of [360, 768, 1057, 1440]) {
     expect(await spill()).toBe(0);
   });
 }
+
+const VIM = { mode: "words", count: 10, vim: true };
+const top = (page: Page) => page.evaluate(() => Math.round(scrollY));
+
+test("vim keys leave the typing alone", async ({ page }) => {
+  await store(page, "custom", { text: "hjkl gg G /q hjkl", at: 0 });
+  await open(page, { ...VIM, mode: "custom" });
+  await page.keyboard.type("hjkl gg G /");
+  await expect(page.locator(".stage-ok")).toHaveCount(8);
+  await expect(page.locator(".stage-bad")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "menu" })).toBeVisible();
+  await page.keyboard.press("q");
+  await expect(page.getByRole("dialog", { name: "menu" })).toBeHidden();
+  await expect(page.locator(".stage-ok, .stage-bad")).toHaveCount(0);
+});
+
+test("vim keys on the results: h and l read the chart, j and k scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 500 });
+  await open(page, { ...VIM, count: 25 });
+  await page.keyboard.type(await words(page), { delay: 25 });
+  await expect(screen(page)).toHaveAttribute("data-screen", "results");
+  await page.waitForTimeout(450);
+  const at = page.locator(".results-when");
+  await page.keyboard.press("l");
+  const first = await at.textContent();
+  expect(first).toMatch(/^at /);
+  await page.keyboard.press("l");
+  const second = await at.textContent();
+  expect(second).not.toBe(first);
+  await page.keyboard.press("h");
+  await expect(at).toHaveText(first ?? "");
+
+  await page.keyboard.down("j");
+  const once = await top(page);
+  expect(once).toBeGreaterThan(0);
+  await page.keyboard.down("j");
+  await page.keyboard.up("j");
+  expect(await top(page)).toBeGreaterThan(once);
+  await page.keyboard.press("k");
+  expect(await top(page)).toBe(once);
+  await page.keyboard.press("Control+j");
+  expect(await top(page)).toBe(once);
+  await page.keyboard.press("w");
+  await expect(screen(page)).toHaveAttribute("data-screen", "weak spots");
+});
+
+test("vim keys on the statistics: the stretch, the runs on the line, and the hints", async ({
+  page,
+}) => {
+  const day = 86_400_000;
+  const now = Date.UTC(2026, 11, 24, 20);
+  await page.clock.setFixedTime(now);
+  const runs = Array.from({ length: 60 }, (_, i) => ({ ...FAST[0], when: now - (60 - i) * day }));
+  await store(page, "history", runs);
+  await open(page, VIM);
+  await page.getByRole("button", { name: "statistics", exact: true }).click();
+  await page.getByRole("button", { name: "month", exact: true }).click();
+  const title = page.locator(".statistics-when h2");
+  const latest = await title.textContent();
+  await page.keyboard.press("h");
+  await expect(title).not.toHaveText(latest ?? "");
+  await page.keyboard.press("l");
+  await expect(title).toHaveText(latest ?? "");
+
+  // On the line itself, from run to run.
+  await page.getByRole("slider").focus();
+  const said = page.locator(".statistics-when p");
+  await page.keyboard.press("h");
+  await expect(said).toContainText("300 wpm");
+  const last = await title.textContent();
+  await page.keyboard.press("h");
+  await expect(title).not.toHaveText(last ?? "");
+  await page.keyboard.press("G");
+  await expect(title).toHaveText(last ?? "");
+  await page.keyboard.press("j");
+  expect(await top(page)).toBeGreaterThan(0);
+
+  const earlier = page.locator(".statistics-choice", { hasText: "earlier" });
+  await expect(earlier).toHaveText("earlierh", { useInnerText: true });
+  await page.locator(".app-menu").click();
+  await page.keyboard.type("/vim");
+  await page.keyboard.press("Enter");
+  await expect(earlier).toHaveText("earlier←", { useInnerText: true });
+  await page.keyboard.press("Escape");
+  await title.click();
+  await page.keyboard.press("h");
+  await expect(title).toHaveText(latest ?? "");
+});
+
+test("in the field for your text, vim keys are letters", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 500 });
+  await open(page, VIM);
+  await page.keyboard.press("Escape");
+  await page.keyboard.type("/your text");
+  await page.keyboard.press("Enter");
+  const field = page.getByRole("textbox", { name: "Your text" });
+  await expect(field).toBeFocused();
+  await page.keyboard.type("hjkl gg G /q");
+  await expect(field).toHaveValue("hjkl gg G /q");
+  await page.locator(".custom-buttons button").last().focus();
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.keyboard.press("j");
+  expect(await top(page)).toBeGreaterThan(0);
+  await expect(field).toHaveValue("hjkl gg G /q");
+});

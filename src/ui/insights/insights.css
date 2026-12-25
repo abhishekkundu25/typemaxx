@@ -312,6 +312,11 @@
   .insights-keys {
     display: none;
   }
+  /* What is typed has to show somewhere. */
+  .insights[data-letters] .insights-keys {
+    display: block;
+    margin-top: var(--s2);
+  }
 }
 @media (max-width: 47.99rem) {
   .insights-grams {

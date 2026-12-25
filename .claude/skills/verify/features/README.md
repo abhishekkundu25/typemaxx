@@ -12,3 +12,4 @@ One page and one drive for each. `node .claude/skills/verify/scripts/verify.mjs 
 | See how your typing changed over the months | [statistics](statistics.md) | `drives/statistics.mjs` |
 | Read what it is and how to practise | [about and pages](learn.md) | `drives/learn.mjs` |
 | Change anything from the Escape menu | [menu](menu.md) | `drives/menu.mjs` |
+| Get around by h j k l | [vim keys](vim-keys.md) | `drives/vim-keys.mjs` |

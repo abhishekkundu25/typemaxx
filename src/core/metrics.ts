@@ -27,6 +27,13 @@ export function netChars(session: Pick<Session, "words" | "cursor" | "typed">): 
   return n + prefix;
 }
 
+/** A word the clock cut short is not lost while it is right so far. */
+function lostWords({ words, cursor, typed }: Session): number {
+  const lost = (word: string, w: number): boolean =>
+    w === cursor.word ? !word.startsWith(typed(w)) : typed(w) !== word;
+  return words.slice(0, cursor.word + 1).filter(lost).length;
+}
+
 /** The result of a run that is done. */
 export function measure(session: Session): TestResult {
   const { strokes } = session;
@@ -48,6 +55,7 @@ export function measure(session: Session): TestResult {
     consistency: steadiness(samples.map((s) => s.raw)),
     duration,
     chars: session.tally(),
+    lost: lostWords(session),
     samples,
   };
 }

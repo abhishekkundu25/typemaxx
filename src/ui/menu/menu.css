@@ -63,6 +63,10 @@
 .menu-filter:focus-visible {
   outline: 0;
 }
+/* With vim keys on, the caret is there only while letters go into the field. */
+.menu-filter:read-only {
+  caret-color: transparent;
+}
 .menu-filter::placeholder {
   color: var(--sub);
   opacity: 1;
@@ -355,6 +359,10 @@
   }
   .menu-filter {
     flex: 1 1 10rem;
+  }
+  /* The hints of vim keys are narrower and would cut its words short beside them. */
+  .menu-filter:read-only {
+    flex-basis: 12rem;
   }
   .menu-test,
   .menu-feel {

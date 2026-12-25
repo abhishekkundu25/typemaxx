@@ -26,7 +26,9 @@ export default {
     await page.waitForTimeout(250);
     await shot(page, "marker-ahead");
     await page.keyboard.type(first.slice(4), { delay: 60 });
-    await expect(page.locator(".results-standing")).toContainText("behind the 302 wpm marker");
+    await expect(page.locator(".results-standing")).toContainText(
+      /goal 302\. You finished .* behind/,
+    );
     await expect(page.locator(".results-follows")).toContainText("try 2 of 3");
     await page.waitForTimeout(450);
     await shot(page, "missed");
@@ -35,7 +37,7 @@ export default {
     await expect(about).toContainText("try 2 of 3");
     expect(await words(page)).toBe(first);
     await finish(5);
-    await expect(page.locator(".results-standing")).toContainText("Goal reached.");
+    await expect(page.locator(".results-standing")).toContainText("Goal reached: ");
     await shot(page, "reached");
     const kept = await page.evaluate(() => ({
       pushes: JSON.parse(localStorage.getItem("fettle:history")).flatMap((r) => r.push ?? []),

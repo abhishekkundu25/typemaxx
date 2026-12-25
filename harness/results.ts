@@ -131,11 +131,10 @@ const CASES: Readonly<Record<string, () => Case>> = {
     before: [],
     after: even(),
   }),
-  "push-reached": () => push(76, 1240, 2, { kind: "easy" }),
+  "push-reached": () => push(76, 3240, 2, { kind: "easy" }),
   "push-missed": () => push(76, -1430, 1, { kind: "again", attempt: 2 }),
   "push-last": () => push(76, -620, 3, { kind: "easy" }),
   "push-loose": () => push(76, 2100, 9, { kind: "again", attempt: 3 }),
-  "push-late-loose": () => push(76, -2100, 9, { kind: "again", attempt: 3 }),
   easy: () => ({
     result: rich,
     record: record(rich, "words 25, english"),

@@ -82,6 +82,8 @@ try {
     }, entries);
   const wish = async (words) => {
     await page.keyboard.press("Escape");
+    // Every toggle is flipped, vim keys too, and with those letters move until "/".
+    if (SCHEMA.vim) await page.keyboard.press("/");
     await page.keyboard.type(words);
     await page.keyboard.press("Enter");
   };

@@ -60,7 +60,7 @@ test("buttons and arrow keys move the stretch, and everything follows", async ({
   await button(page, "all").click();
   await expect(title(page)).toHaveText(/^\d+ March to 24 December$/);
   await expect(page.locator(".statistics-change").first()).toContainText("at first");
-  await page.keyboard.press("Backspace");
+  await page.keyboard.press("Escape");
   await expect(page.locator("#app")).toHaveAttribute("data-screen", "test");
 });
 

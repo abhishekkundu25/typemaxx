@@ -1,8 +1,10 @@
 import "./menu.css";
 import { type SettingKey, type Settings, THEME_IDS } from "../../settings/schema.ts";
 import type { Store } from "../../settings/store.ts";
+import { dropRepeats, isEscape } from "../keys.ts";
 import { playKey } from "../sound/sound.ts";
 import { applyAppearance, THEMES } from "../theme/theme.ts";
+import { standsFor, vimName } from "../vim.ts";
 import {
   type ActionRow,
   actionRows,
@@ -76,6 +78,8 @@ export function createMenu({ settings, actions, onOpen, onClose }: MenuOptions):
   /** The option Enter would choose. Set by the filter, gone once anything is chosen. */
   let target: number | undefined;
   let confirming = false;
+  /** With vim keys on, letters move until "/" gives them to the filter. */
+  let finding = false;
   /** Theme under the mouse, shown but not chosen. */
   let hovered: number | undefined;
   let previewing = false;
@@ -91,7 +95,6 @@ export function createMenu({ settings, actions, onOpen, onClose }: MenuOptions):
   const input = document.createElement("input");
   input.className = "menu-filter";
   input.type = "text";
-  input.placeholder = "find: nord, 1k, punct";
   input.autocomplete = "off";
   input.autocapitalize = "off";
   input.spellcheck = false;
@@ -189,12 +192,14 @@ export function createMenu({ settings, actions, onOpen, onClose }: MenuOptions):
   }
 
   function clearFilter(): void {
+    finding = false;
     input.value = "";
     hits = [];
     target = undefined;
   }
 
   const filtering = (): boolean => input.value.trim() !== "";
+  const vimMoves = (): boolean => settings.get().vim && !finding;
 
   function set(row: SettingRow, option: number): void {
     settings.set(choose(settings.get(), row.id, option));
@@ -243,7 +248,7 @@ export function createMenu({ settings, actions, onOpen, onClose }: MenuOptions):
 
   function back(): void {
     if (confirming) confirming = false;
-    else if (input.value !== "") clearFilter();
+    else if (finding || input.value !== "") clearFilter();
     else {
       close();
       return;
@@ -273,6 +278,9 @@ export function createMenu({ settings, actions, onOpen, onClose }: MenuOptions):
     const alive = !query || hits.length > 0;
     if (alive) input.setAttribute("aria-activedescendant", rowId(selected));
     else input.removeAttribute("aria-activedescendant");
+    // Read-only, so that no letter lands in it, whatever way it was made.
+    input.readOnly = vimMoves();
+    input.placeholder = input.readOnly ? "/ finds: nord, 1k, punct" : "find: nord, 1k, punct";
     renderHint();
     preview();
     placeCursor(alive);
@@ -321,13 +329,13 @@ export function createMenu({ settings, actions, onOpen, onClose }: MenuOptions):
       } else {
         parts.push(["enter", row.label]);
       }
-      parts.push(["esc", "clear"]);
+      parts.push(["esc", finding ? "back" : "clear"]);
     } else if (confirming) {
       parts.push(["enter", "go ahead"], ["esc", "cancel"]);
     } else {
       parts.push(["↑↓", "move"]);
       parts.push(row?.kind === "action" ? ["enter", "run"] : ["←→", "change"]);
-      parts.push(["esc", "close"]);
+      parts.push(["esc", finding ? "back" : "close"]);
     }
     hint.replaceChildren(
       ...(missing ? [document.createTextNode(missing)] : []),
@@ -335,7 +343,8 @@ export function createMenu({ settings, actions, onOpen, onClose }: MenuOptions):
         const part = element("span", "menu-key");
         part.dataset.key = key;
         const name = document.createElement("b");
-        name.textContent = key;
+        const vim = key === "esc" ? "q" : vimName(key);
+        name.textContent = (vimMoves() && vim) || key;
         part.append(name, ` ${does}`);
         return part;
       }),
@@ -386,31 +395,46 @@ export function createMenu({ settings, actions, onOpen, onClose }: MenuOptions):
   function onKeydown(event: KeyboardEvent): void {
     event.stopImmediatePropagation();
     if (event.isComposing) return;
-    if (event.key === "Escape") {
+    const vim = vimMoves();
+    const key = (vim && standsFor(event)) || event.key;
+    if (key === "Escape") {
+      // q says the same as Esc.
+      if (isEscape(event) || (event.key !== key && !event.repeat)) back();
       event.preventDefault();
-      if (!event.repeat) back();
       return;
     }
-    if (event.key === "Tab") {
+    if (key === "Tab") {
       event.preventDefault();
       move(event.shiftKey ? -1 : 1);
     } else if (event.metaKey || event.ctrlKey || event.altKey) {
       return;
-    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    } else if (key === "ArrowDown" || key === "ArrowUp") {
       event.preventDefault();
-      move(event.key === "ArrowDown" ? 1 : -1);
-    } else if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+      move(key === "ArrowDown" ? 1 : -1);
+    } else if (key === "ArrowRight" || key === "ArrowLeft") {
       event.preventDefault();
       confirming = false;
-      change(event.key === "ArrowRight" ? 1 : -1);
-    } else if (event.key === "Enter") {
+      change(key === "ArrowRight" ? 1 : -1);
+    } else if (key === "Enter") {
       event.preventDefault();
       if (event.repeat) return;
-      enter();
+      // Nothing was looked for, so there is nothing to choose.
+      if (finding && !filtering()) clearFilter();
+      else enter();
+    } else if (vim && (key === "Home" || key === "End")) {
+      event.preventDefault();
+      const row = rows.at(key === "Home" ? 0 : -1);
+      if (row) select(row.id);
+    } else if (vim && key.length === 1) {
+      event.preventDefault();
+      if (key !== "/") return;
+      find();
     } else {
-      // A space would be an empty filter. Any other key belongs to the field.
-      if (event.key === " " && input.value === "") event.preventDefault();
-      if (document.activeElement !== input && event.key.length === 1) input.focus();
+      // A space would be an empty filter, and the "/" that started it may still be held. Any other
+      // key belongs to the field.
+      const stray = key === " " || (finding && event.repeat);
+      if (stray && input.value === "") event.preventDefault();
+      if (document.activeElement !== input && key.length === 1) input.focus();
       return;
     }
     hovered = undefined;
@@ -419,17 +443,15 @@ export function createMenu({ settings, actions, onOpen, onClose }: MenuOptions):
     follow();
   }
 
-  const stopKey = (event: KeyboardEvent): void => event.stopImmediatePropagation();
-
-  /** The key that closed the menu may still be held. Its repeats are not meant for the page. */
-  function dropRepeats(event: KeyboardEvent): void {
-    if (event.repeat) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    } else {
-      window.removeEventListener("keydown", dropRepeats, true);
-    }
+  function find(): void {
+    confirming = false;
+    finding = true;
+    // Before the focus, or a phone would not bring up its keyboard.
+    input.readOnly = false;
+    input.focus();
   }
+
+  const stopKey = (event: KeyboardEvent): void => event.stopImmediatePropagation();
 
   function partAt(event: Event): { row: Row; option: number | undefined } | undefined {
     const el = event.target instanceof Element ? event.target : undefined;
@@ -456,6 +478,10 @@ export function createMenu({ settings, actions, onOpen, onClose }: MenuOptions):
   // The filter keeps the cursor whatever is clicked.
   dialog.addEventListener("pointerdown", (event) => {
     if (event.target !== input) event.preventDefault();
+    else if (vimMoves()) {
+      find();
+      render();
+    }
   });
   dialog.addEventListener("mousedown", (event) => {
     if (event.target !== input) event.preventDefault();
@@ -506,8 +532,9 @@ export function createMenu({ settings, actions, onOpen, onClose }: MenuOptions):
   // For browsers without `closedby`.
   dialog.addEventListener("cancel", (event) => event.preventDefault());
 
-  settings.watch(() => {
+  settings.watch((next, prev) => {
     if (!dialog.open) return;
+    if (next.vim !== prev.vim) finding = next.vim && filtering();
     refreshRows();
     if (filtering()) hits = search(rows, input.value);
     render();
@@ -533,7 +560,6 @@ export function createMenu({ settings, actions, onOpen, onClose }: MenuOptions):
     // On a touch screen the field would bring up a keyboard that hides the menu.
     if (matchMedia("(pointer: coarse)").matches) dialog.focus();
     else input.focus();
-    window.removeEventListener("keydown", dropRepeats, true);
     window.addEventListener("keydown", onKeydown, true);
     window.addEventListener("keyup", stopKey, true);
     window.addEventListener("keypress", stopKey, true);
@@ -545,7 +571,7 @@ export function createMenu({ settings, actions, onOpen, onClose }: MenuOptions):
   function close(): void {
     if (!dialog.open) return;
     window.removeEventListener("keydown", onKeydown, true);
-    window.addEventListener("keydown", dropRepeats, true);
+    dropRepeats();
     window.removeEventListener("keyup", stopKey, true);
     window.removeEventListener("keypress", stopKey, true);
     if (previewing) applyAppearance(settings.get());

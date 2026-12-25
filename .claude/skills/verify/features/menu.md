@@ -1,6 +1,6 @@
 # Menu
 
-Escape opens it from any screen and closes it again. Every setting and action is in it.
+Escape opens it over the words and over the results, and closes it again. Every setting and action is in it.
 
 ## Sub-features
 
@@ -12,7 +12,7 @@ Escape opens it from any screen and closes it again. Every setting and action is
 
 ## How to get to it (user POV)
 
-- Escape on any screen, or `menu` at the top right. `close` in the menu, Escape or a click on the page closes it.
+- Escape on the test or the results, or `menu` at the top right of every screen. On the weak spots, the statistics and your text Escape goes back, so there only the button opens it. `close` in the menu, Escape or a click on the page closes it.
 - A click on a part of the line above the words opens it on that setting.
 
 ## Driving it with verify.mjs
@@ -23,6 +23,7 @@ Proof: `.verify/menu/menu.png` and `after-reload.png`.
 
 ## Gotchas
 
-- Escape first clears a filter, then closes.
+- Escape first takes back a question, then clears a filter, then closes. Held down it counts once, and with a modifier not at all.
 - `erase everything` asks once more in place: Enter twice.
+- With `vim keys` on, letters move until `/`: see [vim keys](vim-keys.md).
 - With the menu open a run is dropped, and the same words wait.

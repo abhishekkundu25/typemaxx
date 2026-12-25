@@ -54,18 +54,22 @@ test("a first run has nothing to beat, and an empty one nothing to measure", () 
   expect(say(0, 80)).toBe("Nothing to measure in this one.");
 });
 
-test("a push is told by its goal and the distance to the marker", () => {
-  const push = (lead: number, right: number, reached: boolean) =>
-    markerWords(76, { lead: ms(lead), right, reached });
-  expect(push(1240, 0.96, true)).toBe("Goal reached. 1.2 s ahead of the 76 wpm marker.");
-  expect(push(0, 0.96, true)).toBe("Goal reached. Under 0.1 s ahead of the 76 wpm marker.");
-  expect(push(-1430, 0.96, false)).toBe("1.4 s behind the 76 wpm marker.");
-  expect(push(-20, 0.96, false)).toBe("Under 0.1 s behind the 76 wpm marker.");
-  expect(push(2100, 0.7996, false)).toBe(
-    "2.1 s ahead of the 76 wpm marker, but with 79.9% of the letters right. It takes 80%.",
+test("a push is told by the speed against the goal, and a miss by what it was", () => {
+  const push = (reached: boolean, wpm: number, lead: number, lost: number) =>
+    markerWords({ goal: 82, reached }, { wpm, lead: ms(lead), lost });
+  expect(push(true, 83.2, 120, 0)).toBe("Goal reached: 83 wpm, goal 82.");
+  expect(push(true, 98, 5600, 5)).toBe("Goal reached: 98 wpm, goal 82.");
+  expect(push(false, 78, 3620, 6)).toBe(
+    "Goal missed: 78 wpm, goal 82. You beat the marker, but mistakes cost you 6 words.",
   );
-  expect(push(-2100, 0.5, false)).toBe(
-    "2.1 s behind the 76 wpm marker, with 50% of the letters right. It takes 80%.",
+  expect(push(false, 80, 200, 1)).toBe(
+    "Goal missed: 80 wpm, goal 82. You beat the marker, but mistakes cost you 1 word.",
+  );
+  expect(push(false, 77, -1430, 0)).toBe(
+    "Goal missed: 77 wpm, goal 82. You finished 1.4 s behind the marker.",
+  );
+  expect(push(false, 81, -20, 2)).toBe(
+    "Goal missed: 81 wpm, goal 82. You finished under 0.1 s behind the marker.",
   );
 });
 

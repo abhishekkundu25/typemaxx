@@ -92,6 +92,8 @@ export interface TestResult {
   readonly starts?: number;
   readonly duration: Ms;
   readonly chars: CharTally;
+  /** Words with a mistake left in them. Net speed leaves out all of their letters. */
+  readonly lost: number;
   readonly samples: readonly Sample[];
 }
 

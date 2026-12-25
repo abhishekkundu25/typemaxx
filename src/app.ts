@@ -33,12 +33,14 @@ import { createCustomPage } from "./ui/custom/custom.ts";
 import { button, h, key } from "./ui/dom.ts";
 import { createInsights } from "./ui/insights/insights.ts";
 import { createKeyboard } from "./ui/keyboard/keyboard.ts";
+import { isEscape } from "./ui/keys.ts";
 import { createMenu } from "./ui/menu/menu.ts";
 import { createResults, type Next } from "./ui/results/results.ts";
 import { plural } from "./ui/results/wording.ts";
 import { playKey, prepareSound } from "./ui/sound/sound.ts";
 import { createStage } from "./ui/stage/stage.ts";
 import { applyAppearance } from "./ui/theme/theme.ts";
+import { setVim } from "./ui/vim.ts";
 
 /** What the test screen makes texts from: the settings, or grams the typist asked for. */
 type Source =
@@ -129,6 +131,13 @@ export function startApp(root: HTMLElement): void {
   let coming: Round | undefined;
   /** Where the passage after the current one starts, in a text of the typist's own. */
   let nextPlace = 0;
+  /** Pasted and not used yet, and picked and not drilled yet. Kept while the tab is open, never stored. */
+  let draft: string | undefined;
+  let picked: readonly Gram[] = [];
+  // Taken away or erased in another tab, it must not come back out of this one.
+  custom.watch((next) => {
+    if (next.text === "") draft = undefined;
+  });
   /** Counts what the typist does, so that a page that loads late can tell it is no longer wanted. */
   let steps = 0;
   /** Set while the menu is open and a change has made the text out of date. */
@@ -176,6 +185,9 @@ export function startApp(root: HTMLElement): void {
     playKey(settings.get().sound, "a", true);
     if (screen === "test") stage.focus();
   });
+  const toAbout = h("a", { class: "app-key app-more-about", href: "#about" }, "about");
+  // Before the browser follows the link, so that there is something to scroll to.
+  toAbout.addEventListener("click", () => root.classList.add("app--about"));
   root.append(
     h(
       "header",
@@ -196,17 +208,22 @@ export function startApp(root: HTMLElement): void {
       "footer",
       { class: "app-foot app-chrome" },
       notice,
-      h("a", { class: "app-key app-more-about", href: "#about" }, "about"),
+      toAbout,
       // New tabs: the results on screen are not kept.
       h("a", { class: "app-key", href: FEEDBACK, target: "_blank", rel: "noopener" }, "feedback"),
       h("a", { class: "app-key", href: CREDITS, target: "_blank", rel: "noopener" }, "credits"),
     ),
   );
 
-  // A click leaves the focus where it was. Back from a new tab, the keys still type or go on.
-  root.querySelector(".app-foot")?.addEventListener("mousedown", (event) => {
-    if (event.target instanceof HTMLAnchorElement) event.preventDefault();
-  });
+  // A click leaves the focus where it was. Back from a new tab or the menu, the keys still type or
+  // go on.
+  for (const bar of root.querySelectorAll(".app-head, .app-foot")) {
+    bar.addEventListener("mousedown", (event) => {
+      if (event.target instanceof Element && event.target.closest("a, button")) {
+        event.preventDefault();
+      }
+    });
+  }
 
   const menu = createMenu({
     settings,
@@ -281,7 +298,7 @@ export function startApp(root: HTMLElement): void {
     steps++;
     screen = next;
     root.dataset.screen = next;
-    root.classList.remove("app--typing");
+    root.classList.remove("app--typing", "app--about");
     stage.setPaused(next !== "test" || menu.isOpen);
     if (view.firstChild !== el) view.replaceChildren(el);
     scrollTo(0, 0);
@@ -471,7 +488,7 @@ export function startApp(root: HTMLElement): void {
   function finish(session: Session, done: TestText): void {
     const s = settings.get();
     const result = measure(session);
-    const push = done.pace === undefined ? undefined : outcome(session, done.pace);
+    const push = done.pace === undefined ? undefined : outcome(result.wpm, done.pace);
     const ahead =
       done.hidden === undefined
         ? undefined
@@ -566,7 +583,12 @@ export function startApp(root: HTMLElement): void {
       createCustomPage({
         custom: custom.get(),
         count: settings.get().count,
+        draft,
+        onDraft(unused) {
+          draft = unused;
+        },
         onUse(next) {
+          draft = undefined;
           custom.set(next);
           if (next.text === "") return leaveCustom();
           settings.set({ ...settings.get(), mode: "custom" });
@@ -585,12 +607,22 @@ export function startApp(root: HTMLElement): void {
   }
 
   function showWeakSpots(): void {
+    const spots = rank(model.get());
+    const listed = new Set(spots.map((spot) => spot.gram));
+    picked = picked.filter((gram) => listed.has(gram));
     show(
       "weak spots",
       createInsights({
-        spots: rank(model.get()),
+        spots,
         history: history.get(),
-        onDrill: (grams) => begin({ kind: "drill", grams }),
+        picked,
+        onPick(grams) {
+          picked = grams;
+        },
+        onDrill(grams) {
+          picked = [];
+          begin({ kind: "drill", grams });
+        },
         onBack: () => begin(FROM_SETTINGS),
       }),
     );
@@ -656,6 +688,8 @@ export function startApp(root: HTMLElement): void {
     model.set(EMPTY_MODEL);
     history.set([]);
     custom.set(NO_CUSTOM);
+    draft = undefined;
+    picked = [];
     weeks.set([]);
     settings.set(DEFAULTS);
     firstRound();
@@ -684,6 +718,7 @@ export function startApp(root: HTMLElement): void {
       else el.removeAttribute("aria-current");
     }
     root.classList.toggle("app--keyboard", s.keyboard);
+    setVim(s.vim);
   }
   settings.watch((next, prev) => {
     dress(next);
@@ -698,7 +733,7 @@ export function startApp(root: HTMLElement): void {
 
   document.addEventListener("keydown", (event) => {
     if (event.defaultPrevented || event.isComposing) return;
-    if (event.key === "Escape") {
+    if (isEscape(event)) {
       event.preventDefault();
       menu.open();
     } else if (event.key === "Enter" && event.shiftKey && screen === "test") {

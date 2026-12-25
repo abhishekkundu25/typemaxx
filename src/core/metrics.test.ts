@@ -76,6 +76,17 @@ test("a word with skipped letters gives nothing to net speed, nor does its separ
   expect(r.raw).toBeCloseTo(60);
   expect(r.accuracy).toBeCloseTo(0.8);
   expect(r.chars).toEqual({ correct: 4, incorrect: 0, extra: 0, missed: 4 });
+  expect(r.lost).toBe(1);
+});
+
+test("a word is lost when a mistake is left in it, not when it is corrected or cut short", () => {
+  const lost = (words: string[], keys: string) => measure(play(words, keys, 50)).lost;
+  expect(lost(["at", "it", "on"], "at it on")).toBe(0);
+  expect(lost(["at", "it", "on"], "ax itt on")).toBe(2);
+  expect(lost(["at", "on"], "at xn")).toBe(1);
+  const cut = play(["at", "planet"], "at pla", 100);
+  cut.finish(3000);
+  expect(measure(cut).lost).toBe(0);
 });
 
 test("the word the clock cuts off counts up to its first mistake", () => {
@@ -140,6 +151,7 @@ test("empty and single-key runs give zeros, never NaN", () => {
     consistency: 0,
     duration: 0,
     chars: { correct: 0, incorrect: 0, extra: 0, missed: 0 },
+    lost: 0,
     samples: [],
   });
   const single = measure(play(["a"], "a", 100));
