@@ -31,6 +31,17 @@ npm run preview    # serve dist/ locally
 | Shift+Tab | leaves a drill |
 | ←→ on the statistics | an earlier or a later stretch, or from run to run when the line has the focus |
 
+`vim keys` in the menu, off by default, moves you around by letters. The arrows still work, and typing a text stays as it is.
+
+| Key | Does, with vim keys on |
+|---|---|
+| h j k l | what ←↓↑→ do, in the menu and on every screen but the test |
+| gg, G | the first and the last row or combination, or the top and the bottom of the page |
+| / | finds: a setting in the menu, a combination on the weak spots. Until then letters do not search |
+| Enter | chooses what the menu has found, or ends the search on the weak spots. Then letters move again |
+| Esc | leaves the filter of the menu, and closes the menu when nothing is being looked for |
+| q | closes the menu |
+
 Or use the mouse: the modes are in the top bar, and the buttons under the words start over or bring new ones.
 
 **Key sounds:** `sound` in the top bar turns them on. *creamy* is a real keyboard, a recorded Rainy 75, cut into single keys: you hear each key go down, and come up when you let go. *thock*, *click* and *tick* are synthetic. The recording is only downloaded when it is used.
@@ -89,7 +100,7 @@ npm run e2e
 npm run bench                     # speed budgets on the production build
 ```
 
-Benchmark on an Apple silicon Mac with 12 cores, headless Chromium, 5 runs of 300 keys: 95% of keys take at most 0.3 ms of script, the slowest 0.5 ms. First load is 36 KB of JavaScript, gzipped.
+Benchmark on an Apple silicon Mac with 12 cores, headless Chromium, 5 runs of 300 keys: 95% of keys take at most 0.3 ms of script, the slowest 0.5 ms. First load is 42 KB of JavaScript, gzipped.
 
 ## Credits
 

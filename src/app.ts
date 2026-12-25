@@ -39,6 +39,7 @@ import { plural } from "./ui/results/wording.ts";
 import { playKey, prepareSound } from "./ui/sound/sound.ts";
 import { createStage } from "./ui/stage/stage.ts";
 import { applyAppearance } from "./ui/theme/theme.ts";
+import { setVim } from "./ui/vim.ts";
 
 /** What the test screen makes texts from: the settings, or grams the typist asked for. */
 type Source =
@@ -687,6 +688,7 @@ export function startApp(root: HTMLElement): void {
       else el.removeAttribute("aria-current");
     }
     root.classList.toggle("app--keyboard", s.keyboard);
+    setVim(s.vim);
   }
   settings.watch((next, prev) => {
     dress(next);

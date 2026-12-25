@@ -2,10 +2,11 @@ import "../screen.css";
 import "./insights.css";
 import type { Gram, RunRecord, WeakSpot } from "../../core/types.ts";
 import { pinpoint, stillLearning } from "../../core/weakness.ts";
-import { button, h, key } from "../dom.ts";
+import { button, either, h, key } from "../dom.ts";
 import { createKeyboard } from "../keyboard/keyboard.ts";
 import { gapWords, missShare, plural, whole } from "../results/wording.ts";
 import { createScreen } from "../screen.ts";
+import { vimOn } from "../vim.ts";
 import { createHistory } from "./history-view.ts";
 import { rowStep } from "./row-step.ts";
 import {
@@ -53,6 +54,8 @@ export function createInsights(options: InsightsOptions): HTMLElement {
   const gramOf = new WeakMap<Element, Gram>();
   let active = weak[0] ?? first;
   let search = { text: "", at: Number.NEGATIVE_INFINITY };
+  /** With vim keys on: what was typed after "/", until something ends it. */
+  let sought: string | undefined;
 
   const el = createScreen({ className: "insights", label: "Weak spots", onKey });
   const title = h("h1", {}, "weak spots");
@@ -120,8 +123,14 @@ export function createInsights(options: InsightsOptions): HTMLElement {
     practise.disabled = picked.size === 0;
     clear.hidden = picked.size === 0;
     picks.classList.toggle("insights-picks-none", picked.size === 0);
-    picks.textContent =
-      picked.size === 0 ? "Pick what to practise. Type a gram to find it." : [...picked].join(" ");
+    picks.replaceChildren(
+      ...(picked.size > 0
+        ? [[...picked].join(" ")]
+        : [
+            "Pick what to practise. ",
+            ...either("Type a gram to find it.", "Type / and a gram to find it."),
+          ]),
+    );
   }
   function toggle(gram: Gram): void {
     if (!picked.delete(gram)) picked.add(gram);
@@ -241,6 +250,9 @@ export function createInsights(options: InsightsOptions): HTMLElement {
 
   // ── Keys and pointer ──
 
+  const keyWords = () => either("arrows move, space picks", "h j k l move, space picks, / finds");
+  const keys = h("p", { class: "insights-keys key-hint", "aria-hidden": "true" }, ...keyWords());
+
   function focusOn(spot: WeakSpot): void {
     if (!drawn.has(spot.gram)) {
       const same = spots.filter((s) => s.gram.length === spot.gram.length);
@@ -253,6 +265,13 @@ export function createInsights(options: InsightsOptions): HTMLElement {
 
   function move(arrow: string): void {
     const all = [...el.querySelectorAll('[role="option"]')];
+    if (arrow === "Home" || arrow === "End") {
+      const spot = spotAt(
+        all.filter((o) => o.checkVisibility()).at(arrow === "Home" ? 0 : -1) ?? null,
+      );
+      if (spot) focusOn(spot);
+      return;
+    }
     const boxes = all.map((o) => o.getBoundingClientRect());
     const onScreen = all.filter((_, i) => (boxes[i]?.width ?? 0) > 0);
     const current = document.activeElement ? onScreen.indexOf(document.activeElement) : -1;
@@ -277,18 +296,50 @@ export function createInsights(options: InsightsOptions): HTMLElement {
   function find(letter: string, at: number): void {
     const text = (at - search.at < FIND_MS ? search.text : "") + letter;
     search = { text, at };
+    focusOnMatch(text);
+  }
+
+  function focusOnMatch(text: string): boolean {
     const spot = byGram.get(text) ?? spots.find((s) => s.gram.startsWith(text));
     if (spot) focusOn(spot);
+    return spot !== undefined;
+  }
+
+  function seek(text: string | undefined): void {
+    sought = text;
+    el.toggleAttribute("data-finding", text !== undefined);
+    if (text === undefined) keys.replaceChildren(...keyWords());
+    else if (text === "") keys.textContent = "type a gram, enter ends";
+    else if (focusOnMatch(text)) keys.textContent = `finding “${text}”, enter ends`;
+    else keys.textContent = `nothing starts with “${text}”`;
+  }
+
+  /** True when the key was for the search. */
+  function seekKey(event: KeyboardEvent): boolean {
+    if (sought === undefined) return false;
+    if (event.key === " " || event.key.startsWith("Arrow")) {
+      seek(undefined);
+      return false;
+    }
+    if (event.key === "Enter") seek(undefined);
+    else if (event.key === "Backspace") seek(sought === "" ? undefined : sought.slice(0, -1));
+    else if (event.key.length !== 1) return false;
+    // The "/" that started it may still be held.
+    else if (!event.repeat) seek(sought + event.key.toLowerCase());
+    event.preventDefault();
+    return true;
   }
 
   function onKey(event: KeyboardEvent): void {
+    if (seekKey(event)) return;
     if (event.key === "Backspace") {
       event.preventDefault();
       if (!event.repeat) onBack();
       return;
     }
     if (!first) return;
-    if (event.key.startsWith("Arrow") && !event.shiftKey) {
+    const toEnd = vimOn() && (event.key === "Home" || event.key === "End");
+    if ((event.key.startsWith("Arrow") && !event.shiftKey) || toEnd) {
       event.preventDefault();
       move(event.key);
       return;
@@ -302,7 +353,13 @@ export function createInsights(options: InsightsOptions): HTMLElement {
       else if (active) toggle(active.gram);
     } else if (event.key === String(QUICK_PICK) && quick.length > 0) pickExactly(quick);
     else if (event.key === "0") pickExactly([]);
-    else if (event.key.length === 1) find(event.key.toLowerCase(), event.timeStamp);
+    else if (event.key.length === 1 && !vimOn()) find(event.key.toLowerCase(), event.timeStamp);
+    else if (event.key === "/") {
+      event.preventDefault();
+      // Off a button, whose Space and Enter would be its own.
+      if (active) focusOn(active);
+      seek("");
+    }
   }
 
   el.addEventListener("focusin", (event) => {
@@ -316,6 +373,11 @@ export function createInsights(options: InsightsOptions): HTMLElement {
     }
     option?.setAttribute("tabindex", "0");
     show(spot);
+  });
+  // The menu opened, or somebody went elsewhere. Back here, letters move again.
+  el.addEventListener("focusout", (event) => {
+    const inside = event.relatedTarget instanceof Node && el.contains(event.relatedTarget);
+    if (sought !== undefined && !inside) seek(undefined);
   });
   // Not pointerover: scrolling by keyboard under a resting pointer must not change the subject.
   main.addEventListener("pointermove", (event) => {
@@ -397,11 +459,7 @@ export function createInsights(options: InsightsOptions): HTMLElement {
             : null,
           clear,
         ),
-        h(
-          "p",
-          { class: "insights-keys key-hint", "aria-hidden": "true" },
-          "arrows move, space picks",
-        ),
+        keys,
       ),
     ),
     main,

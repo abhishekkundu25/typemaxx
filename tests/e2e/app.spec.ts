@@ -664,3 +664,126 @@ for (const width of [360, 768, 1057, 1440]) {
     expect(await spill()).toBe(0);
   });
 }
+
+const VIM = { mode: "words", count: 10, vim: true };
+const top = (page: Page) => page.evaluate(() => Math.round(scrollY));
+
+test("vim keys leave the typing alone", async ({ page }) => {
+  await store(page, "custom", { text: "hjkl gg G /q hjkl", at: 0 });
+  await open(page, { ...VIM, mode: "custom" });
+  await page.keyboard.type("hjkl gg G /");
+  await expect(page.locator(".stage-ok")).toHaveCount(8);
+  await expect(page.locator(".stage-bad")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "menu" })).toBeVisible();
+  await page.keyboard.press("q");
+  await expect(page.getByRole("dialog", { name: "menu" })).toBeHidden();
+  await expect(page.locator(".stage-ok, .stage-bad")).toHaveCount(0);
+});
+
+test("vim keys on the results: h and l read the chart, j and k scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 500 });
+  await open(page, { ...VIM, count: 25 });
+  await page.keyboard.type(await words(page), { delay: 25 });
+  await expect(screen(page)).toHaveAttribute("data-screen", "results");
+  await page.waitForTimeout(450);
+  const at = page.locator(".results-when");
+  await page.keyboard.press("l");
+  const first = await at.textContent();
+  expect(first).toMatch(/^at /);
+  await page.keyboard.press("l");
+  const second = await at.textContent();
+  expect(second).not.toBe(first);
+  await page.keyboard.press("h");
+  await expect(at).toHaveText(first ?? "");
+
+  await page.keyboard.down("j");
+  const once = await top(page);
+  expect(once).toBeGreaterThan(0);
+  await page.keyboard.down("j");
+  await page.keyboard.up("j");
+  expect(await top(page)).toBeGreaterThan(once);
+  await page.keyboard.press("k");
+  expect(await top(page)).toBe(once);
+  await page.keyboard.press("Control+j");
+  expect(await top(page)).toBe(once);
+  await page.keyboard.press("w");
+  await expect(screen(page)).toHaveAttribute("data-screen", "weak spots");
+});
+
+test("vim keys on the statistics: the stretch, the runs on the line, and the hints", async ({
+  page,
+}) => {
+  const day = 86_400_000;
+  const now = Date.UTC(2026, 11, 24, 20);
+  await page.clock.setFixedTime(now);
+  const runs = Array.from({ length: 60 }, (_, i) => ({ ...FAST[0], when: now - (60 - i) * day }));
+  await store(page, "history", runs);
+  await open(page, VIM);
+  await page.getByRole("button", { name: "statistics", exact: true }).click();
+  await page.getByRole("button", { name: "month", exact: true }).click();
+  const title = page.locator(".statistics-when h2");
+  const latest = await title.textContent();
+  await page.keyboard.press("h");
+  await expect(title).not.toHaveText(latest ?? "");
+  await page.keyboard.press("l");
+  await expect(title).toHaveText(latest ?? "");
+
+  // On the line itself, from run to run.
+  await page.getByRole("slider").focus();
+  const said = page.locator(".statistics-when p");
+  await page.keyboard.press("h");
+  await expect(said).toContainText("300 wpm");
+  const last = await title.textContent();
+  await page.keyboard.press("h");
+  await expect(title).not.toHaveText(last ?? "");
+  await page.keyboard.press("G");
+  await expect(title).toHaveText(last ?? "");
+  await page.keyboard.press("j");
+  expect(await top(page)).toBeGreaterThan(0);
+
+  const earlier = page.locator(".statistics-choice", { hasText: "earlier" });
+  await expect(earlier).toHaveText("earlierh", { useInnerText: true });
+  await page.keyboard.press("Escape");
+  await page.keyboard.type("/vim");
+  await page.keyboard.press("Enter");
+  await expect(earlier).toHaveText("earlier←", { useInnerText: true });
+  await page.keyboard.press("Escape");
+  await title.click();
+  await page.keyboard.press("h");
+  await expect(title).toHaveText(latest ?? "");
+});
+
+test("in the field for your text, vim keys are letters", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 500 });
+  await open(page, VIM);
+  await page.keyboard.press("Escape");
+  await page.keyboard.type("/your text");
+  await page.keyboard.press("Enter");
+  const field = page.getByRole("textbox", { name: "Your text" });
+  await expect(field).toBeFocused();
+  await page.keyboard.type("hjkl gg G /q");
+  await expect(field).toHaveValue("hjkl gg G /q");
+  await page.locator(".custom-buttons button").last().focus();
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.keyboard.press("j");
+  expect(await top(page)).toBeGreaterThan(0);
+  await expect(field).toHaveValue("hjkl gg G /q");
+});
+
+test("Escape opens the menu in the middle of a search, and ends the search", async ({ page }) => {
+  await store(page, "model", slowAtTh());
+  await open(page, VIM);
+  await page.locator(".app-weak").click();
+  await page.keyboard.type("/th");
+  const gram = page.locator(".insights-gram-hero");
+  await expect(gram).toHaveText("th");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "menu" })).toBeVisible();
+  await page.keyboard.press("q");
+  await expect(page.locator(".insights-keys")).toHaveText("h j k l move, space picks, / finds", {
+    useInnerText: true,
+  });
+  await page.keyboard.press("l");
+  await expect(gram).not.toHaveText("th");
+});

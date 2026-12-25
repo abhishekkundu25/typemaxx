@@ -25,4 +25,5 @@ Proof: `.verify/menu/menu.png` and `after-reload.png`.
 
 - Escape first clears a filter, then closes.
 - `erase everything` asks once more in place: Enter twice.
+- With `vim keys` on, letters move until `/`: see [vim keys](vim-keys.md).
 - With the menu open a run is dropped, and the same words wait.

@@ -1,3 +1,5 @@
+import { vimName } from "./vim.ts";
+
 type Child = Node | string | false | null | undefined;
 
 /** Builds an element. Children that are strings become text, never markup. */
@@ -22,6 +24,18 @@ export function button(
   return el;
 }
 
+/** Words about keys, in both versions. The stylesheet shows the one that holds. */
+export const either = (plain: string, vim: string): HTMLElement[] => [
+  h("span", { class: "plain-keys" }, plain),
+  h("span", { class: "vim-keys" }, vim),
+];
+
 /** The key that does the same thing as the control it sits in. */
-export const key = (name: string): HTMLElement =>
-  h("kbd", { class: "key-hint", "aria-hidden": "true" }, name);
+export const key = (name: string): HTMLElement => {
+  const vim = vimName(name);
+  return h(
+    "kbd",
+    { class: "key-hint", "aria-hidden": "true" },
+    ...(vim ? either(name, vim) : [name]),
+  );
+};

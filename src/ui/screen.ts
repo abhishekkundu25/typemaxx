@@ -1,3 +1,5 @@
+import { standsFor, vimOn } from "./vim.ts";
+
 /**
  * A full screen that hears keys from the whole document for exactly as long as it is in it.
  * The custom element callbacks are the lifecycle, so a caller only appends and removes.
@@ -12,6 +14,14 @@ interface ScreenOptions {
   readonly onKey: (event: KeyboardEvent) => void;
 }
 
+/** What the browser does with these keys when no screen wants them, in pixels. */
+const SCROLLS: Readonly<Record<string, number>> = {
+  ArrowUp: -40,
+  ArrowDown: 40,
+  Home: -1e6,
+  End: 1e6,
+};
+
 const TAG = "typemaxx-screen";
 
 class ScreenElement extends HTMLElement {
@@ -23,7 +33,9 @@ class ScreenElement extends HTMLElement {
   connectedCallback(): void {
     this.#shownAt = performance.now();
     this.#listening = new AbortController();
-    document.addEventListener("keydown", this.#hear, { signal: this.#listening.signal });
+    const { signal } = this.#listening;
+    document.addEventListener("keydown", this.#steer, { signal, capture: true });
+    document.addEventListener("keydown", this.#hear, { signal });
     if (!dialogOpen()) this.focus({ preventScroll: true });
   }
 
@@ -31,6 +43,22 @@ class ScreenElement extends HTMLElement {
     this.#listening?.abort();
     this.#listening = null;
   }
+
+  /** With vim keys on, a letter goes on as the key it stands for. No screen has to know. */
+  readonly #steer = (event: KeyboardEvent): void => {
+    if (!vimOn() || event.isComposing || dialogOpen()) return;
+    if (takesText(event.target) || this.hasAttribute("data-finding")) return;
+    const key = standsFor(event);
+    if (!key || !event.target) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const { repeat } = event;
+    const unused = event.target.dispatchEvent(
+      new KeyboardEvent("keydown", { key, repeat, bubbles: true, cancelable: true }),
+    );
+    // A made-up key does not scroll by itself.
+    if (unused && !takesText(document.activeElement)) scrollBy(0, SCROLLS[key] ?? 0);
+  };
 
   readonly #hear = (event: KeyboardEvent): void => {
     if (event.defaultPrevented || event.isComposing) return;
@@ -50,6 +78,9 @@ class ScreenElement extends HTMLElement {
 
 if (!customElements.get(TAG)) customElements.define(TAG, ScreenElement);
 
+const takesText = (target: EventTarget | null): boolean =>
+  target instanceof Element && target.matches("input, textarea, select, [contenteditable]");
+
 function dialogOpen(): boolean {
   const dialogs = document.querySelectorAll('dialog[open], [role="dialog"], [role="alertdialog"]');
   return [...dialogs].some(
@@ -59,6 +90,7 @@ function dialogOpen(): boolean {
   );
 }
 
+/** With `data-finding` on it, a screen takes letters as letters, also with vim keys on. */
 export function createScreen(options: ScreenOptions): HTMLElement {
   const el = document.createElement(TAG) as ScreenElement;
   el.className = `screen ${options.className}`;

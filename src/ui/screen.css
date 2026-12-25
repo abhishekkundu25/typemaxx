@@ -6,6 +6,10 @@
   font: 400 var(--fs-s) / 1 var(--font-ui);
   margin-inline-start: 0.5em;
 }
+:root:not([data-vim]) .vim-keys,
+:root[data-vim] .plain-keys {
+  display: none;
+}
 /* A phone has no keys to hint at. */
 @media (hover: none) and (pointer: coarse) {
   .key-hint {

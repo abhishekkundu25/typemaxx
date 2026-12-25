@@ -68,6 +68,7 @@ export const SCHEMA = {
   live: toggle("live speed", true),
   keyboard: toggle("on-screen keyboard", false),
   sound: choice("key sound", ["off", "creamy", "thock", "click", "tick"], "off"),
+  vim: toggle("vim keys", false),
 } as const;
 
 type Schema = typeof SCHEMA;

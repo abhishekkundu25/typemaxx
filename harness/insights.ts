@@ -4,6 +4,7 @@ import { ms } from "../src/core/types.ts";
 import { pinpoint } from "../src/core/weakness.ts";
 import { createInsights, type InsightsOptions } from "../src/ui/insights/insights.ts";
 import { createKeyboard } from "../src/ui/keyboard/keyboard.ts";
+import { setVim } from "../src/ui/vim.ts";
 import { history, rankedSpots, useTheme } from "./results-fixtures.ts";
 
 type Case = Pick<InsightsOptions, "spots" | "history">;
@@ -63,6 +64,7 @@ const CASES: Readonly<Record<string, Case>> = {
 
 const query = new URLSearchParams(location.search);
 useTheme(query.get("theme"));
+setVim(query.has("vim"));
 const calls: string[] = [];
 const fixture = CASES[query.get("case") ?? "rich"];
 if (!fixture) throw new Error("no such case");

@@ -213,6 +213,17 @@ test("with little typed so far, it says it is learning and not that nothing is w
   await expect(option(page, "e")).toBeVisible();
 });
 
+test("a narrow page shows what is typed after /", async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 700 });
+  await open(page, "rich&vim");
+  const line = page.locator(".insights-keys");
+  await expect(line).toBeHidden();
+  await page.keyboard.type("/th");
+  await expect(line).toBeInViewport();
+  await page.keyboard.press("Enter");
+  await expect(line).toBeHidden();
+});
+
 test("a pressed key lights on the drawn keyboard and goes out again", async ({ page }) => {
   await page.goto("/harness/insights.html?live");
   const lit = page.locator(".is-pressed");
@@ -233,6 +244,95 @@ test("a pressed key lights on the drawn keyboard and goes out again", async ({ p
   await expect(lit).toHaveCount(0);
   await expect(page.locator(".is-wrong")).toHaveCount(0);
   expect(await press("é", true)).toBeUndefined();
+});
+
+test("with vim keys letters move like the arrows, and no letter jumps to a gram", async ({
+  page,
+}) => {
+  await open(page, "rich&vim");
+  const at = page.locator('[role="option"]:focus');
+  const label = () => at.getAttribute("aria-label");
+  await page.keyboard.press("j");
+  await expect(at).toHaveCount(1);
+  for (const [letter, arrow, back] of [
+    ["l", "ArrowRight", "ArrowLeft"],
+    ["j", "ArrowDown", "ArrowUp"],
+    ["h", "ArrowLeft", "ArrowRight"],
+    ["k", "ArrowUp", "ArrowDown"],
+  ] as const) {
+    // From the middle of the lists, where every way is open.
+    await option(page, "mb").focus();
+    await page.keyboard.press(back);
+    await page.keyboard.press(arrow);
+    const start = await label();
+    await page.keyboard.press(arrow);
+    const there = await label();
+    expect(there).not.toBe(start);
+    await page.keyboard.press(back);
+    await option(page, (start ?? "").split(",")[0] ?? "").focus();
+    await page.keyboard.press(letter);
+    expect(await label(), letter).toBe(there);
+  }
+  const before = await label();
+  await page.keyboard.type("bxgz");
+  expect(await label()).toBe(before);
+
+  const all = page.locator('[role="option"]:visible');
+  await page.keyboard.press("G");
+  await expect(all.last()).toBeFocused();
+  await expect(all.last()).toBeInViewport();
+  await page.keyboard.type("gg");
+  await expect(all.first()).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(all.first()).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("ArrowRight");
+  await expect(all.nth(1)).toBeFocused();
+});
+
+test("with vim keys / finds a gram by its letters, at any pace", async ({ page }) => {
+  await page.clock.install({ time: 0 });
+  await open(page, "rich&vim");
+  const line = page.locator(".insights-keys");
+  await expect(line).toHaveText("h j k l move, space picks, / finds", { useInnerText: true });
+  await page.keyboard.down("/");
+  await page.keyboard.down("/");
+  await page.keyboard.up("/");
+  await expect(line).toHaveText("type a gram, enter ends");
+  await page.keyboard.press("g");
+  await page.clock.runFor(5000);
+  await page.keyboard.press("h");
+  await expect(option(page, "gh")).toBeFocused();
+  await expect(line).toHaveText("finding “gh”, enter ends");
+  await page.keyboard.press("x");
+  await expect(line).toHaveText("nothing starts with “ghx”");
+  // It takes back a letter, and does not leave the page.
+  await page.keyboard.press("Backspace");
+  await expect(line).toHaveText("finding “gh”, enter ends");
+  await page.keyboard.press("Enter");
+  await expect(picks(page)).toHaveClass(/insights-picks-none/);
+  await page.keyboard.press("l");
+  await expect(option(page, "gh")).not.toBeFocused();
+
+  await page.keyboard.type("/mb");
+  await page.keyboard.press("Space");
+  await expect(picks(page)).toHaveText("mb");
+  await page.keyboard.press("h");
+  await expect(option(page, "mb")).not.toBeFocused();
+  await page.keyboard.press("Enter");
+  expect(await calls(page)).toEqual(["drill mb"]);
+});
+
+test("the hints say what the letters do, with vim keys and without", async ({ page }) => {
+  await open(page, "rich");
+  const line = page.locator(".insights-keys");
+  await expect(line).toHaveText("arrows move, space picks", { useInnerText: true });
+  await expect(picks(page)).toHaveText("Pick what to practise. Type a gram to find it.", {
+    useInnerText: true,
+  });
+  await open(page, "rich&vim");
+  await expect(picks(page)).toHaveText("Pick what to practise. Type / and a gram to find it.", {
+    useInnerText: true,
+  });
 });
 
 for (const width of [360, 768, 1440]) {
