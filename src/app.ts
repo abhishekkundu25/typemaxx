@@ -176,6 +176,9 @@ export function startApp(root: HTMLElement): void {
     playKey(settings.get().sound, "a", true);
     if (screen === "test") stage.focus();
   });
+  const toAbout = h("a", { class: "app-key app-more-about", href: "#about" }, "about");
+  // Before the browser follows the link, so that there is something to scroll to.
+  toAbout.addEventListener("click", () => root.classList.add("app--about"));
   root.append(
     h(
       "header",
@@ -196,7 +199,7 @@ export function startApp(root: HTMLElement): void {
       "footer",
       { class: "app-foot app-chrome" },
       notice,
-      h("a", { class: "app-key app-more-about", href: "#about" }, "about"),
+      toAbout,
       // New tabs: the results on screen are not kept.
       h("a", { class: "app-key", href: FEEDBACK, target: "_blank", rel: "noopener" }, "feedback"),
       h("a", { class: "app-key", href: CREDITS, target: "_blank", rel: "noopener" }, "credits"),
@@ -281,7 +284,7 @@ export function startApp(root: HTMLElement): void {
     steps++;
     screen = next;
     root.dataset.screen = next;
-    root.classList.remove("app--typing");
+    root.classList.remove("app--typing", "app--about");
     stage.setPaused(next !== "test" || menu.isOpen);
     if (view.firstChild !== el) view.replaceChildren(el);
     scrollTo(0, 0);

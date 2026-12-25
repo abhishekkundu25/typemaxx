@@ -201,8 +201,8 @@ a.app-key {
   opacity: 0;
   pointer-events: none;
 }
-/* The other screens have words of their own, and while somebody types there are only the words. */
-#app[data-screen]:not([data-screen="test"]) ~ .about {
+/* The other screens have words of their own. There it comes when somebody asks for it. */
+#app[data-screen]:not([data-screen="test"], .app--about) ~ .about {
   display: none;
 }
 .about h1 {

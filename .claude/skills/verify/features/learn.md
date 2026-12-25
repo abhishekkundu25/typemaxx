@@ -12,7 +12,7 @@ What typemaxx is stands below the first screen. Five pages under `learn/` answer
 
 ## How to get to it (user POV)
 
-- Scroll down on the test screen, or `about` at the bottom right.
+- Scroll down on the test screen, or `about` at the bottom right of any screen.
 - The links there, or an address from a search result.
 
 ## Driving it with verify.mjs
@@ -21,13 +21,14 @@ What typemaxx is stands below the first screen. Five pages under `learn/` answer
 
 - **Click `about`.** The heading comes into view.
 - **Type.** The words are back and the explanation is gone.
+- **Type a run and click `about` on the results.** The heading comes into view below them, and they are still there.
 - **Type in the field on the sound page.** The recording is loaded and the letters arrive.
 - **Follow a page into ahead mode.** The mode is chosen, letters are hidden, and the address is clean.
 
-Proof: `.verify/learn/about.png`, `sounds.png` and `into-ahead.png`.
+Proof: `.verify/learn/about.png`, `about-on-results.png`, `sounds.png` and `into-ahead.png`.
 
 ## Gotchas
 
-- The results, weak spots and statistics hide the explanation and have a heading of their own. Look for a class, not for `h1`.
+- The other screens have a heading of their own and hide the explanation until somebody clicks `about`. The next screen hides it again. Look for a class, not for `h1`.
 - That a sound is really played is held by `tests/e2e/learn.spec.ts`, which counts it. The drive only sees that it was loaded.
 - What the pages claim is not tested by any code. After a change, check it against the source it links.

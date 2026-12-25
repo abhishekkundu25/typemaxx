@@ -3,7 +3,7 @@ export default {
     "scroll below the words, open a page, hear the creamy sound there and go into a mode from it",
   units: ["src/learn", "src/settings"],
   async drive({ open, words, shot, expect }) {
-    const page = await open();
+    const page = await open("/", { storage: { settings: { mode: "words", count: 10 } } });
     const heading = page.getByRole("heading", { level: 1 });
     await expect(page.locator(".stage-line").first()).toBeVisible();
     await expect(heading).not.toBeInViewport();
@@ -15,6 +15,15 @@ export default {
     await page.keyboard.type((await words(page)).slice(0, 2), { delay: 20 });
     await expect(page.locator(".stage-view")).toBeInViewport();
     await expect(page.locator("#about")).toHaveCSS("opacity", "0");
+
+    // On the results too, and the results stay.
+    await page.keyboard.press("Tab");
+    await page.keyboard.type(await words(page), { delay: 15 });
+    await expect(page.locator("#app")).toHaveAttribute("data-screen", "results");
+    await page.getByRole("link", { name: "about", exact: true }).click();
+    await expect(page.locator("#about-title")).toBeInViewport({ ratio: 1 });
+    await expect(page.locator(".results-wpm")).toBeAttached();
+    await shot(page, "about-on-results");
 
     await page.goto(new URL("/learn/creamy-keyboard-sounds/", page.url()).href);
     const recording = page.waitForResponse(/creamy.*\.flac/);
