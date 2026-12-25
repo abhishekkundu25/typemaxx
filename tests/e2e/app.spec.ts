@@ -52,6 +52,14 @@ test("a first visit types at once, and ends in a result", async ({ page }) => {
 
 test("it learns a slow pair, trains it in adapt, and drills exactly it", async ({ page }) => {
   test.slow();
+  // The same words every time. In some texts nearly every h follows a t, and then h is as slow.
+  await page.addInitScript(() => {
+    let seed = 1;
+    Math.random = () => {
+      seed = (seed * 48271) % 2147483647;
+      return seed / 2147483647;
+    };
+  });
   await open(page, { mode: "words", count: 100, words: "english" });
   for (let i = 0; i < 2; i++) {
     await run(page, ["th"]);
@@ -163,6 +171,34 @@ test("a push gives the same words three times, then an easy run", async ({ page 
   expect(await words(page)).not.toBe(first);
   // Mistakes were invited, so nothing was learned.
   expect(await page.evaluate(() => localStorage.getItem("fettle:model"))).toBeNull();
+});
+
+test("rushing ahead of the marker with mistakes is a miss, the same words typed well are not", async ({
+  page,
+}) => {
+  test.slow();
+  await store(
+    page,
+    "history",
+    FAST.map((r) => ({ ...r, wpm: 60, raw: 60 })),
+  );
+  await open(page, { mode: "push", count: 10 });
+  await expect(about(page)).toContainText("stay ahead of 62 wpm");
+  const text = await words(page);
+  // Six words of ten with a wrong first letter, far quicker than the marker.
+  const spoilt = text
+    .split(" ")
+    .map((word, i) => (i < 6 ? `${word[0] === "x" ? "y" : "x"}${word.slice(1)}` : word))
+    .join(" ");
+  await page.keyboard.type(spoilt, { delay: 90 });
+  const first = page.locator(".results-standing");
+  await expect(first).toContainText(/Goal missed: \d+ wpm, goal 62\. You beat the marker/);
+  await expect(first).toContainText("mistakes cost you 6 words.");
+  await page.waitForTimeout(450);
+  await page.keyboard.press("Tab");
+  await expect(about(page)).toContainText("try 2 of 3");
+  await page.keyboard.type(text, { delay: 90 });
+  await expect(first).toContainText(/Goal reached: \d+ wpm, goal 62\./);
 });
 
 test("a try waits behind the weak spots, and other settings start a new push", async ({ page }) => {

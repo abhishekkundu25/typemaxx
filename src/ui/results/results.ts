@@ -1,6 +1,6 @@
 import "../screen.css";
 import "./results.css";
-import { againstMarker } from "../../core/push.ts";
+import { leadOver } from "../../core/push.ts";
 import type { RunRecord, TestResult, TestText, WeakSpot } from "../../core/types.ts";
 import { pinpoint, stillLearning } from "../../core/weakness.ts";
 import { button, h, key } from "../dom.ts";
@@ -159,9 +159,8 @@ function wentWell({ result, record, counted, previous }: ResultsOptions): boolea
 /** The one line that says how it went: against the marker, or against earlier runs. */
 function lead({ result, record, text, counted, previous }: ResultsOptions): string {
   if (record.push) {
-    const { goal } = record.push;
-    const run = { duration: result.duration, correct: result.chars.correct };
-    return markerWords(goal, againstMarker(text.words, run, goal));
+    const lead = leadOver(record.push.goal, text.words, result.duration);
+    return markerWords(record.push, { wpm: result.wpm, lead, lost: result.lost });
   }
   if (record.ahead && counted) return aheadWords(result.accuracy, record.ahead);
   if (!counted) return "Not counted: more misses than hits.";

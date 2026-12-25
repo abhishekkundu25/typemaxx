@@ -1,7 +1,9 @@
 import { expect, test } from "vitest";
 import { SCHEMA } from "../settings/schema.ts";
+import { measure } from "./metrics.ts";
 import {
   FIRST_ROUND,
+  leadOver,
   nextGoal,
   nextRound,
   outcome,
@@ -141,33 +143,32 @@ test("one wpm over recent speed beats the cap", () => {
 
 // ── Reached ──────────────────────────────────────────────────────────────────
 
+test("a goal is reached by the speed on the page, and not by staying ahead of the marker", () => {
+  expect(outcome(82, 82)).toEqual({ goal: 82, reached: true });
+  expect(outcome(98, 82).reached).toBe(true);
+  // 78 wpm after 3.6 s of lead: a real run that was once called reached.
+  expect(outcome(78, 82).reached).toBe(false);
+});
+
+test("the speed counts as it is shown, rounded", () => {
+  expect(outcome(81.5, 82).reached).toBe(true);
+  expect(outcome(81.4, 82).reached).toBe(false);
+});
+
 /** 10 letters and one separator: the marker takes 2,200 ms at 60 wpm. */
 const WORDS = ["bring", "whole"];
 const MARKER_MS = 2200;
 
-function typed(text: string, duration: number) {
+test("the lead is the time between two finishes", () => {
+  expect(leadOver(60, WORDS, ms(1000))).toBe(1200);
+  expect(leadOver(60, WORDS, ms(3000))).toBe(-800);
+});
+
+test("whoever keeps up with the marker and makes no mistake reaches the goal", () => {
   const session = createSession(WORDS);
-  for (const [i, char] of [...text].entries()) {
-    session.type(char, 5000 + (duration * i) / (text.length - 1));
-  }
-  expect(session.phase).toBe("done");
-  return session;
-}
-
-test("reached means finished no later than the marker", () => {
-  const at = (duration: number) => outcome(typed("bring whole", duration), 60);
-  expect(at(MARKER_MS - 1)).toEqual({ goal: 60, reached: true });
-  expect(at(MARKER_MS)).toEqual({ goal: 60, reached: true });
-  expect(at(MARKER_MS + 1)).toEqual({ goal: 60, reached: false });
-});
-
-test("a fast run needs four letters in five right", () => {
-  expect(outcome(typed("brxxg whole", 1000), 60).reached).toBe(true);
-  expect(outcome(typed("brxxx whole", 1000), 60).reached).toBe(false);
-});
-
-test("letters left out are not right", () => {
-  expect(outcome(typed("br whole", 1000), 60).reached).toBe(false);
+  const keys = [..."bring whole"];
+  for (const [i, char] of keys.entries()) session.type(char, (MARKER_MS * i) / (keys.length - 1));
+  expect(outcome(measure(session).wpm, 60).reached).toBe(true);
 });
 
 test("what a word usually takes to start comes from the last ten ordinary runs", () => {

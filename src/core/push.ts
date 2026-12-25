@@ -1,6 +1,5 @@
 import type { Settings } from "../settings/schema.ts";
 import { median } from "./median.ts";
-import type { Session } from "./session.ts";
 import { type Ms, ms, type PushOutcome, type RunRecord } from "./types.ts";
 
 // ── Turns ────────────────────────────────────────────────────────────────────
@@ -64,36 +63,20 @@ export function nextGoal(history: readonly RunRecord[]): number | undefined {
 
 // ── How it went ──────────────────────────────────────────────────────────────
 
-/** Mistakes are invited, but hitting any key as fast as possible is not typing. */
-export const LETTERS_NEEDED = 0.8;
 /** One character at 1 wpm, where five characters are a word. */
 const CHAR_MS = 12_000;
 
-export interface AgainstMarker {
-  /** Time between the typist's finish and the marker's. Negative when the marker was first. */
-  readonly lead: Ms;
-  /** Share of the text's letters that were right at the end, 0..1. */
-  readonly right: number;
-  readonly reached: boolean;
-}
+/**
+ * The goal comes from net speed and is reached by net speed, or mistakes would make it easier.
+ * Rounded, because that is the number on the page.
+ */
+export const outcome = (wpm: number, goal: number): PushOutcome => ({
+  goal,
+  reached: Math.round(wpm) >= goal,
+});
 
-/** A finished run against a marker that runs through the whole text at `goal` wpm. */
-export function againstMarker(
-  words: readonly string[],
-  run: { readonly duration: Ms; readonly correct: number },
-  goal: number,
-): AgainstMarker {
+/** Time between the typist's finish and the marker's. Negative when the marker was first. */
+export function leadOver(goal: number, words: readonly string[], duration: Ms): Ms {
   const letters = words.reduce((sum, word) => sum + word.length, 0);
-  const lead = ms(((letters + words.length - 1) * CHAR_MS) / goal - run.duration);
-  const right = letters === 0 ? 0 : run.correct / letters;
-  return { lead, right, reached: lead >= 0 && right >= LETTERS_NEEDED };
-}
-
-/** For the history: how a session that is done did against the marker it was typed with. */
-export function outcome(
-  session: Pick<Session, "words" | "tally" | "elapsed">,
-  goal: number,
-): PushOutcome {
-  const run = { duration: session.elapsed(0), correct: session.tally().correct };
-  return { goal, reached: againstMarker(session.words, run, goal).reached };
+  return ms(((letters + words.length - 1) * CHAR_MS) / goal - duration);
 }

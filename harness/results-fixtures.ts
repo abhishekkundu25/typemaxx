@@ -130,6 +130,7 @@ export function result(
       extra: 0,
       missed: 0,
     },
+    lost: 0,
     samples: points,
     ...rest,
   };
@@ -198,7 +199,7 @@ export function pushed(goal: number, lead: number, slips: number) {
   const measured = measure(session);
   return {
     result: measured,
-    record: { ...record(measured, "push 25, english"), push: outcome(session, goal) },
+    record: { ...record(measured, "push 25, english"), push: outcome(measured.wpm, goal) },
     text: { ...text(), words: PUSH_WORDS, limit: { kind: "text" }, pace: goal } satisfies TestText,
   };
 }

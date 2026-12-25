@@ -488,7 +488,7 @@ export function startApp(root: HTMLElement): void {
   function finish(session: Session, done: TestText): void {
     const s = settings.get();
     const result = measure(session);
-    const push = done.pace === undefined ? undefined : outcome(session, done.pace);
+    const push = done.pace === undefined ? undefined : outcome(result.wpm, done.pace);
     const ahead =
       done.hidden === undefined
         ? undefined

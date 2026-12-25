@@ -52,7 +52,7 @@ In the menu, ↑↓ moves, ←→ changes, and typing finds: `1k`, `nord`, `punc
 |---|---|
 | time, words, quote | common words against the clock or by number, or a passage from a book |
 | adapt | words around your weakest combinations, then an ordinary text, in turns. When nothing stands out it says so and gives ordinary text |
-| push | words with a marker 2 wpm above your recent speed. Stay ahead of it and do not mind the mistakes. You get three tries at the same words, then an easy run |
+| push | words with a marker 2 wpm above your recent speed. You reach the goal when your wpm at the end is at least the marker's, so mistakes are fine as long as you make up for them. You get three tries at the same words, then an easy run |
 | ahead | a passage from a book with the next letters hidden, so you have to read ahead. `hidden letters` is auto, which follows how you do, or 1 to 8. A miss or a second's wait shows them again |
 | custom | your own text or code, a passage at a time. typemaxx remembers where you were. What you pasted and have not used yet stays in the field until the tab closes |
 
