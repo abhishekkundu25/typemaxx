@@ -30,7 +30,7 @@ Spline Sans for the interface, Spline Sans Mono for the words. They are one fami
 - A recorded key sound follows the finger: down when the key goes down, up when it comes up, nothing while it is held. A key keeps its character but never repeats itself: each stroke takes another of five recordings that sound alike, with a force of its own, and lighter in a burst. Wrong keys sound like right ones; the red letter says enough. Sound is off until somebody asks for it.
 - "Smooth typing" off, or reduced motion, turns all of that off together, and the marker steps from letter to letter.
 - Screens change with one short move (fade plus at most 8px, `--calm`, `--out`). Results may take one longer moment: the chart line draws in and the speed is already readable while it does.
-- Two kinds of run throw sparks off the line while it is drawn, and a burst where it lands: a best, once there are three earlier runs of its kind, and a goal reached in push. A single size, no sound, about two seconds, and they are gone when the page is. Any other run ends quietly, or the sparks would mean nothing. Streaks in `--text` and `--accent`, never a glow.
+- Two kinds of run throw sparks off the line while it is drawn, and a burst where it lands, and hop on the axis of the chart: a best, once there are three earlier runs of its kind, and a goal reached in push. A single size, no sound, about two seconds, and they are gone when the page is. Any other run ends quietly, or the sparks would mean nothing. Streaks in `--text` and `--accent`, never a glow.
 - Nothing loops, except the caret's blink while waiting.
 - `prefers-reduced-motion` removes movement and keeps every state readable.
 

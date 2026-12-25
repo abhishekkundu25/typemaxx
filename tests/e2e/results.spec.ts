@@ -2,6 +2,12 @@ import { expect, type Page, test } from "@playwright/test";
 
 const GRACE_MS = 400;
 
+interface Drawn {
+  readonly left: number;
+  readonly right: number;
+  readonly at: readonly [number, number][];
+}
+
 const calls = (page: Page): Promise<string[]> =>
   page.evaluate(() => (window as unknown as { calls: string[] }).calls);
 
@@ -170,11 +176,12 @@ test("a best and a reached goal throw sparks along the line, and then they are g
 }) => {
   // Written down as it is drawn: by the time a slow machine looks, it may be over.
   await page.addInitScript(() => {
-    const drawn = { left: Number.POSITIVE_INFINITY, right: 0 };
+    const drawn = { left: Number.POSITIVE_INFINITY, right: 0, at: [] as [number, number][] };
     const { moveTo } = CanvasRenderingContext2D.prototype;
     CanvasRenderingContext2D.prototype.moveTo = function (x, y) {
       drawn.left = Math.min(drawn.left, x);
       drawn.right = Math.max(drawn.right, x);
+      drawn.at.push([x, y]);
       moveTo.call(this, x, y);
     };
     Object.assign(window, { drawn });
@@ -183,11 +190,15 @@ test("a best and a reached goal throw sparks along the line, and then they are g
     await page.goto(`/harness/results.html?case=${name}`);
     const box = await page.locator(".results-lines").boundingBox();
     if (!box) throw new Error("no chart");
-    const drawn = () =>
-      page.evaluate(() => (window as unknown as { drawn: { left: number; right: number } }).drawn);
+    const drawn = () => page.evaluate(() => (window as unknown as { drawn: Drawn }).drawn);
     await expect.poll(async () => (await drawn()).right).toBeGreaterThan(box.x + box.width);
     expect((await drawn()).left).toBeLessThan(box.x + box.width / 4);
     await expect(page.locator(".results-sparks")).toHaveCount(0);
+    // They land on the axis: many touch it, and over the chart none falls through.
+    const floor = box.y + box.height;
+    const over = (await drawn()).at.filter(([x]) => x > box.x + 1 && x < box.x + box.width - 1);
+    expect(over.filter(([, y]) => Math.abs(y - floor) < 1).length).toBeGreaterThan(20);
+    expect(over.filter(([, y]) => y > floor + 1)).toEqual([]);
   }
 });
 

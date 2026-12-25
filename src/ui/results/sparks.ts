@@ -1,4 +1,4 @@
-/** Sparks off the tip of the line while it is drawn, and a burst where it lands. */
+/** Sparks off the tip of the line while it is drawn, and a burst where it lands. They fall on the chart. */
 
 interface Spark {
   x: number;
@@ -45,12 +45,16 @@ export function throwSparks(results: HTMLElement): void {
   let drawn = 0;
   let last = performance.now();
 
-  const spray = (x: number, y: number, count: number, speed: number, from: number, to: number) => {
+  const spray = (
+    { x, y }: { x: number; y: number },
+    count: number,
+    { speed, from, to, life }: { speed: number; from: number; to: number; life: number },
+  ) => {
     for (let i = 0; i < count; i++) {
       const angle = between(from, to);
-      const v = speed * between(0.25, 1);
+      const v = speed * between(0.25, 1) ** 1.4;
       const [vx, vy] = [Math.cos(angle) * v, Math.sin(angle) * v];
-      flying.push({ x, y, vx, vy, age: 0, life: between(0.4, 1.3), width: between(1, 2.5) });
+      flying.push({ x, y, vx, vy, age: 0, life: between(0.45, life), width: between(1, 2.5) });
     }
   };
 
@@ -62,19 +66,31 @@ export function throwSparks(results: HTMLElement): void {
     const box = chart.getBoundingClientRect();
     if (drawn > before) {
       const tip = line.getPointAtLength(length * drawn);
-      const x = box.left + (tip.x / 100) * box.width;
-      const y = box.top + (tip.y / 100) * box.height;
+      const at = {
+        x: box.left + (tip.x / 100) * box.width,
+        y: box.top + (tip.y / 100) * box.height,
+      };
       // Up and back, as off a wheel. The burst goes to all sides but down.
-      spray(x, y, Math.round((drawn - before) * ALONG), 420, -2.95, -1.85);
-      if (drawn === 1) spray(x, y, BURST, 900, -Math.PI, 0);
+      const off = { speed: 420, from: -2.95, to: -1.85, life: 0.8 };
+      spray(at, Math.round((drawn - before) * ALONG), off);
+      if (drawn === 1) spray(at, BURST, { speed: 900, from: -Math.PI, to: 0, life: 1.5 });
     }
     pen.clearRect(0, 0, innerWidth, innerHeight);
     for (const s of flying) {
       s.age += seconds;
-      s.vy += GRAVITY * seconds;
+      // The air slows them, or the burst would leave the page.
+      s.vx *= 1 - 1.5 * seconds;
+      s.vy = s.vy * (1 - 0.7 * seconds) + GRAVITY * seconds;
       s.x += s.vx * seconds;
       s.y += s.vy * seconds;
-      pen.globalAlpha = Math.max(0, 1 - s.age / s.life);
+      // They hop on the axis. Beside the chart there is nothing to land on.
+      if (s.y > box.bottom && s.x > box.left && s.x < box.right) {
+        s.y = box.bottom;
+        s.vy *= -between(0.25, 0.45);
+        s.vx *= 0.7;
+      }
+      // Bright until they have landed, and then gone quickly.
+      pen.globalAlpha = Math.min(1, Math.max(0, 1 - s.age / s.life) * 2.2);
       pen.strokeStyle = s.age < HOT ? hot : warm;
       pen.lineWidth = s.width;
       pen.beginPath();
