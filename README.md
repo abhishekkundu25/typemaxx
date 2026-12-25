@@ -45,6 +45,8 @@ In the menu, ↑↓ moves, ←→ changes, and typing finds: `1k`, `nord`, `punc
 | ahead | a passage from a book with the next letters hidden, so you have to read ahead. `hidden letters` is auto, which follows how you do, or 1 to 8. A miss or a second's wait shows them again |
 | custom | your own text or code, a passage at a time. typemaxx remembers where you were |
 
+A new best throws sparks, once you have three earlier runs of the same kind. So does reaching the goal of a *push*. If your system asks for reduced motion, there are none.
+
 On the weak spots screen, pick any combination to drill only that.
 
 **On-screen keyboard**, in the menu, draws a US keyboard under the words. The keys for numbers and signs show both their characters, and what you type lights up, with the Shift to hold for capitals and upper signs. On a phone there is only room for the letters and a few signs.

@@ -6,6 +6,7 @@ import { pinpoint, stillLearning } from "../../core/weakness.ts";
 import { button, h, key } from "../dom.ts";
 import { createScreen } from "../screen.ts";
 import { createRunChart } from "./chart-view.ts";
+import { throwSparks } from "./sparks.ts";
 import {
   afterPushWords,
   aheadWords,
@@ -52,6 +53,8 @@ export interface ResultsOptions {
 /** The run's last keystrokes are still landing when the results appear. */
 const GRACE_MS = 400;
 const SHOWN = 5;
+/** Runs of a kind before a best is worth sparks. At the start nearly every run is one. */
+const RUNS_BEFORE_SPARKS = 3;
 const PUSHED =
   "typemaxx did not learn from this run. Mistakes are part of a push, so your weak spots stay as they were.";
 const HIDDEN =
@@ -142,7 +145,15 @@ export function createResults(options: ResultsOptions): HTMLElement {
       button("screen-button", options.onWeakSpots, "weak spots", key("W")),
     ),
   );
+  if (wentWell(options)) throwSparks(el);
   return el;
+}
+
+/** The runs whose first line says "Goal reached" or "Your best yet". */
+function wentWell({ result, record, counted, previous }: ResultsOptions): boolean {
+  if (record.push) return record.push.reached;
+  if (record.ahead || !counted || previous.length < RUNS_BEFORE_SPARKS) return false;
+  return standing(result.wpm, previous).kind === "best";
 }
 
 /** The one line that says how it went: against the marker, or against earlier runs. */

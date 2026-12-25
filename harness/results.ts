@@ -89,6 +89,14 @@ const CASES: Readonly<Record<string, () => Case>> = {
     before,
     after: moved,
   }),
+  "early-best": () => ({
+    result: best,
+    record: record(best, LABEL),
+    text: text(),
+    previous: runs.slice(0, 2),
+    before,
+    after: moved,
+  }),
   perfect: () => {
     const r = result(samples(60, 81, {}), { accuracy: 1, consistency: 0.88 });
     return {

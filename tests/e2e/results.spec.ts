@@ -12,6 +12,9 @@ async function open(page: Page, name: string): Promise<void> {
   await page.waitForTimeout(GRACE_MS + 50);
 }
 
+/** Counted once: they leave by themselves, so an assertion that waits would always come true. */
+const sparksNow = (page: Page): Promise<number> => page.locator(".results-sparks").count();
+
 test("a rich run shows speed, the numbers behind it and what to train", async ({ page }) => {
   await open(page, "rich");
   await expect(page.locator(".results-speed")).toHaveText("72 wpm");
@@ -135,6 +138,9 @@ test("reduced motion shows the finished chart at once", async ({ page }) => {
       (el) => el.getAnimations({ subtree: true }).filter((a) => a instanceof CSSAnimation).length,
     );
   expect(moving).toBe(0);
+  await page.goto("/harness/results.html?case=best");
+  await expect(page.locator(".results-stats")).toBeVisible();
+  expect(await sparksNow(page)).toBe(0);
 });
 
 test("a run with targets says how each of them did", async ({ page }) => {
@@ -157,6 +163,48 @@ test("targets that got worse are not dressed up", async ({ page }) => {
 test("a personal best is said in words with the margin", async ({ page }) => {
   await open(page, "best");
   await expect(page.locator("h1")).toContainText(/Your best yet, by [\d.]+ wpm\./);
+});
+
+test("a best and a reached goal throw sparks along the line, and then they are gone", async ({
+  page,
+}) => {
+  // Written down as it is drawn: by the time a slow machine looks, it may be over.
+  await page.addInitScript(() => {
+    const drawn = { left: Number.POSITIVE_INFINITY, right: 0 };
+    const { moveTo } = CanvasRenderingContext2D.prototype;
+    CanvasRenderingContext2D.prototype.moveTo = function (x, y) {
+      drawn.left = Math.min(drawn.left, x);
+      drawn.right = Math.max(drawn.right, x);
+      moveTo.call(this, x, y);
+    };
+    Object.assign(window, { drawn });
+  });
+  for (const name of ["best", "push-reached"]) {
+    await page.goto(`/harness/results.html?case=${name}`);
+    const box = await page.locator(".results-lines").boundingBox();
+    if (!box) throw new Error("no chart");
+    const drawn = () =>
+      page.evaluate(() => (window as unknown as { drawn: { left: number; right: number } }).drawn);
+    await expect.poll(async () => (await drawn()).right).toBeGreaterThan(box.x + box.width);
+    expect((await drawn()).left).toBeLessThan(box.x + box.width / 4);
+    await expect(page.locator(".results-sparks")).toHaveCount(0);
+  }
+});
+
+test("no other run throws sparks, nor the first few of a kind", async ({ page }) => {
+  for (const name of ["rich", "first", "early-best", "push-missed", "push-loose"]) {
+    await page.goto(`/harness/results.html?case=${name}`);
+    await expect(page.locator(".results-stats")).toBeVisible();
+    expect(await sparksNow(page), name).toBe(0);
+  }
+});
+
+test("sparks are in nobody's way", async ({ page }) => {
+  await open(page, "best");
+  // Forced, or the click would wait until nothing lies over the button.
+  await page.getByRole("button", { name: "repeat" }).click({ force: true });
+  await page.keyboard.press("w");
+  expect(await calls(page)).toEqual(["repeat", "weak spots"]);
 });
 
 test("a spotless run is told so", async ({ page }) => {
