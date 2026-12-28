@@ -479,8 +479,12 @@ test("the letters to come are marked before the first key, and hidden from it on
 });
 
 test("with a clock, letters stay hidden while more words come in", async ({ page }) => {
-  await open(page, "text=clock&hidden=6");
+  await open(page);
   // Four words to begin with, so the first line is drawn again at once.
+  await page.evaluate(() => {
+    const { stage, texts } = window.harness;
+    if (texts.clock) stage.load({ ...texts.clock, hidden: 6 });
+  });
   await expect(marked(page)).toHaveText([..."startw"]);
   await page.keyboard.type("start ");
   await expect(veiled(page)).toHaveText([..."withfe"]);
