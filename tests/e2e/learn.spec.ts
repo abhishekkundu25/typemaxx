@@ -24,7 +24,9 @@ test("the bottom line says which version this is, and leads to what is new", asy
   const link = page.locator(".app-foot").getByRole("link", { name: /^v\d/ });
   // As the tags are written: v0.9, v0.8.1.
   await expect(link).toHaveText(/^v\d+\.\d+(\.[1-9]\d*)?$/);
-  expect([pkg.version, pkg.version.replace(/\.0$/, "")]).toContain((await link.textContent())?.slice(1));
+  expect([pkg.version, pkg.version.replace(/\.0$/, "")]).toContain(
+    (await link.textContent())?.slice(1),
+  );
   await expect(link).toHaveAttribute("href", /\/typemaxx\/releases$/);
 });
 
