@@ -15,7 +15,7 @@ Key sounds, and a drawn keyboard under the words that lights up with what is typ
 
 ## Driving it with verify.mjs
 
-`verify.mjs keyboard-and-sound`. It types in silence, turns the sound on by mouse, counts one piece of the recording for a key going down and one for it coming up, draws the keyboard, types a wrong `?` and finds the red key and the left Shift, then turns the sound off and finds silence.
+`verify.mjs keyboard-and-sound`. It types in silence, turns the sound on by mouse, counts one piece of the recording for a key going down, none while it is held and one for it coming up, draws the keyboard, types a wrong `?` and finds the red key and the left Shift, then turns the sound off and finds silence.
 
 Proof: `.verify/keyboard-and-sound/question-mark-with-shift.png`. The pieces that were played are counted and not kept.
 
@@ -24,5 +24,5 @@ Not driven: how it sounds, which only a person can judge, and the three syntheti
 ## Gotchas
 
 - The browser is muted. The drive counts `AudioBufferSourceNode.start`, which runs all the same.
-- Turning it on plays a key at once and opens the audio device. Empty the count after a short wait.
+- Turning it on plays a key at once, unless the recording takes longer than 0.4 s to arrive and unpack. Type until something plays, wait a moment, then empty the count.
 - A key is lit for 110 ms. Stop the page's clock before typing it, or a check comes too late.

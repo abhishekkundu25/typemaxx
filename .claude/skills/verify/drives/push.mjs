@@ -23,8 +23,12 @@ export default {
     await expect(marker).toBeInViewport();
 
     const first = await words(page);
+    const place = async () => (await marker.boundingBox())?.x ?? 0;
+    const start = await place();
     await page.keyboard.type(first.slice(0, 4), { delay: 60 });
     await page.waitForTimeout(250);
+    // At 302 wpm it passes 25 letters a second.
+    expect(await place()).toBeGreaterThan(start + 40);
     await shot(page, "marker-ahead");
     await page.keyboard.type(first.slice(4), { delay: 60 });
     await expect(page.locator(".results-standing")).toContainText(

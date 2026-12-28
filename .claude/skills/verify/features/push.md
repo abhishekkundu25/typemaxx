@@ -20,7 +20,7 @@ A mode that asks for a little more than is comfortable. A marker runs along the 
 
 ## Driving it with verify.mjs
 
-`verify.mjs push`. It seeds five fast runs in words mode and clicks `push`, so that a marker just above them ends ten words in about two seconds. It types too slowly, gets the same words again, beats the marker, finds the easy run without one, and checks what was stored.
+`verify.mjs push`. It seeds five fast runs in words mode and clicks `push`, so that a marker just above them ends ten words in about two seconds. It sees the marker move, types too slowly, gets the same words again, beats the marker, finds the easy run without one, and checks what was stored.
 
 Proof: `.verify/push/marker-ahead.png`, `missed.png` and `reached.png`.
 

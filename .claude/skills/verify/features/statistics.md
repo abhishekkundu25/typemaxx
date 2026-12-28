@@ -36,5 +36,5 @@ Proof: `.verify/statistics/three-months.png`, `stretch.png` and `phone.png`, and
 - The page is a file of its own, loaded on the first visit. Wait for `data-screen="statistics"`, not for the click.
 - Left and right move the stretch, but step from run to run while the line has the focus.
 - The line draws itself in for 0.9 s. Take a picture after that.
-- With fewer than 12 runs there is no line and no stretch: that is not a failure. The headline compares from five early and five late runs of one kind on. Without a run there is only a way to start typing.
+- With fewer than 12 runs there is no line and no stretch: that is not a failure. The headline compares when one kind has five early and five late runs over at least two weeks. Without a run there is only a way to start typing.
 - Dates are local, except in the name of the saved file. For a fixed picture set the clock and the time zone, as `tests/e2e/statistics.spec.ts` does.

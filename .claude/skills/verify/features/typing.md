@@ -21,7 +21,7 @@ The words are on the page and the first key starts the run. At the end the resul
 
 ## Driving it with verify.mjs
 
-`verify.mjs typing`. It types 25 words with one mistake and one correction, reads the results, checks that one run was stored, opens weak spots and goes back to new words. Then a visitor with three slow runs types a best and gets sparks, which are gone again a moment later.
+`verify.mjs typing`. It types 25 words with one mistake and one correction, reads the results, checks that one run was stored and works out its speed from the length of the text and the time, opens weak spots and goes back to new words. Then a visitor with three slow runs types a best and gets sparks, which are gone again a moment later.
 
 Proof: `.verify/typing/typing.png`, `results.png` and `sparks.png`, and the run in `fettle:history`.
 

@@ -45,6 +45,7 @@ export default {
     await page.keyboard.type(text.slice(12, 13));
     await page.waitForTimeout(300);
     expect(Number(before) - Number(await left.textContent())).toBeLessThanOrEqual(1);
+    await expect(left).not.toHaveText(before);
     await page.keyboard.type(text.slice(13, 20), { delay: 30 });
     await expect(right).toHaveCount(text.slice(0, 20).replaceAll(" ", "").length);
   },

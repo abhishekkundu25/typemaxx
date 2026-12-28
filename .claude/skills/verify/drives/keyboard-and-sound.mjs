@@ -30,11 +30,21 @@ export default {
     await page.getByRole("button", { name: /^sound/ }).click();
     await recording;
     await expect(page.getByRole("button", { name: /^sound/ })).toHaveText("sound creamy");
-    await expect.poll(played).toBeGreaterThan(0);
+    // On a busy machine the recording takes a while to unpack, and a key from before it is skipped.
+    await expect
+      .poll(async () => {
+        await page.keyboard.press(second);
+        await page.keyboard.press("Backspace");
+        return played();
+      })
+      .toBeGreaterThan(0);
     await page.waitForTimeout(300);
     await played();
     await page.keyboard.down(second);
     await expect.poll(played).toBe(1);
+    // A tap without a key to let go of comes up by itself after 80 ms. This one is held.
+    await page.waitForTimeout(250);
+    expect(await played()).toBe(0);
     await page.keyboard.up(second);
     await expect.poll(played).toBe(1);
 

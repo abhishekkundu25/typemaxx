@@ -53,6 +53,18 @@ export default {
     expect(saved.weeks).toEqual(before.weeks);
     expect(saved.settings.theme).toBe("nord");
 
+    // While there is still something to lose.
+    const bring = async (path) => {
+      const choosing = page.waitForEvent("filechooser");
+      await wish("import");
+      await (await choosing).setFiles(path);
+    };
+    const wrong = join(dirname(file), "not-an-export.json");
+    await writeFile(wrong, '{"shopping":["milk"]}');
+    await bring(wrong);
+    await expect(notice).toContainText("not a typemaxx export");
+    expect(await stored()).toEqual(before);
+
     // Once only asks.
     await wish("erase");
     expect((await stored()).history).toHaveLength(1);
@@ -66,17 +78,6 @@ export default {
     expect(erased.weeks).toEqual([]);
     expect(erased.settings.theme).toBe("quench");
     await picture("erased");
-
-    const bring = async (path) => {
-      const choosing = page.waitForEvent("filechooser");
-      await wish("import");
-      await (await choosing).setFiles(path);
-    };
-    const wrong = join(dirname(file), "not-an-export.json");
-    await writeFile(wrong, '{"shopping":["milk"]}');
-    await bring(wrong);
-    await expect(notice).toContainText("not a typemaxx export");
-    expect(await stored()).toEqual(erased);
 
     await bring(file);
     await expect(notice).toContainText("Imported 1 run");

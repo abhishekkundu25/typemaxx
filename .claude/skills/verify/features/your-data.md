@@ -17,7 +17,7 @@ Everything typemaxx knows is in the visitor's browser. They can take it out as a
 
 ## Driving it with verify.mjs
 
-`verify.mjs your-data`. It seeds a theme, a text and a weekly note, types one run, exports, reads the file, asks to erase and finds the run still there, confirms and finds nothing left, offers a file that is no export and finds nothing changed, imports the first file, reloads, and finds the run on the statistics page and the theme on the page. It compares all five things that are stored: in the file, after the erase, after the wrong file, after the import and after the reload.
+`verify.mjs your-data`. It seeds a theme, a text and a weekly note, types one run, exports, reads the file, offers a file that is no export and finds nothing changed, asks to erase and finds the run still there, confirms and finds nothing left, imports the first file, reloads, and finds the run on the statistics page and the theme on the page. It compares all five things that are stored: in the file, after the wrong file, after the erase, after the import and after the reload.
 
 Proof: `.verify/your-data/asked-first.png`, `erased.png` and `back-again.png`.
 

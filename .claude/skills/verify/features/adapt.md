@@ -8,7 +8,7 @@ A mode that trains what is really weak in this typist's hands, and gives ordinar
 - A gram is a target only when luck does not explain it: `pinpoint` in `src/core/weakness.ts`, the one definition for every screen.
 - Without targets the text is what words mode gives. `note` on the text says why: `learning` before about 2,000 letters, `steady` after that, `ordinary` when an ordinary turn was asked for.
 - Turns: a text that trains is followed by an ordinary one, and that by training again. An ordinary one counts as a words run.
-- A drill repeats a block, the bare gram and three words that hold it, up to about 50 words. T takes the five worst at most.
+- A drill repeats a block, the bare gram and three words that hold it, for 52 words, or more when more than 13 are picked. T takes the five worst at most.
 - Tab on an ordinary turn gives other ordinary words. `new words` under the words begins with training again.
 
 ## How to get to it (user POV)

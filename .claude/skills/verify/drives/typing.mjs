@@ -8,6 +8,7 @@ export default {
     await expect(page.locator(".stage-line").first()).toBeVisible();
     const text = await words(page);
 
+    const begun = Date.now();
     await page.keyboard.type("~");
     await expect(page.locator(".stage-bad")).toHaveCount(1);
     await page.keyboard.press("Backspace");
@@ -23,6 +24,12 @@ export default {
     await shot(page, "results");
     const kept = await page.evaluate(() => JSON.parse(localStorage.getItem("fettle:history")));
     expect(kept).toHaveLength(1);
+    // Five characters are a word, and every one was right in the end.
+    const [{ wpm, duration }] = kept;
+    expect(wpm).toBeCloseTo(text.length / 5 / (duration / 60_000), 5);
+    expect(duration).toBeGreaterThan(text.length * 20);
+    expect(duration).toBeLessThan(Date.now() - begun);
+    await expect(page.locator(".results-wpm")).toHaveText(String(Math.round(wpm)));
 
     await page.waitForTimeout(450);
     await page.keyboard.press("w");
