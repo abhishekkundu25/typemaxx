@@ -48,8 +48,10 @@ export interface TestText {
 export type Stroke =
   | {
       readonly kind: "char";
-      /** Offset from the first stroke of the run, which is at 0. */
+      /** Offset from the first stroke of the run, which is at 0. Pauses are left out. */
       readonly at: Ms;
+      /** The run was paused just before, so the time since the last stroke is no pace. */
+      readonly resumed?: true;
       readonly word: number;
       readonly pos: number;
       readonly expected: string;
@@ -57,7 +59,7 @@ export type Stroke =
     }
   | { readonly kind: "erase"; readonly at: Ms; readonly word: number; readonly pos: number };
 
-export type Phase = "ready" | "running" | "done";
+export type Phase = "ready" | "running" | "paused" | "done";
 
 export interface CharTally {
   readonly correct: number;

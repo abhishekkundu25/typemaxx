@@ -395,9 +395,9 @@ test("escape opens and closes the menu on the test and on the results", async ({
   await toggle();
   await page.keyboard.type((await words(page)).slice(0, 8));
   await toggle();
-  // The menu dropped that run: the same words wait, untouched.
-  await expect(page.locator(".stage-ok")).toHaveCount(0);
-  await run(page);
+  await page.keyboard.type((await words(page)).slice(8), { delay: 12 });
+  await expect(screen(page)).toHaveAttribute("data-screen", "results");
+  await page.waitForTimeout(450);
   await toggle();
   await expect(screen(page)).toHaveAttribute("data-screen", "results");
   await page.keyboard.press("w");
@@ -408,6 +408,62 @@ test("escape opens and closes the menu on the test and on the results", async ({
   await page.keyboard.type((await words(page)).charAt(0));
   await expect(page.locator(".stage-ok")).toHaveCount(1);
 });
+
+test("the menu pauses a run, and a theme chosen in it changes nothing about that", async ({
+  page,
+}) => {
+  await page.clock.install({ time: 0 });
+  await open(page, { mode: "time", seconds: 15 });
+  await page.clock.pauseAt(60_000);
+  const text = await words(page);
+  const right = page.locator(".stage-ok");
+  const typed = text.slice(0, 12).replaceAll(" ", "").length;
+  await page.keyboard.type(text.slice(0, 12));
+  await page.clock.runFor(5000);
+  await wish(page, "nord");
+  await page.clock.runFor(60_000);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog.menu")).toBeHidden();
+  expect(await page.evaluate(() => localStorage.getItem("fettle:settings"))).toContain("nord");
+  await expect(right).toHaveCount(typed);
+  await expect(page.locator(".stage-count > :nth-child(2)")).toHaveText("10");
+  // By mouse, where the focus comes back from the button.
+  await page.locator(".app-menu").click();
+  await page.clock.runFor(60_000);
+  await page.keyboard.press("Escape");
+  await page.keyboard.type(text.slice(12, 13).trim() || text.slice(12, 14));
+  await expect(screen(page)).toHaveClass(/app--typing/);
+  expect(await right.count()).toBeGreaterThanOrEqual(typed);
+  await page.clock.runFor(9900);
+  await expect(screen(page)).toHaveAttribute("data-screen", "test");
+  await page.clock.runFor(200);
+  await expect(screen(page)).toHaveAttribute("data-screen", "results");
+});
+
+test("other words chosen in the menu begin a new run", async ({ page }) => {
+  await open(page);
+  await page.keyboard.type((await words(page)).slice(0, 8));
+  await wish(page, "punct");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog.menu")).toBeHidden();
+  await expect(page.locator(".stage-ok, .stage-bad")).toHaveCount(0);
+  await expect(page.locator('.stage[data-phase="ready"]')).toBeVisible();
+});
+
+for (const mode of ["push", "ahead"]) {
+  test(`in ${mode} the menu sends the run back to its first word`, async ({ page }) => {
+    // With runs to go by, so that push has a marker.
+    await store(page, "history", FAST);
+    await open(page, { mode, count: 10 });
+    const text = await words(page);
+    await page.keyboard.type(text.slice(0, 8));
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("dialog.menu")).toBeHidden();
+    await expect(page.locator(".stage-ok")).toHaveCount(0);
+    expect(await words(page)).toBe(text);
+  });
+}
 
 test("a change in the menu shows behind it and survives a reload", async ({ page }) => {
   await open(page);
@@ -703,7 +759,9 @@ test("vim keys leave the typing alone", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: "menu" })).toBeVisible();
   await page.keyboard.press("q");
   await expect(page.getByRole("dialog", { name: "menu" })).toBeHidden();
-  await expect(page.locator(".stage-ok, .stage-bad")).toHaveCount(0);
+  await page.keyboard.type("q");
+  await expect(page.locator(".stage-ok")).toHaveCount(9);
+  await expect(page.locator(".stage-bad")).toHaveCount(0);
 });
 
 test("vim keys on the results: h and l read the chart, j and k scroll", async ({ page }) => {

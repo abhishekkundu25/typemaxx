@@ -67,6 +67,23 @@ const heatOf = (model: WeaknessModel, gram: string) =>
   rank(model).find((s) => s.gram === gram)?.heat;
 
 describe("learning from a run", () => {
+  test("the wait before a key that ends a pause is nobody's pace", () => {
+    const keys = [
+      ["t", 0],
+      ["h", 100],
+      ["a", 100],
+      ["t", 100],
+    ] as const;
+    const strokes = strokesOf(["that"], keys).map((stroke, i) =>
+      i === 2 && stroke.kind === "char" ? { ...stroke, resumed: true as const } : stroke,
+    );
+    const { grams } = learn(EMPTY_MODEL, ["that"], strokes);
+    expect(grams.th?.pace).toBe(100);
+    expect(grams.ha).toMatchObject({ seen: 1, missRate: 0, pace: 0 });
+    expect(grams.tha?.pace).toBe(0);
+    expect(grams.at?.pace).toBe(100);
+  });
+
   test("a gram's pace is the sum of its own transitions", () => {
     const grams = learned(
       ["the"],

@@ -15,8 +15,9 @@ export interface Stage {
   load(text: TestText): void;
   focus(): void;
   /**
-   * While paused (the menu is open) keys are ignored and the clock of a run is dropped: a run
-   * that was under way goes back to its first word and starts again with the next key.
+   * While paused (the menu is open) keys are ignored and the clock stands still. The next key
+   * after it goes on with the run. Against a marker or with hidden letters a rest would be an
+   * advantage, so there the run goes back to its first word.
    */
   setPaused(paused: boolean): void;
   destroy(): void;
@@ -50,6 +51,7 @@ export function createStage({ settings, onStart, onFinish, onKey }: StageOptions
   let text = NO_TEXT;
   let session = createSession([]);
   let paused = false;
+  /** When the run would have started had it never been paused. */
   let startedAt = 0;
   let ticking = 0;
   let deadline = 0;
@@ -138,17 +140,20 @@ export function createStage({ settings, onStart, onFinish, onKey }: StageOptions
     if (text.limit.kind === "clock" && word >= session.words.length - 1) addWords();
     const expected = session.words[word]?.[pos] ?? " ";
     const char = raw === expected ? raw : (PLAIN[raw] ?? raw);
-    const first = session.phase === "ready";
+    const still = session.phase !== "running";
     const change = session.type(char, at);
     if (change.kind === "none") return;
-    if (first) start(at);
+    if (still) start(at);
     accept(change, char, char === expected);
   }
 
   function erase(unit: "char" | "word", at: number) {
     if (expired(at)) return;
+    const still = session.phase !== "running";
     const change = session.erase(unit, at);
-    if (change.kind !== "none") accept(change, "Backspace", true);
+    if (change.kind === "none") return;
+    if (still) start(at);
+    accept(change, "Backspace", true);
   }
 
   /** A key that went down after the limit, before the timer got its turn. */
@@ -158,13 +163,14 @@ export function createStage({ settings, onStart, onFinish, onKey }: StageOptions
     return true;
   };
 
+  /** The first key of a run, or the first after a pause. */
   const start = (at: number) => {
-    startedAt = at;
+    startedAt = at - session.elapsed(at);
     showPhase();
     sheet.start();
     ticking = window.setTimeout(tick, TICK);
     if (text.limit.kind === "clock") {
-      deadline = window.setTimeout(tick, at + text.limit.ms - performance.now());
+      deadline = window.setTimeout(tick, startedAt + text.limit.ms - performance.now());
     }
     onStart();
   };
@@ -201,6 +207,15 @@ export function createStage({ settings, onStart, onFinish, onKey }: StageOptions
     showPhase();
   };
 
+  const rest = (at: number) => {
+    // The time was up already, only the timer had not said so.
+    if (session.phase !== "running" || expired(at)) return;
+    if (text.pace !== undefined || text.hidden !== undefined) return open(session.words, false);
+    stopClock();
+    session.pause(at);
+    showPhase();
+  };
+
   const listeners = new AbortController();
   const on = { signal: listeners.signal };
   field.el.addEventListener("focus", showAway, on);
@@ -222,7 +237,7 @@ export function createStage({ settings, onStart, onFinish, onKey }: StageOptions
     setPaused(next) {
       if (next === paused) return;
       paused = next;
-      if (paused && session.phase === "running") open(session.words, false);
+      if (paused) rest(performance.now());
       showAway();
     },
     destroy() {

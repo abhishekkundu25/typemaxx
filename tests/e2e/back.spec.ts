@@ -107,9 +107,11 @@ for (const vim of [false, true]) {
     await page.keyboard.press("Escape");
     expect(await now(page)).toEqual({ screen: "test", menu: true });
     await page.keyboard.press("Escape");
-    // That run is over, and the same words wait.
-    await expect(page.locator(".stage-ok")).toHaveCount(0);
+    // The run waits where it was. Shift+Enter begins it again.
+    await expect(page.locator(".stage-ok")).not.toHaveCount(0);
     expect(await words(page)).toBe(text);
+    await page.keyboard.press("Shift+Enter");
+    await expect(page.locator(".stage-ok")).toHaveCount(0);
 
     await finish(page);
     const shown = await page.locator(".results").elementHandle();

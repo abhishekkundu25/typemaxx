@@ -26,4 +26,4 @@ Proof: `.verify/menu/menu.png` and `after-reload.png`.
 - Escape first takes back a question, then clears a filter, then closes. Held down it counts once, and with a modifier not at all.
 - `erase everything` asks once more in place: Enter twice.
 - With `vim keys` on, letters move until `/`: see [vim keys](vim-keys.md).
-- With the menu open a run is dropped, and the same words wait.
+- With the menu open the clock of a run stands still, and the next key goes on with it. Against a marker (push) or with hidden letters (ahead) the run starts over with the same words. A setting that changes the text brings other words.

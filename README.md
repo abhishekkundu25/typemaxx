@@ -24,7 +24,7 @@ npm run preview    # serve dist/ locally
 | Key | Does |
 |---|---|
 | any letter | starts the test |
-| Esc | one step back: from weak spots, statistics or your text to the words. On the words and the results it opens the menu, and in the menu it closes it |
+| Esc | one step back: from weak spots, statistics or your text to the words. On the words and the results it opens the menu, and in the menu it closes it. A run waits meanwhile and goes on with your next key; in push and ahead it starts over |
 | Tab | restarts, or starts what the results say comes next |
 | T, R, W on the results | practise your weak spots, repeat the same words, open weak spots |
 | Shift+Enter | starts the same words over |

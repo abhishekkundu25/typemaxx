@@ -171,7 +171,8 @@
 [data-caret="off"] > * > .stage-caret {
   display: none;
 }
-[data-phase="ready"] > .stage-view:focus-within .stage-caret::before {
+[data-phase="ready"] > .stage-view:focus-within .stage-caret::before,
+[data-phase="paused"] > .stage-view:focus-within .stage-caret::before {
   animation: stage-blink 1.1s ease-in-out 0.5s infinite alternate;
 }
 [data-phase="done"] .stage-caret {
@@ -264,7 +265,8 @@
   .stage-marker {
     transition: none;
   }
-  [data-phase="ready"] > .stage-view:focus-within .stage-caret::before {
+  [data-phase="ready"] > .stage-view:focus-within .stage-caret::before,
+  [data-phase="paused"] > .stage-view:focus-within .stage-caret::before {
     animation: none;
   }
 }

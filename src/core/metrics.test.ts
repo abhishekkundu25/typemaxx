@@ -46,7 +46,7 @@ test("a corrected mistake costs accuracy and raw speed keeps it, net speed does 
 
 test("starting a word is told against a letter inside one, clean steps only", () => {
   const words = Array.from({ length: 10 }, () => "abc");
-  const timed = (into: number, spoil = false) => {
+  const timed = (into: number, spoil = false, pauses = false) => {
     const s = createSession(words);
     let at = 0;
     for (const [i, key] of [...words.join(" ")].entries()) {
@@ -57,12 +57,18 @@ test("starting a word is told against a letter inside one, clean steps only", ()
         s.erase("char", at);
         at += 700;
       }
+      if (pauses && i > 0 && i % 4 === 0) {
+        s.pause(at - into + 10);
+        at += 5000;
+      }
       s.type(key, at);
     }
     return measure(s).starts;
   };
   expect(timed(150)).toBe(1.5);
   expect(timed(150, true)).toBe(1.5);
+  // Every word began after a pause, so none of them says how fast.
+  expect(timed(150, false, true)).toBeUndefined();
   // Lost in thought is not a slow start, and a few words say nothing.
   expect(timed(1600)).toBeUndefined();
   expect(measure(play(["abc", "abc"], "abc abc", 100)).starts).toBeUndefined();

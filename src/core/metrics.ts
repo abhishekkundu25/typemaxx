@@ -120,7 +120,7 @@ function wordStarts(strokes: readonly Stroke[]): number | undefined {
   const within: number[] = [];
   strokes.forEach((stroke, i) => {
     const before = strokes[i - 1];
-    if (stroke.kind === "erase" || before?.kind !== "char") return;
+    if (stroke.kind === "erase" || stroke.resumed || before?.kind !== "char") return;
     if (stroke.typed !== stroke.expected || before.typed !== before.expected) return;
     const gap = stroke.at - before.at;
     if (gap >= PAUSE || stroke.expected === " ") return;

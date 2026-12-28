@@ -170,3 +170,46 @@ test("time never runs backwards", () => {
   expect(s.strokes.map((k) => k.at)).toEqual([0, 200, 200]);
   expect(s.elapsed(0)).toBe(200);
 });
+
+test("a pause stops the clock until the next key that does something", () => {
+  const s = createSession(["the", "cat"]);
+  s.pause(100);
+  expect(s.phase).toBe("ready");
+  play(s, "th", 1000);
+  s.pause(1300);
+  expect(s.phase).toBe("paused");
+  expect(s.elapsed(60_000)).toBe(300);
+  // Neither a second pause nor a key without effect starts it again.
+  s.pause(70_000);
+  s.erase("char", 80_000);
+  s.erase("char", 80_050);
+  expect(s.erase("char", 80_100)).toEqual({ kind: "none" });
+  s.pause(80_200);
+  expect(s.type(" ", 90_000)).toEqual({ kind: "none" });
+  expect(s.phase).toBe("paused");
+  expect(s.elapsed(90_000)).toBe(500);
+  s.type("t", 100_000);
+  s.type("h", 100_120);
+  expect(s.phase).toBe("running");
+  expect(s.elapsed(100_200)).toBe(700);
+  expect(s.strokes.map(({ at }) => at)).toEqual([0, 100, 300, 350, 500, 620]);
+  expect(s.strokes.map((k) => k.kind === "char" && k.resumed === true)).toEqual([
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+  ]);
+});
+
+test("a run can end while it is paused, and is over then", () => {
+  const s = createSession(["the", "cat"]);
+  play(s, "the", 1000);
+  s.pause(1250);
+  s.finish(9000);
+  expect(s.phase).toBe("done");
+  expect(s.elapsed(0)).toBe(250);
+  s.pause(9500);
+  expect(s.phase).toBe("done");
+});

@@ -26,9 +26,11 @@ export interface Session {
   type(char: string, at: number): Change;
   erase(unit: "char" | "word", at: number): Change;
   extend(words: readonly string[]): void;
+  /** Stops the clock of a run until the next key that does something. */
+  pause(at: number): void;
   /** Ends the run from outside: the clock ran out. */
   finish(at: number): void;
-  /** Time from the first stroke to `at`, or to the end once done. 0 while ready. */
+  /** Time from the first stroke to `at` without pauses, or to the end once done. 0 while ready. */
   elapsed(at: number): Ms;
 }
 
@@ -38,7 +40,7 @@ const NONE: Change = { kind: "none" };
 type Run =
   | { readonly phase: "ready" }
   | { readonly phase: "running"; readonly start: number }
-  | { readonly phase: "done"; readonly length: Ms };
+  | { readonly phase: "paused" | "done"; readonly length: Ms };
 
 export function createSession(initial: readonly string[]): Session {
   const words = [...initial];
@@ -52,9 +54,23 @@ export function createSession(initial: readonly string[]): Session {
   /** Offset of an input, never before the one that came before it. */
   const offset = (start: number, at: number) => ms(Math.max(at - start, strokes.at(-1)?.at ?? 0));
 
+  const elapsed = (at: number): Ms => {
+    if (run.phase === "ready") return ms(0);
+    return run.phase === "running" ? ms(Math.max(0, at - run.start)) : run.length;
+  };
+
+  /** The clock runs from here on: from the first key, and again from the first one after a pause. */
+  const go = (at: number): number => {
+    const start = run.phase === "running" ? run.start : at - elapsed(at);
+    run = { phase: "running", start };
+    return start;
+  };
+
+  const halt = (phase: "paused" | "done", at: number) => {
+    run = { phase, length: run.phase === "running" ? offset(run.start, at) : elapsed(at) };
+  };
   const finish = (at: number) => {
-    if (run.phase === "done") return;
-    run = { phase: "done", length: run.phase === "ready" ? ms(0) : offset(run.start, at) };
+    if (run.phase !== "done") halt("done", at);
   };
 
   return {
@@ -94,14 +110,15 @@ export function createSession(initial: readonly string[]): Session {
       const pos = got.length;
       if (char === " " ? pos === 0 : pos >= target.length + MAX_EXTRAS) return NONE;
 
-      if (run.phase === "ready") run = { phase: "running", start: at };
+      const resumed = run.phase === "paused";
       strokes.push({
         kind: "char",
-        at: offset(run.start, at),
+        at: offset(go(at), at),
         word,
         pos: Math.min(pos, target.length),
         expected: target[pos] ?? " ",
         typed: char,
+        ...(resumed && { resumed }),
       });
 
       if (char === " ") {
@@ -116,7 +133,7 @@ export function createSession(initial: readonly string[]): Session {
     },
 
     erase(unit, at) {
-      if (run.phase !== "running") return NONE;
+      if (run.phase === "ready" || run.phase === "done") return NONE;
       const got = typedIn(word);
       const back = got.length === 0;
       if (back && (word === 0 || typedIn(word - 1) === words[word - 1])) return NONE;
@@ -125,7 +142,7 @@ export function createSession(initial: readonly string[]): Session {
       const before = typedIn(word);
       const pos = unit === "word" ? 0 : back ? before.length : before.length - 1;
       typed[word] = before.slice(0, pos);
-      strokes.push({ kind: "erase", at: offset(run.start, at), word, pos });
+      strokes.push({ kind: "erase", at: offset(go(at), at), word, pos });
       return back
         ? { kind: "word", left: word + 1, entered: word }
         : { kind: "letters", word, from: pos, to: before.length };
@@ -134,10 +151,10 @@ export function createSession(initial: readonly string[]): Session {
     extend(more) {
       if (run.phase !== "done") words.push(...more);
     },
-    finish,
-    elapsed(at) {
-      if (run.phase === "ready") return ms(0);
-      return run.phase === "done" ? run.length : ms(Math.max(0, at - run.start));
+    pause(at) {
+      if (run.phase === "running") halt("paused", at);
     },
+    finish,
+    elapsed,
   };
 }

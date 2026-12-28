@@ -290,7 +290,8 @@ function observe(words: readonly string[], strokes: readonly Stroke[]): Map<stri
     met.add(place);
 
     const right = first && stroke.typed === stroke.expected;
-    const linked = right && last?.right && last.word === word && last.pos === pos - 1;
+    const linked =
+      right && !stroke.resumed && last?.right && last.word === word && last.pos === pos - 1;
     const gap = linked && last ? at - last.at : PAUSE;
     const step = gap >= 0 && gap < PAUSE ? gap : undefined;
     const letters = words[word]?.toLowerCase() ?? "";

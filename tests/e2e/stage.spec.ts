@@ -11,6 +11,12 @@ async function open(page: Page, query = "") {
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
   });
 }
+/** Opens a text and stops the clock. From here only `page.clock.runFor` moves it. */
+async function openStill(page: Page, query: string) {
+  await page.clock.install({ time: 0 });
+  await open(page, query);
+  await page.clock.pauseAt(60_000);
+}
 const letter = (page: Page, char: string, n = 0) =>
   page.locator(".stage-word > span", { hasText: char }).nth(n);
 
@@ -352,19 +358,87 @@ test("a click on the words puts focus in the field and backspace still works", a
   await expect(page.locator(".stage-bad")).toHaveCount(0);
 });
 
-test("pause ignores keys and sends a run back to its start", async ({ page }) => {
-  await open(page, "text=clock&seconds=1");
+const pause = (page: Page, paused = true) =>
+  page.evaluate((p) => window.harness.stage.setPaused(p), paused);
+
+test("a pause ignores keys, stops the clock, and the run goes on where it was", async ({
+  page,
+}) => {
+  await openStill(page, "text=clock&seconds=4");
+  const left = page.locator(".stage-count > :nth-child(2)");
   await page.keyboard.type("star");
-  await page.evaluate(() => window.harness.stage.setPaused(true));
+  await page.clock.runFor(1600);
+  await expect(left).toHaveText("3");
+  await pause(page);
   await page.keyboard.type("t wi");
   expect((await state(page)).keys).toHaveLength(4);
-  await expect(page.locator(".stage-ok")).toHaveCount(0);
-  await page.waitForTimeout(1200);
+  await page.clock.runFor(30_000);
+  await pause(page, false);
+  // Closed, it still waits for a key.
+  await page.clock.runFor(30_000);
   expect((await state(page)).finishes).toBe(0);
-  await page.evaluate(() => window.harness.stage.setPaused(false));
-  await page.keyboard.type("start");
-  await expect(page.locator(".stage-ok")).toHaveCount(5);
-  expect((await state(page)).starts).toBe(2);
+  await expect(left).toHaveText("3");
+  await expect(page.locator(".stage-ok")).toHaveCount(4);
+  await expectCaretOn(page, "start", 4);
+  await page.keyboard.type("t");
+  await page.clock.runFor(2300);
+  await expect(left).toHaveText("1");
+  expect((await state(page)).finishes).toBe(0);
+  await page.clock.runFor(200);
+  const { finishes, result } = await state(page);
+  expect(finishes).toBe(1);
+  expect(result?.duration).toBe(4000);
+  expect(result?.samples).toHaveLength(4);
+});
+
+test("after a pause Backspace goes on with the run too", async ({ page }) => {
+  await openStill(page, "text=clock&seconds=4");
+  await page.keyboard.type("stx");
+  await page.clock.runFor(1000);
+  await pause(page);
+  await page.clock.runFor(5000);
+  await pause(page, false);
+  await page.keyboard.press("Backspace");
+  await expect(page.locator(".stage-bad")).toHaveCount(0);
+  await page.clock.runFor(2900);
+  expect((await state(page)).finishes).toBe(0);
+  await page.clock.runFor(200);
+  const { finishes, result } = await state(page);
+  expect(finishes).toBe(1);
+  expect(result?.duration).toBe(4000);
+});
+
+test("a run whose time was up before the pause ends, and is not lost", async ({ page }) => {
+  await openStill(page, "text=clock&seconds=1");
+  await page.keyboard.type("star");
+  // Time passes, but no timer gets its turn.
+  await page.evaluate(() => {
+    const now = performance.now.bind(performance);
+    performance.now = () => now() + 1500;
+    window.harness.stage.setPaused(true);
+  });
+  const { finishes, result } = await state(page);
+  expect(finishes).toBe(1);
+  expect(result?.duration).toBe(1000);
+});
+
+test("another size during a pause leaves the caret and the letters as they were", async ({
+  page,
+}) => {
+  await open(page);
+  const text = (await page.locator("#stage-text").textContent()) ?? "";
+  // Far enough that the first line has left the view.
+  const upTo = text.indexOf("change") + 3;
+  await page.keyboard.type(`${text.slice(0, upTo - 1)}#`);
+  await pause(page);
+  await page.evaluate(() => document.documentElement.style.setProperty("--type-size", "2.6rem"));
+  await expectCaretOn(page, "change", 3);
+  await pause(page, false);
+  await expect(page.locator(".stage-bad")).toHaveText(["a"]);
+  await page.keyboard.press("Backspace");
+  await page.keyboard.type("ange w");
+  await expect(page.locator(".stage-bad")).toHaveCount(0);
+  await expectCaretOn(page, "while", 1);
 });
 
 const veiled = (page: Page) => page.locator('[data-veil="hidden"]');
@@ -406,7 +480,9 @@ test("a miss shows the letters until the word is left", async ({ page }) => {
   await expect(veiled(page)).toHaveText([..."ftenthin"]);
 });
 
-test("a wait shows the letters, and a pause goes back to the start", async ({ page }) => {
+test("a wait shows the letters, and with hidden ones a pause goes back to the start", async ({
+  page,
+}) => {
   await open(page, "hidden=3");
   await page.keyboard.type("pe");
   await expect(veiled(page)).toHaveCount(3);
@@ -488,12 +564,6 @@ test("a narrower window relays the lines and keeps the run", async ({ page }) =>
   await expectCaretOn(page, "about", 2);
 });
 
-/** Opens a text with a marker and stops the clock. From here only `page.clock.runFor` moves it. */
-async function openPaced(page: Page, query: string) {
-  await page.clock.install({ time: 0 });
-  await open(page, query);
-  await page.clock.pauseAt(60_000);
-}
 const marker = (page: Page) => page.locator(".stage-marker");
 
 /** How many letters the marker is past a letter, and whether it is on that letter's line. */
@@ -525,7 +595,7 @@ const expectMarkerAt = async (page: Page, inWord: string, pos: number, share = 0
 test("the marker waits for the first key, then keeps its speed through letters and spaces", async ({
   page,
 }) => {
-  await openPaced(page, "pace=60");
+  await openStill(page, "pace=60");
   await page.clock.runFor(5000);
   await expectMarkerAt(page, "people", 0);
   await page.keyboard.type("p");
@@ -542,7 +612,7 @@ test("the marker waits for the first key, then keeps its speed through letters a
 test("the marker changes line without crossing words and hides below the view", async ({
   page,
 }) => {
-  await openPaced(page, "pace=60&text=lines");
+  await openStill(page, "pace=60&text=lines");
   const lines = (await page.locator(".stage-line").allTextContents()).map((l) => l.trim());
   const firstLength = (lines[0]?.length ?? 0) + 1;
   const [second = ""] = lines[1]?.split(" ") ?? [];
@@ -571,7 +641,7 @@ test("the marker changes line without crossing words and hides below the view", 
 });
 
 test("the marker scrolls away with its line when the typist is ahead", async ({ page }) => {
-  await openPaced(page, "pace=10&text=lines");
+  await openStill(page, "pace=10&text=lines");
   const lines = await page.locator(".stage-line").allTextContents();
   await page.keyboard.type(`${lines[0]?.trim()} ${lines[1]?.trim()} `);
   await expect(marker(page)).toBeInViewport();
@@ -583,7 +653,7 @@ test("the marker scrolls away with its line when the typist is ahead", async ({ 
 for (const still of ["glide off", "reduced motion"]) {
   test(`with ${still} the marker steps from letter to letter`, async ({ page }) => {
     if (still === "reduced motion") await page.emulateMedia({ reducedMotion: "reduce" });
-    await openPaced(page, `pace=60${still === "glide off" ? "&glide=off" : ""}`);
+    await openStill(page, `pace=60${still === "glide off" ? "&glide=off" : ""}`);
     await page.keyboard.type("p");
     for (const [wait, pos] of [
       [100, 0],
@@ -600,7 +670,7 @@ for (const still of ["glide off", "reduced motion"]) {
 }
 
 test("the marker stops at the end of the text and goes when the run is over", async ({ page }) => {
-  await openPaced(page, "pace=600&text=short");
+  await openStill(page, "pace=600&text=short");
   await page.keyboard.type("t");
   await page.clock.runFor(1000);
   await expectMarkerAt(page, "sat", 2, 1);
@@ -612,8 +682,10 @@ test("the marker stops at the end of the text and goes when the run is over", as
   await expect(marker(page)).toBeHidden();
 });
 
-test("pause, another width and a new text leave the marker where it belongs", async ({ page }) => {
-  await openPaced(page, "pace=60");
+test("a pause sends the marker back, and another width and a new text leave it where it belongs", async ({
+  page,
+}) => {
+  await openStill(page, "pace=60");
   await page.keyboard.type("p");
   await page.clock.runFor(2000);
   const lines = await page.locator(".stage-line").allTextContents();
@@ -647,7 +719,7 @@ test("pause, another width and a new text leave the marker where it belongs", as
 
 test("only a run with a marker asks for frames, and only until it ends", async ({ page }) => {
   // With smooth typing off nothing else moves.
-  await openPaced(page, "text=short&glide=off");
+  await openStill(page, "text=short&glide=off");
   await page.evaluate(() => {
     const ask = window.requestAnimationFrame;
     Object.assign(window, { frames: 0 });
