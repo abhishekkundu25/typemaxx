@@ -38,6 +38,8 @@ const ONLY_IN: Partial<Record<SettingKey, readonly Settings["mode"][]>> = {
   words: ["time", "words", "adapt", "push"],
   punctuation: ["time", "words", "adapt", "push"],
   numbers: ["time", "words", "adapt", "push"],
+  // Adapt has to see which letters are slow, and push has a marker to look at.
+  hide: ["time", "words", "quote", "custom"],
 };
 
 export function applies(key: SettingKey, mode: Settings["mode"]): boolean {

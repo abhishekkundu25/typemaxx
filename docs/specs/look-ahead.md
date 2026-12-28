@@ -25,4 +25,13 @@ The bench passes with letters hidden, and ordinary keys still read no layout.
 
 ## Out of scope
 
-Hiding letters in other modes, in the typist's own text, or by words.
+Hiding by words.
+
+## Since version 0.11
+
+Letters can be hidden in time, words, quote and custom as well, with a setting of their own, `hide`. It is off at first. `hidden` stays the number of ahead mode, which has no off, so nobody finds their letters gone after an update.
+
+- Not in adapt: it has to see which letters are slow. Not in push: with a marker as well, a lost run would not say which of the two was too much.
+- Such a run has a label that starts with `ahead`, in every mode. So it is never compared with ordinary runs, does not count for the usual speed or the goals of push, and is not learned. A quote with hidden letters has the label of ahead mode, because it is the same exercise.
+- Auto has one level for all modes.
+- The line above the words says how many are hidden and has a way to show them again.

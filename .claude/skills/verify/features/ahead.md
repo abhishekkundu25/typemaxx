@@ -10,6 +10,7 @@ A mode that hides the letters right after the caret, so the typist has to have r
 - The results say whether the typist kept up, how many words came back, and what auto does next.
 - Every result, in any mode, says what starting a word takes against a letter inside one.
 - These runs are stored and not learned from.
+- In time, words, quote and custom the same can be switched on with `hidden letters`, which is off at first. The mode stays, the label starts with `ahead`. `show them` above the words switches it off.
 
 ## How to get to it (user POV)
 

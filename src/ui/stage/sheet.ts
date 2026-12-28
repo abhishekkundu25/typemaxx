@@ -411,6 +411,8 @@ export function createSheet(settings: Store<Settings>, onLayout: () => void): Sh
       lines.length = Math.max(0, last);
       addLines(start);
       for (let l = top; l <= top + VISIBLE; l++) render(l);
+      // The last line has been drawn again.
+      veil?.follow();
     },
     linesAhead: () => (width === 0 ? undefined : lines.length - 1 - Math.max(0, caretLine)),
     destroy() {

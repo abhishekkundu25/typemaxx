@@ -57,6 +57,7 @@ const TEST_KEYS: readonly SettingKey[] = [
   "words",
   "punctuation",
   "numbers",
+  "hide",
 ];
 
 interface RowView {

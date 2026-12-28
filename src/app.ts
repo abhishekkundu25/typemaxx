@@ -36,6 +36,7 @@ import { createInsights } from "./ui/insights/insights.ts";
 import { createKeyboard } from "./ui/keyboard/keyboard.ts";
 import { isEscape } from "./ui/keys.ts";
 import { createMenu } from "./ui/menu/menu.ts";
+import { applies } from "./ui/menu/model.ts";
 import { createResults, type Next } from "./ui/results/results.ts";
 import { plural } from "./ui/results/wording.ts";
 import { playKey, prepareSound } from "./ui/sound/sound.ts";
@@ -58,6 +59,7 @@ const TEXT_KEYS: readonly SettingKey[] = [
   "words",
   "punctuation",
   "numbers",
+  "hide",
 ];
 const WORST = 5;
 const DRILL_WORDS = 50;
@@ -91,16 +93,22 @@ function summary(s: Settings): (readonly [SettingKey, string])[] {
   return parts;
 }
 
+/** How many letters the mode in use is asked to hide. */
+const hiding = (s: Settings): Settings["hide"] =>
+  s.mode === "ahead" ? s.hidden : applies("hide", s.mode) ? s.hide : "off";
+
 /** Runs with the same label are compared with each other. */
 function labelOf(source: Source, s: Settings, text: TestText): string {
   if (source.kind === "drill") return "drill";
   // Without its training, a text of adapt or push is what words mode gives, and counts as that.
   const trains = text.targets.length > 0 || text.pace !== undefined;
   const plain = !trains && (s.mode === "adapt" || s.mode === "push");
-  // More hidden letters are another exercise.
-  if (text.hidden !== undefined) return `ahead ${s.quoteLength}, ${text.hidden} hidden`;
   const [mode, size, ...rest] = summary(plain ? { ...s, mode: "words" } : s).map(([, t]) => t);
-  return [`${mode} ${size}`, ...rest].join(", ");
+  if (text.hidden === undefined) return [`${mode} ${size}`, ...rest].join(", ");
+  // Slower by design, so its first word is never that of an ordinary run. With passages it is the
+  // same exercise in both modes, and more hidden letters are another one.
+  const what = s.mode === "ahead" || s.mode === "quote" ? size : `${mode} ${size}`;
+  return [`ahead ${what}`, ...rest, `${text.hidden} hidden`].join(", ");
 }
 
 export function startApp(root: HTMLElement): void {
@@ -402,21 +410,23 @@ export function startApp(root: HTMLElement): void {
       start(createDrill(from.grams, library, DRILL_WORDS, Math.random), s, from);
       return;
     }
-    const made = createText(s, library, model.get(), Math.random, round.turn);
-    if (s.mode === "ahead") {
-      const hidden = s.hidden === "auto" ? nextHidden(history.get()) : s.hidden;
-      start({ ...made, hidden }, s, from);
-      return;
-    }
+    const made = veiled(createText(s, library, model.get(), Math.random, round.turn), s);
     const pushes = s.mode === "push" && round.turn === "focus";
     const pace = pushes ? nextGoal(history.get()) : undefined;
     start(pace === undefined ? made : { ...made, pace }, s, from);
   }
 
+  /** The text with as many hidden letters as the settings ask for. */
+  function veiled(made: TestText, s: Settings): TestText {
+    const asked = hiding(s);
+    if (asked === "off") return made;
+    return { ...made, hidden: asked === "auto" ? nextHidden(history.get()) : asked };
+  }
+
   function putPassage(s: Settings, own: CustomText): void {
     const { text: words, part, of, next } = passage(own, s.count);
     nextPlace = next;
-    start(words, s, FROM_SETTINGS, `passage ${part} of ${of}`);
+    start(veiled(words, s), s, FROM_SETTINGS, `passage ${part} of ${of}`);
   }
 
   function start(next: TestText, s: Settings, from: Source, place?: string): void {
@@ -465,14 +475,16 @@ export function startApp(root: HTMLElement): void {
       if (purpose) parts.push(h("span", { class: "app-purpose" }, purpose));
     }
     if (from.kind === "settings" && made.hidden !== undefined) {
-      const auto = s.hidden === "auto" ? ", auto" : "";
+      const auto = hiding(s) === "auto" ? ", auto" : "";
+      const always = s.mode === "ahead";
       parts.push(
         button(
           "app-part",
-          () => menu.open("hidden"),
+          () => menu.open(always ? "hidden" : "hide"),
           `${plural(made.hidden, "letter")} hidden${auto}`,
         ),
       );
+      if (!always) parts.push(button("app-part", showLetters, "show them"));
     }
     if (made.source) parts.push(h("span", { class: "app-purpose" }, made.source));
     if (place) {
@@ -484,9 +496,14 @@ export function startApp(root: HTMLElement): void {
     about.replaceChildren(...parts.flatMap((part) => [part, " "]));
   }
 
+  function showLetters(): void {
+    settings.set({ ...settings.get(), hide: "off" });
+  }
+
   /** What the typist should know or do with a text that trains no grams. */
-  function purposeOf({ pace, note, hidden }: TestText, mode: Settings["mode"]): string | undefined {
-    if (hidden !== undefined) return "read ahead: the underlined letters vanish as you type";
+  function purposeOf({ pace, note }: TestText, mode: Settings["mode"]): string | undefined {
+    // In the other modes the typist has asked for it, and the line says so.
+    if (mode === "ahead") return "read ahead: the underlined letters vanish as you type";
     if (pace !== undefined) {
       const attempt =
         round.turn === "focus" && round.attempt > 1 ? `, try ${round.attempt} of 3` : "";
@@ -515,10 +532,12 @@ export function startApp(root: HTMLElement): void {
     const s = settings.get();
     const result = measure(session);
     const push = done.pace === undefined ? undefined : outcome(result.wpm, done.pace);
+    // A clock run has more words than anybody gets to.
+    const reached = Math.min(session.cursor.word + 1, session.words.length);
     const ahead =
       done.hidden === undefined
         ? undefined
-        : { hidden: done.hidden, peeked: peeked(session.strokes, session.words.length) };
+        : { hidden: done.hidden, peeked: peeked(session.strokes, reached) };
     const record: RunRecord = {
       when: Date.now(),
       label: labelOf(source, s, done),
@@ -552,7 +571,7 @@ export function startApp(root: HTMLElement): void {
       result,
       record,
       counted,
-      text: done,
+      text: { ...done, words: session.words.slice(0, reached) },
       previous,
       usualStarts: usualStarts(past),
       before,
@@ -577,7 +596,7 @@ export function startApp(root: HTMLElement): void {
   function upcoming(mode: Settings["mode"], ranked: readonly WeakSpot[]): Next {
     if (source.kind === "drill" || !coming) return { kind: "fresh" };
     if (mode === "custom") return { kind: "passage" };
-    if (mode === "ahead" && settings.get().hidden === "auto") {
+    if (hiding(settings.get()) === "auto") {
       return { kind: "ahead", hidden: nextHidden(history.get()) };
     }
     if (coming.turn === "ordinary") return { kind: mode === "push" ? "easy" : "ordinary" };
