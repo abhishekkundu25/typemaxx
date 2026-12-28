@@ -8,18 +8,19 @@ What typemaxx is stands below the first screen. Five pages under `learn/` answer
 - Typing from further down brings the words back into view.
 - Each page has its own title, description and address, links to the others, and wears the visitor's theme.
 - The page about creamy sounds has a field that plays the sound of the typing test.
-- `/?mode=ahead` and `/?sound=creamy` open the app that way, once.
+- `/?mode=…` and `/?sound=…` open the app with any mode or sound there is. The address is cleaned at once, and the choice is kept like any other.
+- Beside `about` in the bottom line: `feedback` opens a new issue, `credits` the sources, and the version, such as `v0.11`, the release notes. All three open a tab of their own.
 
 ## How to get to it (user POV)
 
-- Scroll down on the test screen, or `about` at the bottom right of any screen.
+- Scroll down on the test screen, or `about` in the bottom line of any screen.
 - The links there, or an address from a search result.
 
 ## Driving it with verify.mjs
 
 `verify.mjs learn`.
 
-- **Click `about`.** The heading comes into view.
+- **Click `about`.** The heading comes into view. The other three links of the bottom line lead where they should.
 - **Type.** The words are back and the explanation is gone.
 - **Type a run and click `about` on the results.** The heading comes into view below them, and they are still there.
 - **Type in the field on the sound page.** The recording is loaded and the letters arrive.

@@ -7,7 +7,11 @@ export default {
   units: ["src/profile", "src/saved", "src/core/custom", "src/core/weeks"],
   async drive({ open, words, shot, expect }) {
     const page = await open("/", {
-      storage: { settings: { mode: "words", count: 10, theme: "nord" } },
+      storage: {
+        settings: { mode: "words", count: 10, theme: "nord" },
+        custom: { text: "a text of my own", at: 0 },
+        weeks: [{ when: 1_700_000_000_000, over: { th: 142 } }],
+      },
     });
     const app = page.locator("#app");
     const notice = page.locator(".app-notice");
@@ -19,7 +23,7 @@ export default {
     const stored = () =>
       page.evaluate(() =>
         Object.fromEntries(
-          ["settings", "history", "model"].map((key) => [
+          ["settings", "history", "model", "custom", "weeks"].map((key) => [
             key,
             JSON.parse(localStorage.getItem(`fettle:${key}`) ?? "null"),
           ]),
@@ -44,6 +48,9 @@ export default {
     const file = await download.path();
     const saved = JSON.parse(await readFile(file, "utf8"));
     expect(saved.history).toEqual(before.history);
+    expect(saved.model).toEqual(before.model);
+    expect(saved.custom).toEqual(before.custom);
+    expect(saved.weeks).toEqual(before.weeks);
     expect(saved.settings.theme).toBe("nord");
 
     // Once only asks.
@@ -55,6 +62,8 @@ export default {
     const erased = await stored();
     expect(erased.history).toEqual([]);
     expect(erased.model.grams).toEqual({});
+    expect(erased.custom.text).toBe("");
+    expect(erased.weeks).toEqual([]);
     expect(erased.settings.theme).toBe("quench");
     await picture("erased");
 
@@ -71,13 +80,17 @@ export default {
 
     await bring(file);
     await expect(notice).toContainText("Imported 1 run");
-    const back = await stored();
-    expect(back.history).toEqual(before.history);
-    expect(back.model).toEqual(before.model);
-    // The file holds every setting, also those the typist never touched.
-    expect(back.settings).toMatchObject(before.settings);
+    const allBack = async () => {
+      const { settings, ...rest } = await stored();
+      const { settings: chosen, ...others } = before;
+      expect(rest).toEqual(others);
+      // The file holds every setting, also those the typist never touched.
+      expect(settings).toMatchObject(chosen);
+    };
+    await allBack();
     await picture("back-again");
     await page.reload();
+    await allBack();
     await expect(page.locator("html")).toHaveCSS("background-color", "rgb(46, 52, 64)");
     await page.locator(".app-statistics").click();
     await expect(page.locator(".statistics-list td.statistics-label")).toHaveText([

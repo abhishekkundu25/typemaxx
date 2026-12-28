@@ -41,7 +41,11 @@ export default {
     await expect(right).toHaveCount(typed);
     expect(await left.textContent()).toBe(before);
     await shot(page, "after-a-rest");
-    await page.keyboard.type(text.slice(12, 20), { delay: 30 });
+    // The clock goes on from there, and does not jump over the rest.
+    await page.keyboard.type(text.slice(12, 13));
+    await page.waitForTimeout(300);
+    expect(Number(before) - Number(await left.textContent())).toBeLessThanOrEqual(1);
+    await page.keyboard.type(text.slice(13, 20), { delay: 30 });
     await expect(right).toHaveCount(text.slice(0, 20).replaceAll(" ", "").length);
   },
 };

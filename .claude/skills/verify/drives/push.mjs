@@ -1,7 +1,7 @@
 /** Five ordinary runs, fast enough that a marker just above them ends a short text in seconds. */
 const run = { label: "words 10, english", wpm: 300, raw: 300, accuracy: 1, consistency: 0.9 };
 const history = Array.from({ length: 5 }, (_, i) => ({ ...run, when: i + 1, duration: 2000 }));
-const settings = { mode: "push", count: 10 };
+const settings = { mode: "words", count: 10 };
 
 export default {
   about: "fall behind the marker, get the same words again, beat it, then an easy run",
@@ -18,6 +18,7 @@ export default {
       await page.waitForTimeout(450);
       return text;
     };
+    await page.getByRole("button", { name: "push", exact: true }).click();
     await expect(about).toContainText("stay ahead of 302 wpm");
     await expect(marker).toBeInViewport();
 

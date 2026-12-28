@@ -13,7 +13,7 @@ function past(typist) {
   return model;
 }
 
-const settings = { mode: "adapt", words: "english 1k", count: 25 };
+const settings = { mode: "time", words: "english 1k", count: 25 };
 
 export default {
   about:
@@ -28,9 +28,10 @@ export default {
     };
     const weak = await open("/", { storage: { settings, model: past({ slow: { th: 1.8 } }) } });
     const app = weak.locator("#app");
+    await weak.getByRole("button", { name: "adapt", exact: true }).click();
     await expect(weak.locator(".app-target")).toHaveText(["th"]);
     const training = (await words(weak)).split(" ");
-    expect(training.filter((word) => word.includes("th")).length).toBeGreaterThanOrEqual(17);
+    expect(training.filter((word) => word.includes("th")).length).toBeGreaterThanOrEqual(18);
     await picture(weak, "weak");
 
     // Still slow at th, and only there.
@@ -58,6 +59,7 @@ export default {
     await picture(weak, "drill");
 
     const even = await open("/", { storage: { settings, model: past({}) } });
+    await even.getByRole("button", { name: "adapt", exact: true }).click();
     await expect(even.locator(".stage-line").first()).toBeVisible();
     await expect(even.locator(".app-target")).toHaveCount(0);
     await expect(even.locator(".app-purpose")).toContainText("nothing stands out");

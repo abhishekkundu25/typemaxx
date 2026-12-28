@@ -13,7 +13,7 @@ The surface is one web page. It is typed at, and everything else is behind Escap
 node .claude/skills/verify/scripts/verify.mjs <feature>...
 ```
 
-It runs the type checker, the linter, the feature's unit tests and its live drive at the same time, and prints one line for each with its time. Exit code 0 means all passed. One feature takes 1 to 8 seconds, all of them together about 9. Keep a drive under 20.
+It runs the type checker, the linter, the feature's unit tests and its live drive at the same time, and prints one line for each with its time. Exit code 0 means all passed. One feature takes 2 to 9 seconds, all of them together about 9. Keep a drive under 20.
 
 | Option | Does |
 |---|---|

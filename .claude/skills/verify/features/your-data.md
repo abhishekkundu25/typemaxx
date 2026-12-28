@@ -5,19 +5,19 @@ Everything typemaxx knows is in the visitor's browser. They can take it out as a
 ## Sub-features
 
 - `export data` downloads one JSON file with runs, weak spots, weekly notes, settings and the pasted text.
-- `import data` puts such a file in place of what is there. Any other file is refused, and nothing changes.
-- `erase everything` asks once more in its own row. Only a second Enter erases.
-- A line at the bottom of the page says what happened, for five seconds.
+- `import data` puts such a file in place of what is there. A file without the name and version of typemaxx in it is refused, and nothing changes.
+- `erase everything` asks once more in its own row. Only a second Enter or click erases, and a double click does not count as two.
+- After an import or an erase, a line at the bottom of the page says so for five seconds. After an export the download is the only sign.
 
 ## How to get to it (user POV)
 
-- Escape, type `export`, `import` or `erase`, Enter. For `erase`, Enter again.
-- By mouse: the last three rows of the right column in the menu.
-- `save a copy` on the statistics page downloads the same file.
+- On the words or the results, Escape, type `export`, `import` or `erase`, Enter. For `erase`, Enter again.
+- By mouse: `menu`, then the last three actions.
+- `save a copy` on the statistics page, once there is a run, downloads the same file.
 
 ## Driving it with verify.mjs
 
-`verify.mjs your-data`. It types one run in the nord theme, exports, reads the file, asks to erase and finds the run still there, confirms and finds nothing left, offers a file that is no export and finds nothing changed, imports the first file, reloads, and finds the run on the statistics page and the theme on the page. After each step it compares what is stored.
+`verify.mjs your-data`. It seeds a theme, a text and a weekly note, types one run, exports, reads the file, asks to erase and finds the run still there, confirms and finds nothing left, offers a file that is no export and finds nothing changed, imports the first file, reloads, and finds the run on the statistics page and the theme on the page. It compares all five things that are stored: in the file, after the erase, after the wrong file, after the import and after the reload.
 
 Proof: `.verify/your-data/asked-first.png`, `erased.png` and `back-again.png`.
 

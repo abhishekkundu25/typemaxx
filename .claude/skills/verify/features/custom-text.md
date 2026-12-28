@@ -7,12 +7,15 @@ A page to paste a text or code into. typemaxx types it back a passage at a time 
 - Counts words and passages while the text changes, and shows how the next passage reads.
 - Says what was left out: emoji, characters no keyboard has, invisible ones, all after 50,000 characters.
 - The same text keeps its place. An edited one starts at the beginning.
-- What was pasted and not used is still in the field after leaving the page, until it is used, cleared or erased or the tab closes. It is never stored.
-- Escape leaves the field for `type this`, and from there or from an empty field the page.
+- What was pasted and not used is still in the field after leaving the page, until it is used, cleared or erased, or the page is reloaded or closed. It is never stored.
+- Ctrl or Cmd+Enter uses the text from inside the field. Escape leaves the field for `type this`, or for `clear` when nothing in it can be typed, and from there or from an empty field the page.
+- Tab repeats a passage. `next passage` goes on without typing it.
+- Leaving without a stored text goes to words mode.
 - `clear` empties the field and undo brings the text back. `remove my text` then forgets the stored one.
 
 ## How to get to it (user POV)
 
+- `custom` in the top bar of a wide window, or `/?mode=custom`.
 - Escape, type `custom`, Enter. Without a text the page opens when the menu closes.
 - `your text` in the Escape menu (`paste` finds it), or `change text` above the words.
 
