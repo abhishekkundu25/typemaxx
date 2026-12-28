@@ -17,9 +17,9 @@ Escape opens it over the words and over the results, and closes it again. Every 
 
 ## Driving it with verify.mjs
 
-`verify.mjs menu`. It types three wishes, checks the line above the words, closes the menu, reloads and finds all three.
+`verify.mjs menu`. It types three wishes, checks the line above the words, closes the menu, reloads and finds all three. Then it opens the menu in the middle of a run, changes the theme, waits longer than a second, and goes on typing from the same letter and the same count.
 
-Proof: `.verify/menu/menu.png` and `after-reload.png`.
+Proof: `.verify/menu/menu.png`, `after-reload.png` and `after-a-rest.png`.
 
 ## Gotchas
 

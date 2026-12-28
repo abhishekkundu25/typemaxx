@@ -155,7 +155,7 @@ let browser;
 try {
   await step("doctor", () => doctor(url));
   if (results[0] && wanted.length > 0) {
-    browser = await chromium.launch();
+    browser = await chromium.launch({ args: ["--mute-audio"] });
     const units = [
       ...new Set((await Promise.all(wanted.map(load))).flatMap(({ units = [] }) => units)),
     ];

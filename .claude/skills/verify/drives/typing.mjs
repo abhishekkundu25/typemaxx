@@ -1,5 +1,6 @@
 export default {
-  about: "type a text with mistakes, read the results, look at the weak spots, go back",
+  about:
+    "type a text with mistakes, read the results, look at the weak spots, go back; a best throws sparks",
   units: ["src/core/session", "src/core/metrics", "src/ui/stage", "src/ui/results"],
   async drive({ open, words, shot, expect }) {
     const page = await open("/", { storage: { settings: { mode: "words", count: 10 } } });
@@ -28,5 +29,26 @@ export default {
     await page.keyboard.press("Escape");
     await expect(app).toHaveAttribute("data-screen", "test");
     expect(await words(page)).not.toBe(text);
+
+    // Three slow runs of the kind, then a best.
+    const slow = (when) => ({
+      when,
+      label: "words 10, english",
+      wpm: 20,
+      raw: 20,
+      accuracy: 1,
+      consistency: 0.8,
+      duration: 30_000,
+    });
+    const better = await open("/", {
+      storage: { settings: { mode: "words", count: 10 }, history: [1, 2, 3].map(slow) },
+    });
+    await expect(better.locator(".stage-line").first()).toBeVisible();
+    await better.keyboard.type(await words(better), { delay: 45 });
+    await expect(better.locator(".results-sparks")).toBeAttached();
+    await expect(better.locator(".results-standing")).toContainText("Your best yet");
+    await better.waitForTimeout(500);
+    await shot(better, "sparks");
+    await expect(better.locator(".results-sparks")).toHaveCount(0, { timeout: 8000 });
   },
 };
