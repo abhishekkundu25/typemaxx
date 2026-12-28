@@ -40,4 +40,6 @@ Before a release, raise `version` in `package.json`, record its sample with `nod
 
 ## Publish
 
-Every push to `main` runs lint, unit tests, the build and the browser tests, and only when all pass publishes `dist/` to GitHub Pages at https://typemaxx.com (`.github/workflows/pages.yml`). Pull requests get the same checks and publish nothing. The benchmark does not run there: run it before pushing.
+Every push to `main` runs lint, unit tests, the build and the browser tests, and only when all pass puts that build on Cloudflare Workers at https://typemaxx.com (`.github/workflows/ci.yml`, `wrangler.jsonc`). Pull requests get the same checks and publish nothing. The benchmark does not run there: run it before pushing.
+
+This workflow is the only way to production: Workers Builds, Cloudflare's own build from GitHub, stays disconnected, or every push goes live twice and once without the checks. The domain is attached in the Cloudflare dashboard, so `wrangler.jsonc` has no routes. The job needs two repository secrets for Actions, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The token may only edit the Worker `typemaxx`, so it cannot make a Worker or change a domain.
