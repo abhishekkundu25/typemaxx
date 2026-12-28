@@ -81,7 +81,7 @@ a.app-key {
 .app-foot .app-notice {
   margin-right: auto;
 }
-/* Beside three links there is no room for a sentence. */
+/* Beside the links there is no room for a sentence. */
 @media (max-width: 40rem) {
   .app-foot {
     flex-wrap: wrap;

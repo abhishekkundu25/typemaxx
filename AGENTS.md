@@ -41,4 +41,8 @@ Before a release, raise `version` in `package.json`, record its sample with `nod
 
 ## Publish
 
-Every push to `main` runs lint, unit tests, the build and the browser tests, and only when all pass publishes `dist/` to GitHub Pages at https://typemaxx.com (`.github/workflows/pages.yml`). Pull requests get the same checks and publish nothing. The benchmark does not run there: run it before pushing.
+Every pull request and every push to `main` runs lint, unit tests, the build and the browser tests, and publishes nothing (`.github/workflows/ci.yml`). The benchmark does not run there: run it before a release.
+
+A GitHub release publishes: `gh release create v0.10 --target main --title "v0.10: what is new"`. It makes the tag, runs the same checks on it, and only when all pass puts that build on Cloudflare Workers at https://typemaxx.com (`wrangler.jsonc`). A tag alone publishes nothing, nor does a draft or a pre-release. The tag must be the `version` of `package.json`, without a last `.0`, which is also what the page shows at the bottom.
+
+This workflow is the only way to production: Workers Builds, Cloudflare's own build from GitHub, stays disconnected, or every push to `main` goes live without a release and without the checks. The domain is attached in the Cloudflare dashboard, so `wrangler.jsonc` has no routes. The job needs two repository secrets for Actions, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The token may only edit the Worker `typemaxx`, so it cannot make a Worker or change a domain.
