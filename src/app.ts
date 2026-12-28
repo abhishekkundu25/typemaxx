@@ -1,3 +1,4 @@
+import { version } from "../package.json";
 import "./app.css";
 import { nextHidden, peeked } from "./core/ahead.ts";
 import { type CustomText, NO_CUSTOM, parseCustom, passage } from "./core/custom.ts";
@@ -62,6 +63,9 @@ const NOTICE_MS = 5000;
 const CREDITS = "https://github.com/abhishekkundu25/typemaxx#credits";
 /** A new issue, to write in. It needs a GitHub account. */
 const FEEDBACK = "https://github.com/abhishekkundu25/typemaxx/issues/new";
+const RELEASES = "https://github.com/abhishekkundu25/typemaxx/releases";
+/** 0.10.0 is v0.10, like its tag. The workflow holds the tag to it. */
+const VERSION = `v${version.replace(/\.0$/, "")}`;
 /** Below this the keys were mashed, and would teach the model nonsense. */
 const COUNTS_FROM = 0.5;
 const FROM_SETTINGS: Source = { kind: "settings" };
@@ -200,6 +204,17 @@ export function startApp(root: HTMLElement): void {
       // New tabs: the results on screen are not kept.
       h("a", { class: "app-key", href: FEEDBACK, target: "_blank", rel: "noopener" }, "feedback"),
       h("a", { class: "app-key", href: CREDITS, target: "_blank", rel: "noopener" }, "credits"),
+      h(
+        "a",
+        {
+          class: "app-key",
+          href: RELEASES,
+          target: "_blank",
+          rel: "noopener",
+          title: "what is new",
+        },
+        VERSION,
+      ),
     ),
   );
 

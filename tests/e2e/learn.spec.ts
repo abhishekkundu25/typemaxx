@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import pkg from "../../package.json" with { type: "json" };
 import { PAGES } from "../../src/learn/shell.ts";
 
 const about = (page: Page) => page.locator("#about");
@@ -16,6 +17,15 @@ test("typing comes first: the explanation is below the first screen", async ({ p
   await page.keyboard.type("a");
   await expect(app(page)).toHaveClass(/app--typing/);
   await expect(about(page)).toHaveCSS("opacity", "0");
+});
+
+test("the bottom line says which version this is, and leads to what is new", async ({ page }) => {
+  await home(page);
+  const link = page.locator(".app-foot").getByRole("link", { name: /^v\d/ });
+  // As the tags are written: v0.9, v0.8.1.
+  await expect(link).toHaveText(/^v\d+\.\d+(\.[1-9]\d*)?$/);
+  expect([pkg.version, pkg.version.replace(/\.0$/, "")]).toContain((await link.textContent())?.slice(1));
+  await expect(link).toHaveAttribute("href", /\/typemaxx\/releases$/);
 });
 
 test("whoever read on and types has the words back in view, with nothing lost", async ({

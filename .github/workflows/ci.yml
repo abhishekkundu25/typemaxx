@@ -4,15 +4,18 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Not for a pre-release, until it is made a full one.
+  release:
+    types: [released]
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# One run at a time on main, so that an older commit never goes live after a newer one.
+# Releases go live one after another.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  group: ${{ github.event_name == 'release' && 'production' || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -23,13 +26,23 @@ jobs:
         with:
           node-version: 26
           cache: npm
+      # The page shows the version of package.json, 0.10.0 as v0.10.
+      - if: github.event_name == 'release'
+        run: |
+          version=$(node -p 'require("./package.json").version.replace(/\.0$/, "")')
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::The release is called $TAG, but package.json says v$version."
+            exit 1
+          fi
+        env:
+          TAG: ${{ github.event.release.tag_name }}
       - run: npm ci
       - run: npm run lint
       - run: npm test
       - run: npm run build
       # Reads wrangler.jsonc and dist, needs no login and sends nothing.
       - run: npx wrangler deploy --dry-run
-      - if: github.ref == 'refs/heads/main'
+      - if: github.event_name == 'release'
         uses: actions/upload-artifact@v7
         with:
           name: site
@@ -58,7 +71,7 @@ jobs:
   # Puts the very files that were checked on Cloudflare. The only way to production.
   deploy:
     needs: [check, browser]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.event_name == 'release'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
