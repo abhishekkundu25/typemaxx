@@ -146,6 +146,8 @@ export function startApp(root: HTMLElement): void {
   let steps = 0;
   /** Set while the menu is open and a change has made the text out of date. */
   let stale = false;
+  /** Set while the words of the next text are on their way. The run before it must not go on. */
+  let loading = false;
 
   // ── The page ───────────────────────────────────────────────────────────────
 
@@ -301,7 +303,7 @@ export function startApp(root: HTMLElement): void {
       stage.setPaused(true);
     },
     onClose() {
-      stage.setPaused(screen !== "test");
+      hold();
       if (stale) begin(FROM_SETTINGS);
       else if (screen === "test") stage.focus();
     },
@@ -309,12 +311,17 @@ export function startApp(root: HTMLElement): void {
 
   // ── Screens ────────────────────────────────────────────────────────────────
 
+  /** The stage takes keys when it is in view, uncovered and has the words that were asked for. */
+  function hold(): void {
+    stage.setPaused(screen !== "test" || menu.isOpen || loading);
+  }
+
   function show(next: Screen, el: HTMLElement): void {
     steps++;
     screen = next;
     root.dataset.screen = next;
     root.classList.remove("app--typing", "app--about");
-    stage.setPaused(next !== "test" || menu.isOpen);
+    hold();
     if (view.firstChild !== el) view.replaceChildren(el);
     scrollTo(0, 0);
   }
@@ -378,6 +385,8 @@ export function startApp(root: HTMLElement): void {
     }
     const library = libraryFor(from.kind === "drill" ? "drill" : s.mode, s.words);
     if (!(library instanceof Promise)) return put(library, s, from);
+    loading = true;
+    hold();
     try {
       const loaded = await library;
       if (mine === request) put(loaded, s, from);
@@ -427,6 +436,8 @@ export function startApp(root: HTMLElement): void {
     const letters = rank(model.get(), { length: 1 });
     keyboard.setHeat(new Map(letters.map((spot) => [spot.gram, spot.heat])));
     stage.load(text);
+    loading = false;
+    hold();
     if (!menu.isOpen && screen === "test") stage.focus();
   }
 

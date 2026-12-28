@@ -391,6 +391,18 @@ test("a pause ignores keys, stops the clock, and the run goes on where it was", 
   expect(result?.samples).toHaveLength(4);
 });
 
+test("after a pause the numbers move on at the full second", async ({ page }) => {
+  await openStill(page, "text=clock&seconds=4");
+  const left = page.locator(".stage-count > :nth-child(2)");
+  await page.keyboard.type("s");
+  await page.clock.runFor(990);
+  await pause(page);
+  await pause(page, false);
+  await page.keyboard.type("t");
+  await page.clock.runFor(20);
+  await expect(left).toHaveText("3");
+});
+
 test("after a pause Backspace goes on with the run too", async ({ page }) => {
   await openStill(page, "text=clock&seconds=4");
   await page.keyboard.type("stx");

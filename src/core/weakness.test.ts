@@ -81,6 +81,7 @@ describe("learning from a run", () => {
     expect(grams.th?.pace).toBe(100);
     expect(grams.ha).toMatchObject({ seen: 1, missRate: 0, pace: 0 });
     expect(grams.tha?.pace).toBe(0);
+    expect(grams.hat?.pace).toBe(0);
     expect(grams.at?.pace).toBe(100);
   });
 

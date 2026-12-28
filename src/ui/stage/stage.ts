@@ -165,10 +165,11 @@ export function createStage({ settings, onStart, onFinish, onKey }: StageOptions
 
   /** The first key of a run, or the first after a pause. */
   const start = (at: number) => {
-    startedAt = at - session.elapsed(at);
+    const elapsed = session.elapsed(at);
+    startedAt = at - elapsed;
     showPhase();
     sheet.start();
-    ticking = window.setTimeout(tick, TICK);
+    ticking = window.setTimeout(tick, TICK - (elapsed % TICK));
     if (text.limit.kind === "clock") {
       deadline = window.setTimeout(tick, startedAt + text.limit.ms - performance.now());
     }

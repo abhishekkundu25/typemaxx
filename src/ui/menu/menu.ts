@@ -42,6 +42,7 @@ export interface Menu {
 export interface MenuOptions {
   readonly settings: Store<Settings>;
   readonly actions: readonly Action[];
+  /** Just before it opens. */
   readonly onOpen: () => void;
   readonly onClose: () => void;
 }
@@ -549,6 +550,8 @@ export function createMenu({ settings, actions, onOpen, onClose }: MenuOptions):
 
   function open(at: SettingKey = "theme"): void {
     if (dialog.open) return;
+    // First, so that the page has settled what was going on before it loses the focus.
+    onOpen();
     returnTo = document.activeElement;
     clearFilter();
     confirming = false;
@@ -565,7 +568,6 @@ export function createMenu({ settings, actions, onOpen, onClose }: MenuOptions):
     window.addEventListener("keypress", stopKey, true);
     render();
     follow();
-    onOpen();
   }
 
   function close(): void {

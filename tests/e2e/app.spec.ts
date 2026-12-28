@@ -431,9 +431,9 @@ test("the menu pauses a run, and a theme chosen in it changes nothing about that
   await page.locator(".app-menu").click();
   await page.clock.runFor(60_000);
   await page.keyboard.press("Escape");
-  await page.keyboard.type(text.slice(12, 13).trim() || text.slice(12, 14));
+  await page.keyboard.type(text.slice(12, 14));
   await expect(screen(page)).toHaveClass(/app--typing/);
-  expect(await right.count()).toBeGreaterThanOrEqual(typed);
+  await expect(right).toHaveCount(text.slice(0, 14).replaceAll(" ", "").length);
   await page.clock.runFor(9900);
   await expect(screen(page)).toHaveAttribute("data-screen", "test");
   await page.clock.runFor(200);
@@ -448,6 +448,96 @@ test("other words chosen in the menu begin a new run", async ({ page }) => {
   await expect(page.locator("dialog.menu")).toBeHidden();
   await expect(page.locator(".stage-ok, .stage-bad")).toHaveCount(0);
   await expect(page.locator('.stage[data-phase="ready"]')).toBeVisible();
+});
+
+test("time in the menu is not in the result", async ({ page }) => {
+  await page.clock.install({ time: 0 });
+  await open(page, { mode: "words", count: 10 });
+  await page.clock.pauseAt(60_000);
+  const text = await words(page);
+  await page.keyboard.type(text.slice(0, 12));
+  await page.clock.runFor(4000);
+  await page.keyboard.press("Escape");
+  await page.clock.runFor(60_000);
+  await page.keyboard.press("Escape");
+  await page.clock.runFor(60_000);
+  await page.keyboard.type(text.slice(12, 20));
+  await page.clock.runFor(4000);
+  await page.keyboard.type(text.slice(20));
+  await expect(screen(page)).toHaveAttribute("data-screen", "results");
+  const [saved] = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("fettle:history") ?? "[]"),
+  );
+  expect(saved.duration).toBe(8000);
+});
+
+test("push without a marker is paused like any other run", async ({ page }) => {
+  await open(page, { mode: "push", count: 10 });
+  await expect(page.locator(".stage-marker")).toHaveCount(0);
+  await page.keyboard.type((await words(page)).slice(0, 4));
+  const right = await page.locator(".stage-ok").count();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog.menu")).toBeHidden();
+  await expect(page.locator(".stage-ok")).toHaveCount(right);
+});
+
+test("a run cannot end as the kind chosen while its words are still loading", async ({ page }) => {
+  let deliver = () => {};
+  const held = new Promise<void>((done) => {
+    deliver = done;
+  });
+  await page.route(/english-5k/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await open(page, { mode: "words", count: 10 });
+  const text = await words(page);
+  await page.keyboard.type(text.slice(0, -1));
+  await wish(page, "5k");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog.menu")).toBeHidden();
+  await page.keyboard.type(text.slice(-1));
+  await page.waitForTimeout(100);
+  await expect(screen(page)).toHaveAttribute("data-screen", "test");
+  deliver();
+  await expect(page.locator("#stage-text")).not.toHaveText(text);
+  await expect(page.locator(".stage-ok, .stage-bad")).toHaveCount(0);
+  await page.keyboard.type((await words(page)).charAt(0));
+  await expect(page.locator(".stage-ok")).toHaveCount(1);
+});
+
+test("an accent still waiting for its letter does not get typed by the menu", async ({ page }) => {
+  await open(page);
+  await page.keyboard.type((await words(page)).slice(0, 3));
+  const right = await page.locator(".stage-ok").count();
+  const keys = await page.context().newCDPSession(page);
+  await keys.send("Input.imeSetComposition", { text: "´", selectionStart: 1, selectionEnd: 1 });
+  await page.mouse.move(300, 300);
+  await page.mouse.move(310, 310);
+  await page.locator(".app-menu").click();
+  await expect(page.locator("dialog.menu")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog.menu")).toBeHidden();
+  await expect(page.locator(".stage-bad, .stage-extra")).toHaveCount(0);
+  await expect(page.locator(".stage-ok")).toHaveCount(right);
+});
+
+test("a run whose time is up as the menu opens leaves its results with the focus", async ({
+  page,
+}) => {
+  await open(page, { mode: "time", seconds: 15 });
+  await page.keyboard.type((await words(page)).slice(0, 5));
+  await page.evaluate(() => {
+    const now = performance.now.bind(performance);
+    performance.now = () => now() + 20_000;
+  });
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog.menu")).toBeVisible();
+  await expect(screen(page)).toHaveAttribute("data-screen", "results");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog.menu")).toBeHidden();
+  await expect(page.locator(".results")).toBeFocused();
 });
 
 for (const mode of ["push", "ahead"]) {
