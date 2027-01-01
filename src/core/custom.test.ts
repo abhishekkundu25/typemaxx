@@ -97,6 +97,7 @@ describe("cleaning", () => {
       "hi there",
       { emoji: 5 },
     ],
+    ["a symbol between two long dashes", "a\u2014\u2192\u2014b", "a - - b", { rare: 1 }],
     ["an emoji in a word", "nice\u{1F44D}.", "nice.", { emoji: 1 }],
     ["symbols without a key", "a \u2192 b \u2502 \u2605", "a b", { rare: 3 }],
     ["characters of two units", "\u{10330}x \u{20000}", "x", { rare: 2 }],

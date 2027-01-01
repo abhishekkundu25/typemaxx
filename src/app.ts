@@ -104,23 +104,6 @@ function labelOf(source: Source, s: Settings, text: TestText): string {
 }
 
 export function startApp(root: HTMLElement): void {
-  // The site was called fettle. What earlier visits stored is under that name, so it stays.
-  const settings = createSavedStore("fettle:settings", parseSettings, mergeSettings);
-  const asked = settingsFromLink(location.search);
-  if (Object.keys(asked).length > 0) {
-    settings.set({ ...settings.get(), ...asked });
-    // Asked once: a reload later must not undo what was chosen since.
-    window.history.replaceState(null, "", location.pathname + location.hash);
-  }
-  const model = createSavedStore("fettle:model", parseModel, mergeModel, () => warn("the latest"));
-  const history = createSavedStore("fettle:history", parseHistory, mergeHistory, () =>
-    warn("the latest"),
-  );
-  const custom = createSavedStore("fettle:custom", parseCustom, undefined, (next, stored) =>
-    warn(parseCustom(stored).text === next.text ? "your place in your text" : "your text"),
-  );
-  const weeks = createSavedStore("fettle:weeks", parseWeeks, mergeWeeks, () => warn("the latest"));
-
   /** What to say of a change that found no room, until it is said. */
   let waiting: string | undefined;
   /** The last of these that was said. */
@@ -136,6 +119,27 @@ export function startApp(root: HTMLElement): void {
       if (warning !== undefined) say(warning);
     });
   }
+
+  // The site was called fettle. What earlier visits stored is under that name, so it stays.
+  const settings = createSavedStore("fettle:settings", parseSettings, mergeSettings, () =>
+    warn("this change"),
+  );
+  const asked = settingsFromLink(location.search);
+  if (Object.keys(asked).length > 0) {
+    settings.set({ ...settings.get(), ...asked });
+    // Asked once: a reload later must not undo what was chosen since.
+    window.history.replaceState(null, "", location.pathname + location.hash);
+  }
+  const model = createSavedStore("fettle:model", parseModel, mergeModel, () => warn("the latest"));
+  const history = createSavedStore("fettle:history", parseHistory, mergeHistory, () =>
+    warn("the latest"),
+  );
+  const custom = createSavedStore("fettle:custom", parseCustom, undefined, (next, stored) => {
+    // Without a text there is nothing to lose.
+    if (next.text === "") return;
+    warn(parseCustom(stored).text === next.text ? "your place in your text" : "your text");
+  });
+  const weeks = createSavedStore("fettle:weeks", parseWeeks, mergeWeeks, () => warn("the latest"));
 
   let screen: Screen = "test";
   let source: Source = FROM_SETTINGS;
@@ -742,6 +746,8 @@ export function startApp(root: HTMLElement): void {
     settings.set(DEFAULTS);
     firstRound();
     begin(FROM_SETTINGS);
+    // An empty list may find no room either, and is not missed.
+    waiting = undefined;
     say("Everything is erased. This is a fresh start.");
   }
 

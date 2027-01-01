@@ -103,7 +103,8 @@ describe("a file that would lose something is refused as a whole", () => {
     ["more runs than are kept", { history: Array.from({ length: 10_001 }, () => run(1)) }],
     ["a text that is none", { custom: null }],
     ["a text that is a number", { custom: { text: 5, at: 0 } }],
-    ["a text with a place outside it", { custom: { text: "One two.", at: 7 } }],
+    ["a text that would lose a letter", { custom: { text: "One \u2192 two.", at: 0 } }],
+    ["a text that says more than can be read", { custom: { text: "One two.", at: 0, by: "me" } }],
     ["weeks that are none", { weeks: null }],
     ["weeks that are no list", { weeks: {} }],
     ["a week that is broken", { weeks: [{ when: 5, over: { th: 142 } }, { when: 6 }] }],
@@ -112,6 +113,20 @@ describe("a file that would lose something is refused as a whole", () => {
   ])("%s", (_what, change) => {
     expect(importProfile(JSON.stringify({ ...whole, ...change }))).toBeUndefined();
   });
+
+  test.each([
+    [1, 1],
+    [5, 0],
+  ])(
+    "but a text with two spaces in a row, as exported up to 0.10.2, is fine at word %i",
+    (at, now) => {
+      const custom = { text: "alpha -  - beta", at };
+      expect(importProfile(JSON.stringify({ ...whole, custom }))?.custom).toEqual({
+        text: "alpha - - beta",
+        at: now,
+      });
+    },
+  );
 
   test("but options it does not know fall back", () => {
     const settings = { ...DEFAULTS, theme: "gone", count: 10, rhythm: "slow" };

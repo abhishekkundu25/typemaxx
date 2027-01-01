@@ -6,14 +6,18 @@ const screen = (page: Page) => page.locator("#app");
 const words = async (page: Page) => (await page.locator("#stage-text").textContent()) ?? "";
 const about = (page: Page) => page.locator(".app-about");
 
-async function open(page: Page, settings: object = { mode: "words", count: 10 }) {
+async function open(
+  page: Page,
+  settings: object = { mode: "words", count: 10 },
+  shows = ".stage-line",
+) {
   await page.addInitScript((s) => {
     if (localStorage.getItem("fettle:settings") === null) {
       localStorage.setItem("fettle:settings", JSON.stringify(s));
     }
   }, settings);
   await page.goto("/");
-  await expect(page.locator(".stage-line").first()).toBeVisible();
+  await expect(page.locator(shows).first()).toBeVisible();
 }
 
 /** Types the text on screen. `slow` pairs take longer, the way a real weakness does. */
@@ -722,6 +726,19 @@ const fillStorage = (page: Page) =>
     }
   });
 
+/** Every message from now on, also one that is covered by the next. */
+async function listen(page: Page) {
+  await page.evaluate(() => {
+    const line = document.querySelector(".app-notice");
+    const said: (string | null)[] = [];
+    Object.assign(window, { said });
+    if (line) {
+      new MutationObserver(() => said.push(line.textContent)).observe(line, { childList: true });
+    }
+  });
+  return () => page.evaluate(() => (window as unknown as { said: string[] }).said);
+}
+
 const NOT_ALL_SAVED =
   "Imported, but this browser has no room left to save all of it. Keep the file.";
 
@@ -790,6 +807,35 @@ test("a pasted text that finds no room is not lost in silence", async ({ page })
   );
 });
 
+test("a setting that finds no room is not lost in silence", async ({ page }) => {
+  await open(page);
+  await fillStorage(page);
+  await page.getByRole("button", { name: "quote", exact: true }).click();
+  await expect(notice(page)).toHaveText(
+    "This browser has no room left, so this change is not saved. Export your data from the menu.",
+  );
+});
+
+test("without room, nothing is missed of what was taken away", async ({ page }) => {
+  // All settings are stored already, so another mode takes no more room.
+  const { settings } = JSON.parse(await sample("v0.10.2"));
+  await open(page, { ...settings, mode: "custom", vim: false }, ".custom-buttons");
+  await fillStorage(page);
+  const field = page.getByRole("textbox", { name: "Your text" });
+  await field.fill(OWN.text);
+  await page.keyboard.press("ControlOrMeta+Enter");
+  await expect(notice(page)).toContainText("your text is not saved");
+  const said = await listen(page);
+  await page.getByRole("button", { name: "change text" }).click();
+  await field.fill("");
+  await page.getByRole("button", { name: /remove my text/ }).click();
+  await expect(about(page)).not.toContainText("passage");
+  await wish(page, "erase");
+  await page.keyboard.press("Enter");
+  await expect(notice(page)).toHaveText("Everything is erased. This is a fresh start.");
+  expect((await said()).filter((words) => words.includes("no room"))).toEqual([]);
+});
+
 test("a place in a text that finds no room does not pass for the text", async ({ page }) => {
   await store(page, "custom", { ...OWN, at: 8 });
   await open(page, { mode: "custom", count: 10 });
@@ -803,13 +849,14 @@ test("a place in a text that finds no room does not pass for the text", async ({
   );
 });
 
-for (const part of ["custom", "weeks"]) {
+for (const part of ["settings", "custom", "weeks"]) {
   test(`an import that finds no room for its ${part} does not say that all is well`, async ({
     page,
   }) => {
     const file = JSON.parse(await sample("v0.10.2"));
+    file.settings = { ...file.settings, mode: "words", vim: false };
     // The rest is there already, so it takes no more room than it has.
-    for (const key of ["model", "history", "custom", "weeks"]) {
+    for (const key of ["settings", "model", "history", "custom", "weeks"]) {
       if (key !== part) await store(page, key, file[key]);
     }
     await open(page);
@@ -823,20 +870,12 @@ test("a list that will not load does not cover the warning about an import", asy
   await page.route(/english-5k/, (route) => route.abort());
   await open(page);
   await fillStorage(page);
-  await page.evaluate(() => {
-    const line = document.querySelector(".app-notice");
-    const said: (string | null)[] = [];
-    Object.assign(window, { said });
-    if (line) {
-      new MutationObserver(() => said.push(line.textContent)).observe(line, { childList: true });
-    }
-  });
+  const said = await listen(page);
   const file = JSON.parse(await sample("v0.10.2"));
   await importFile(page, { ...file, settings: { mode: "words", words: "english 5k" } });
   // The line above the words names the list once it is given up.
   await expect(about(page)).toContainText("english 5k");
-  const said = await page.evaluate(() => (window as unknown as { said: string[] }).said);
-  expect(said.filter((words) => words !== "")).toEqual([NOT_ALL_SAVED]);
+  expect((await said()).filter((words) => words !== "")).toEqual([NOT_ALL_SAVED]);
 });
 
 test("blocked storage and a list that will not load do not stop the typing", async ({ page }) => {

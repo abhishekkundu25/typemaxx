@@ -99,6 +99,15 @@ const same = (a: unknown, b: unknown): boolean => {
 };
 
 /**
+ * A text in a file as it is read today. Up to version 0.10.2 it could have two spaces in a row, and
+ * without them the place may be past the end. Then it starts over, and nothing is lost.
+ */
+const asRead = (stored: unknown, { at }: CustomText) =>
+  isRecord(stored) && typeof stored.text === "string"
+    ? { ...stored, text: stored.text.replace(/ +/g, " "), at }
+    : stored;
+
+/**
  * Undefined when the text is not an export of ours, or not one that can be read to the last entry:
  * an import replaces what the typist has, so nothing may be dropped on the way. Only settings that
  * are unknown fall back. Files from when the site was fettle are ours.
@@ -114,13 +123,15 @@ export function importProfile(text: string): Imported | undefined {
   const { app, version, settings, ...parts } = raw;
   if (version !== 1 || (app !== "typemaxx" && app !== "fettle")) return undefined;
   if (!isRecord(settings) || Array.isArray(settings)) return undefined;
+  const custom = "custom" in parts && parseCustom(parts.custom);
   const read = {
     model: parseModel(parts.model),
     history: parseHistory(parts.history),
     // Absent from files made before version 0.3.
-    ...("custom" in parts && { custom: parseCustom(parts.custom) }),
+    ...(custom && { custom }),
     // Absent from files made before version 0.7.
     ...("weeks" in parts && { weeks: parseWeeks(parts.weeks) }),
   };
-  return same(read, parts) ? { settings: parseSettings(settings), ...read } : undefined;
+  const held = custom ? { ...parts, custom: asRead(parts.custom, custom) } : parts;
+  return same(read, held) ? { settings: parseSettings(settings), ...read } : undefined;
 }
