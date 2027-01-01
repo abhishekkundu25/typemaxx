@@ -51,8 +51,9 @@ export function createVeil({ session, hidden, letter }: VeilOptions): Veil {
     follow() {
       clearTimeout(waiting);
       const last = session.strokes.at(-1);
-      if (last?.kind === "char" && last.typed !== last.expected) lost = session.cursor.word;
-      else if (session.cursor.word !== lost) lost = -1;
+      if (last?.kind === "char" && last.typed !== last.expected) lost = last.word;
+      // A space too early is a miss as well, and has left the word.
+      if (session.cursor.word !== lost) lost = -1;
       mark();
       if (session.phase !== "running") return;
       waiting = window.setTimeout(() => {
