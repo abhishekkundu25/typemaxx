@@ -34,6 +34,11 @@ export interface Session {
   elapsed(at: number): Ms;
 }
 
+/** How many words have had a key. The cursor may be before the last of them, or one after it. */
+export function wordsReached(strokes: readonly Stroke[]): number {
+  return strokes.reduce((most, { word }) => Math.max(most, word + 1), 0);
+}
+
 const MAX_EXTRAS = 8;
 const NONE: Change = { kind: "none" };
 

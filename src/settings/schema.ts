@@ -56,6 +56,8 @@ export const SCHEMA = {
   ),
   punctuation: toggle("punctuation", false),
   numbers: toggle("numbers", false),
+  // `hidden` is for ahead mode, which always hides some. This one is for the modes that can.
+  hide: choice("hidden letters", ["off", "auto", 1, 2, 3, 4, 5, 6, 7, 8], "off"),
   theme: choice("theme", THEME_IDS, "quench"),
   font: choice(
     "font",

@@ -1,0 +1,140 @@
+{
+ "options": {
+  "mode": [
+   "time",
+   "words",
+   "quote",
+   "adapt",
+   "push",
+   "ahead",
+   "custom"
+  ],
+  "seconds": [
+   15,
+   30,
+   60,
+   120
+  ],
+  "count": [
+   10,
+   25,
+   50,
+   100
+  ],
+  "quoteLength": [
+   "short",
+   "medium",
+   "long"
+  ],
+  "hidden": [
+   "auto",
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "words": [
+   "english",
+   "english 1k",
+   "english 5k",
+   "english 10k",
+   "javascript",
+   "python",
+   "rust"
+  ],
+  "punctuation": [
+   true,
+   false
+  ],
+  "numbers": [
+   true,
+   false
+  ],
+  "hide": [
+   "off",
+   "auto",
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "theme": [
+   "quench",
+   "blueprint",
+   "oxblood",
+   "moss",
+   "sodium",
+   "ultramarine",
+   "graphite",
+   "newsprint",
+   "porcelain",
+   "seaglass",
+   "nord",
+   "dracula",
+   "gruvbox",
+   "catppuccin",
+   "rose pine",
+   "tokyo night",
+   "solarized light",
+   "github light"
+  ],
+  "font": [
+   "spline sans mono",
+   "jetbrains mono",
+   "ibm plex mono",
+   "commit mono",
+   "spline sans"
+  ],
+  "size": [
+   "small",
+   "medium",
+   "large",
+   "huge"
+  ],
+  "caret": [
+   "line",
+   "block",
+   "underline",
+   "off"
+  ],
+  "glide": [
+   true,
+   false
+  ],
+  "live": [
+   true,
+   false
+  ],
+  "keyboard": [
+   true,
+   false
+  ],
+  "sound": [
+   "off",
+   "creamy",
+   "thock",
+   "click",
+   "tick"
+  ],
+  "vim": [
+   true,
+   false
+  ]
+ },
+ "storage": {
+  "fettle:settings": "{\"mode\":\"custom\",\"seconds\":120,\"count\":100,\"quoteLength\":\"long\",\"hidden\":8,\"words\":\"rust\",\"punctuation\":true,\"numbers\":true,\"hide\":8,\"theme\":\"github light\",\"font\":\"spline sans\",\"size\":\"huge\",\"caret\":\"off\",\"glide\":false,\"live\":false,\"keyboard\":true,\"sound\":\"tick\",\"vim\":true}",
+  "fettle:model": "{\"version\":1,\"grams\":{\"1\":{\"seen\":1,\"missRate\":0,\"pace\":0},\"2\":{\"seen\":1,\"missRate\":0,\"pace\":0},\"3\":{\"seen\":1,\"missRate\":0,\"pace\":16.8},\"5\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"6\":{\"seen\":2,\"missRate\":0,\"pace\":16.5},\"13\":{\"seen\":1,\"missRate\":0,\"pace\":16.8},\"25\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"66\":{\"seen\":1,\"missRate\":0,\"pace\":16.5},\"s\":{\"seen\":6,\"missRate\":0,\"pace\":16.6,\"startPace\":16.6},\"e\":{\"seen\":18,\"missRate\":0,\"pace\":16.5,\"startPace\":16.5},\"se\":{\"seen\":3,\"missRate\":0,\"pace\":16,\"startPace\":16},\"c\":{\"seen\":2,\"missRate\":0,\"pace\":16},\"ec\":{\"seen\":1,\"missRate\":0,\"pace\":16},\"sec\":{\"seen\":1,\"missRate\":0,\"pace\":31.7},\"o\":{\"seen\":10,\"missRate\":0,\"pace\":16.6,\"startPace\":16.6},\"co\":{\"seen\":1,\"missRate\":0,\"pace\":16.5},\"eco\":{\"seen\":1,\"missRate\":0,\"pace\":32.5},\"n\":{\"seen\":6,\"missRate\":0,\"pace\":16.6,\"startPace\":16.6},\"on\":{\"seen\":1,\"missRate\":0,\"pace\":16.5},\"con\":{\"seen\":1,\"missRate\":0,\"pace\":33},\"d\":{\"seen\":6,\"missRate\":0,\"pace\":16.5,\"startPace\":16.5},\"nd\":{\"seen\":1,\"missRate\":0,\"pace\":16.4},\"ond\":{\"seen\":1,\"missRate\":0,\"pace\":32.9},\"h\":{\"seen\":4,\"missRate\":0,\"pace\":16.3,\"startPace\":16.3},\"a\":{\"seen\":8,\"missRate\":0,\"pace\":16.4,\"startPace\":16.4},\"ha\":{\"seen\":1,\"missRate\":0,\"pace\":16.4},\"i\":{\"seen\":6,\"missRate\":0,\"pace\":16.6,\"startPace\":16.6},\"ai\":{\"seen\":2,\"missRate\":0,\"pace\":16.3},\"hai\":{\"seen\":1,\"missRate\":0,\"pace\":32.9},\"r\":{\"seen\":9,\"missRate\":0,\"pace\":16.5,\"startPace\":16.5},\"ir\":{\"seen\":2,\"missRate\":0,\"pace\":16.2},\"air\":{\"seen\":2,\"missRate\":0,\"pace\":32.5},\"l\":{\"seen\":7,\"missRate\":0,\"pace\":16.5,\"startPace\":16.5},\"le\":{\"seen\":4,\"missRate\":0,\"pace\":16.1,\"startPace\":16.1},\"ea\":{\"seen\":2,\"missRate\":0,\"pace\":16.1},\"lea\":{\"seen\":2,\"missRate\":0,\"pace\":31.8},\"v\":{\"seen\":2,\"missRate\":0,\"pace\":16.6},\"av\":{\"seen\":1,\"missRate\":0,\"pace\":16.2},\"eav\":{\"seen\":1,\"missRate\":0,\"pace\":32.3},\"ve\":{\"seen\":2,\"missRate\":0,\"pace\":17.2},\"ave\":{\"seen\":1,\"missRate\":0,\"pace\":33.9},\"b\":{\"seen\":3,\"missRate\":0,\"pace\":16.8,\"startPace\":16.8},\"bo\":{\"seen\":1,\"missRate\":0,\"pace\":17.3},\"or\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"bor\":{\"seen\":1,\"missRate\":0,\"pace\":33.9},\"rn\":{\"seen\":1,\"missRate\":0,\"pace\":17.2},\"orn\":{\"seen\":1,\"missRate\":0,\"pace\":33.8},\"p\":{\"seen\":5,\"missRate\":0,\"pace\":16.1,\"startPace\":16.1},\"pr\":{\"seen\":1,\"missRate\":0,\"pace\":15.7},\"ro\":{\"seen\":1,\"missRate\":0,\"pace\":16.2},\"pro\":{\"seen\":1,\"missRate\":0,\"pace\":31.9},\"ob\":{\"seen\":1,\"missRate\":0,\"pace\":16.8},\"rob\":{\"seen\":1,\"missRate\":0,\"pace\":33},\"bl\":{\"seen\":1,\"missRate\":0,\"pace\":16.2},\"obl\":{\"seen\":1,\"missRate\":0,\"pace\":33},\"ble\":{\"seen\":1,\"missRate\":0,\"pace\":32.7},\"m\":{\"seen\":3,\"missRate\":0,\"pace\":16.1,\"startPace\":16.1},\"em\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"lem\":{\"seen\":1,\"missRate\":0,\"pace\":33.1},\",\":{\"seen\":2,\"missRate\":0,\"pace\":15.8},\"m,\":{\"seen\":1,\"missRate\":0,\"pace\":15.1},\"em,\":{\"seen\":1,\"missRate\":0,\"pace\":31.7},\"ma\":{\"seen\":1,\"missRate\":0,\"pace\":16.5},\"k\":{\"seen\":1,\"missRate\":0,\"pace\":16.7},\"ak\":{\"seen\":1,\"missRate\":0,\"pace\":16.7},\"mak\":{\"seen\":1,\"missRate\":0,\"pace\":33.2},\"ke\":{\"seen\":1,\"missRate\":0,\"pace\":16.7},\"ake\":{\"seen\":1,\"missRate\":0,\"pace\":33.4},\"de\":{\"seen\":1,\"missRate\":0,\"pace\":15.9},\"ev\":{\"seen\":1,\"missRate\":0,\"pace\":17},\"dev\":{\"seen\":1,\"missRate\":0,\"pace\":32.9},\"eve\":{\"seen\":1,\"missRate\":0,\"pace\":33.7},\"el\":{\"seen\":1,\"missRate\":0,\"pace\":18.3},\"vel\":{\"seen\":1,\"missRate\":0,\"pace\":35},\"lo\":{\"seen\":2,\"missRate\":0,\"pace\":16.8},\"elo\":{\"seen\":1,\"missRate\":0,\"pace\":35.3},\"op\":{\"seen\":2,\"missRate\":0,\"pace\":16.4},\"lop\":{\"seen\":1,\"missRate\":0,\"pace\":33.7},\"pm\":{\"seen\":1,\"missRate\":0,\"pace\":15.7},\"opm\":{\"seen\":1,\"missRate\":0,\"pace\":32.4},\"me\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"pme\":{\"seen\":1,\"missRate\":0,\"pace\":32.3},\"en\":{\"seen\":3,\"missRate\":0,\"pace\":16.6,\"startPace\":16.6},\"men\":{\"seen\":1,\"missRate\":0,\"pace\":33.2},\"t\":{\"seen\":6,\"missRate\":0,\"pace\":16.6,\"startPace\":16.6},\"nt\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"ent\":{\"seen\":1,\"missRate\":0,\"pace\":33.2},\".\":{\"seen\":3,\"missRate\":0,\"pace\":16.6,\"startPace\":16.6},\"t.\":{\"seen\":1,\"missRate\":0,\"pace\":16.7},\"nt.\":{\"seen\":1,\"missRate\":0,\"pace\":33.3},\"hi\":{\"seen\":1,\"missRate\":0,\"pace\":16.8},\"is\":{\"seen\":1,\"missRate\":0,\"pace\":16.8},\"his\":{\"seen\":1,\"missRate\":0,\"pace\":33.6},\"f\":{\"seen\":2,\"missRate\":0,\"pace\":16.9},\"af\":{\"seen\":1,\"missRate\":0,\"pace\":17.5},\"ft\":{\"seen\":2,\"missRate\":0,\"pace\":18.9},\"aft\":{\"seen\":1,\"missRate\":0,\"pace\":38.9},\"te\":{\"seen\":1,\"missRate\":0,\"pace\":21.2},\"fte\":{\"seen\":1,\"missRate\":0,\"pace\":42.6},\"er\":{\"seen\":2,\"missRate\":0,\"pace\":16.6},\"ter\":{\"seen\":1,\"missRate\":0,\"pace\":37.8},\";\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"5;\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"25;\":{\"seen\":1,\"missRate\":0,\"pace\":33.2},\"ef\":{\"seen\":1,\"missRate\":0,\"pace\":16.4},\"lef\":{\"seen\":1,\"missRate\":0,\"pace\":32.8},\"eft\":{\"seen\":1,\"missRate\":0,\"pace\":32.8},\"as\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"eas\":{\"seen\":1,\"missRate\":0,\"pace\":32.6},\"st\":{\"seen\":1,\"missRate\":0,\"pace\":16.5},\"ast\":{\"seen\":1,\"missRate\":0,\"pace\":33.1},\"t,\":{\"seen\":1,\"missRate\":0,\"pace\":16.5},\"st,\":{\"seen\":1,\"missRate\":0,\"pace\":33},\"os\":{\"seen\":2,\"missRate\":0,\"pace\":16.2},\"los\":{\"seen\":1,\"missRate\":0,\"pace\":32.5},\"ose\":{\"seen\":2,\"missRate\":0,\"pace\":32.4},\"u\":{\"seen\":4,\"missRate\":0,\"pace\":16.5,\"startPace\":16.5},\"su\":{\"seen\":1,\"missRate\":0,\"pace\":16.1},\"up\":{\"seen\":1,\"missRate\":0,\"pace\":15.8},\"sup\":{\"seen\":1,\"missRate\":0,\"pace\":31.9},\"pp\":{\"seen\":1,\"missRate\":0,\"pace\":16.2},\"upp\":{\"seen\":1,\"missRate\":0,\"pace\":32},\"po\":{\"seen\":1,\"missRate\":0,\"pace\":17.1},\"ppo\":{\"seen\":1,\"missRate\":0,\"pace\":33.3},\"pos\":{\"seen\":1,\"missRate\":0,\"pace\":33.6},\"ed\":{\"seen\":2,\"missRate\":0,\"pace\":16.4},\"sed\":{\"seen\":1,\"missRate\":0,\"pace\":32.4},\"bu\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"y\":{\"seen\":2,\"missRate\":0,\"pace\":17.1},\"uy\":{\"seen\":1,\"missRate\":0,\"pace\":16.2},\"buy\":{\"seen\":1,\"missRate\":0,\"pace\":32.8},\"ra\":{\"seen\":1,\"missRate\":0,\"pace\":16.7},\"ad\":{\"seen\":1,\"missRate\":0,\"pace\":18.2},\"rad\":{\"seen\":1,\"missRate\":0,\"pace\":34.9},\"di\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"adi\":{\"seen\":1,\"missRate\":0,\"pace\":34.8},\"io\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"dio\":{\"seen\":1,\"missRate\":0,\"pace\":33.2},\"?\":{\"seen\":1,\"missRate\":0,\"pace\":16.3},\"o?\":{\"seen\":1,\"missRate\":0,\"pace\":16.3},\"io?\":{\"seen\":1,\"missRate\":0,\"pace\":32.9},\"no\":{\"seen\":1,\"missRate\":0,\"pace\":15.8},\"eno\":{\"seen\":1,\"missRate\":0,\"pace\":32.6},\"ou\":{\"seen\":2,\"missRate\":0,\"pace\":16.5},\"nou\":{\"seen\":1,\"missRate\":0,\"pace\":32.3},\"g\":{\"seen\":2,\"missRate\":0,\"pace\":16.6},\"ug\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"oug\":{\"seen\":1,\"missRate\":0,\"pace\":33.1},\"gh\":{\"seen\":1,\"missRate\":0,\"pace\":15.9},\"ugh\":{\"seen\":1,\"missRate\":0,\"pace\":32.5},\"w\":{\"seen\":2,\"missRate\":0,\"pace\":0},\"wi\":{\"seen\":1,\"missRate\":0,\"pace\":21.6},\"it\":{\"seen\":1,\"missRate\":0,\"pace\":16.9},\"wit\":{\"seen\":1,\"missRate\":0,\"pace\":38.5},\"th\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"ith\":{\"seen\":1,\"missRate\":0,\"pace\":33.5},\"3.\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"13.\":{\"seen\":1,\"missRate\":0,\"pace\":33.4},\"wo\":{\"seen\":1,\"missRate\":0,\"pace\":16.5},\"wou\":{\"seen\":1,\"missRate\":0,\"pace\":33},\"ul\":{\"seen\":1,\"missRate\":0,\"pace\":16.5},\"oul\":{\"seen\":1,\"missRate\":0,\"pace\":33},\"ld\":{\"seen\":1,\"missRate\":0,\"pace\":16.8},\"uld\":{\"seen\":1,\"missRate\":0,\"pace\":33.3},\"tr\":{\"seen\":1,\"missRate\":0,\"pace\":17.3},\"ry\":{\"seen\":1,\"missRate\":0,\"pace\":17.9},\"try\":{\"seen\":1,\"missRate\":0,\"pace\":35.2},\"yi\":{\"seen\":1,\"missRate\":0,\"pace\":16},\"ryi\":{\"seen\":1,\"missRate\":0,\"pace\":33.9},\"in\":{\"seen\":1,\"missRate\":0,\"pace\":15.5},\"yin\":{\"seen\":1,\"missRate\":0,\"pace\":31.5},\"ng\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"ing\":{\"seen\":1,\"missRate\":0,\"pace\":32.1},\"ca\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"ar\":{\"seen\":1,\"missRate\":0,\"pace\":16.5},\"car\":{\"seen\":1,\"missRate\":0,\"pace\":33.1},\"re\":{\"seen\":1,\"missRate\":0,\"pace\":17},\"are\":{\"seen\":1,\"missRate\":0,\"pace\":33.5},\"ee\":{\"seen\":1,\"missRate\":0,\"pace\":16.5},\"ree\":{\"seen\":1,\"missRate\":0,\"pace\":33.5},\"eer\":{\"seen\":1,\"missRate\":0,\"pace\":33},\"pe\":{\"seen\":1,\"missRate\":0,\"pace\":16.5},\"ope\":{\"seen\":1,\"missRate\":0,\"pace\":32.6},\"pen\":{\"seen\":1,\"missRate\":0,\"pace\":33},\"ne\":{\"seen\":1,\"missRate\":0,\"pace\":15.9},\"ene\":{\"seen\":1,\"missRate\":0,\"pace\":32.4},\"ned\":{\"seen\":1,\"missRate\":0,\"pace\":32.4},\"d.\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"ed.\":{\"seen\":1,\"missRate\":0,\"pace\":33.1}}}",
+  "fettle:history": "[{\"when\":1798469659858,\"label\":\"ahead time 15, english 1k, punctuation, numbers, 8 hidden\",\"wpm\":703.2,\"raw\":703.2,\"accuracy\":1,\"consistency\":0.9785951220455423,\"duration\":15000,\"ahead\":{\"hidden\":8,\"peeked\":0},\"starts\":1},{\"when\":1798469663386,\"label\":\"ahead words 25, english 1k, punctuation, numbers, 8 hidden\",\"wpm\":726.2645388386738,\"raw\":726.2645388386738,\"accuracy\":1,\"consistency\":0.9815730828835605,\"duration\":2957.5999999046326,\"ahead\":{\"hidden\":8,\"peeked\":0},\"starts\":1},{\"when\":1798469665669,\"label\":\"ahead short, 8 hidden\",\"wpm\":732.7611037602802,\"raw\":732.7611037602802,\"accuracy\":1,\"consistency\":0.998775168273008,\"duration\":1735.8999999761581,\"ahead\":{\"hidden\":8,\"peeked\":0},\"starts\":1.01},{\"when\":1798469668717,\"label\":\"words 25, english 1k, punctuation, numbers\",\"wpm\":725.6998678430461,\"raw\":725.6998678430461,\"accuracy\":1,\"consistency\":0.9927698776049529,\"duration\":2496.899999976158,\"starts\":1},{\"when\":1798469671709,\"label\":\"push 25, english 1k, punctuation, numbers\",\"wpm\":732.4266753912318,\"raw\":732.4266753912318,\"accuracy\":1,\"consistency\":0.9995065748500405,\"duration\":2441.2000000476837,\"push\":{\"goal\":728,\"reached\":true},\"starts\":0.99},{\"when\":1798469673547,\"label\":\"ahead short, 8 hidden\",\"wpm\":736.6598457974605,\"raw\":736.6598457974605,\"accuracy\":1,\"consistency\":1,\"duration\":1270.5999999046326,\"ahead\":{\"hidden\":8,\"peeked\":0},\"starts\":1},{\"when\":1798469676026,\"label\":\"ahead custom 25, 8 hidden\",\"wpm\":740.1264641491739,\"raw\":740.1264641491739,\"accuracy\":1,\"consistency\":0.9886078885610166,\"duration\":1929.4000000953674,\"ahead\":{\"hidden\":8,\"peeked\":0},\"starts\":1.01}]",
+  "fettle:custom": "{\"text\":\"The river had come up to the second step by the time anyone thought of the boat. We carried what we could to the attic, the bread first and then the books. Nobody had an answer to that. The river had come up to the second step by the time anyone thought of the boat. We carried what we could to the attic, the bread first and then the books. Nobody had an answer to that. The river had come up to the second step by the time anyone thought of the boat. We carried what we could to the attic, the bread first and then the books. Nobody had an answer to that. The river had come up to the second step by the time anyone thought of the boat. We carried what we could to the attic, the bread first and then the books. Nobody had an answer to that.\",\"at\":25}",
+  "fettle:weeks": "[{\"when\":1797778444823,\"over\":{\"th\":142,\"ing\":96}}]"
+ },
+ "file": "{\"app\":\"typemaxx\",\"version\":1,\"settings\":{\"mode\":\"custom\",\"seconds\":120,\"count\":100,\"quoteLength\":\"long\",\"hidden\":8,\"words\":\"rust\",\"punctuation\":true,\"numbers\":true,\"hide\":8,\"theme\":\"github light\",\"font\":\"spline sans\",\"size\":\"huge\",\"caret\":\"off\",\"glide\":false,\"live\":false,\"keyboard\":true,\"sound\":\"tick\",\"vim\":true},\"model\":{\"version\":1,\"grams\":{\"1\":{\"seen\":1,\"missRate\":0,\"pace\":0},\"2\":{\"seen\":1,\"missRate\":0,\"pace\":0},\"3\":{\"seen\":1,\"missRate\":0,\"pace\":16.8},\"5\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"6\":{\"seen\":2,\"missRate\":0,\"pace\":16.5},\"13\":{\"seen\":1,\"missRate\":0,\"pace\":16.8},\"25\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"66\":{\"seen\":1,\"missRate\":0,\"pace\":16.5},\"s\":{\"seen\":6,\"missRate\":0,\"pace\":16.6,\"startPace\":16.6},\"e\":{\"seen\":18,\"missRate\":0,\"pace\":16.5,\"startPace\":16.5},\"se\":{\"seen\":3,\"missRate\":0,\"pace\":16,\"startPace\":16},\"c\":{\"seen\":2,\"missRate\":0,\"pace\":16},\"ec\":{\"seen\":1,\"missRate\":0,\"pace\":16},\"sec\":{\"seen\":1,\"missRate\":0,\"pace\":31.7},\"o\":{\"seen\":10,\"missRate\":0,\"pace\":16.6,\"startPace\":16.6},\"co\":{\"seen\":1,\"missRate\":0,\"pace\":16.5},\"eco\":{\"seen\":1,\"missRate\":0,\"pace\":32.5},\"n\":{\"seen\":6,\"missRate\":0,\"pace\":16.6,\"startPace\":16.6},\"on\":{\"seen\":1,\"missRate\":0,\"pace\":16.5},\"con\":{\"seen\":1,\"missRate\":0,\"pace\":33},\"d\":{\"seen\":6,\"missRate\":0,\"pace\":16.5,\"startPace\":16.5},\"nd\":{\"seen\":1,\"missRate\":0,\"pace\":16.4},\"ond\":{\"seen\":1,\"missRate\":0,\"pace\":32.9},\"h\":{\"seen\":4,\"missRate\":0,\"pace\":16.3,\"startPace\":16.3},\"a\":{\"seen\":8,\"missRate\":0,\"pace\":16.4,\"startPace\":16.4},\"ha\":{\"seen\":1,\"missRate\":0,\"pace\":16.4},\"i\":{\"seen\":6,\"missRate\":0,\"pace\":16.6,\"startPace\":16.6},\"ai\":{\"seen\":2,\"missRate\":0,\"pace\":16.3},\"hai\":{\"seen\":1,\"missRate\":0,\"pace\":32.9},\"r\":{\"seen\":9,\"missRate\":0,\"pace\":16.5,\"startPace\":16.5},\"ir\":{\"seen\":2,\"missRate\":0,\"pace\":16.2},\"air\":{\"seen\":2,\"missRate\":0,\"pace\":32.5},\"l\":{\"seen\":7,\"missRate\":0,\"pace\":16.5,\"startPace\":16.5},\"le\":{\"seen\":4,\"missRate\":0,\"pace\":16.1,\"startPace\":16.1},\"ea\":{\"seen\":2,\"missRate\":0,\"pace\":16.1},\"lea\":{\"seen\":2,\"missRate\":0,\"pace\":31.8},\"v\":{\"seen\":2,\"missRate\":0,\"pace\":16.6},\"av\":{\"seen\":1,\"missRate\":0,\"pace\":16.2},\"eav\":{\"seen\":1,\"missRate\":0,\"pace\":32.3},\"ve\":{\"seen\":2,\"missRate\":0,\"pace\":17.2},\"ave\":{\"seen\":1,\"missRate\":0,\"pace\":33.9},\"b\":{\"seen\":3,\"missRate\":0,\"pace\":16.8,\"startPace\":16.8},\"bo\":{\"seen\":1,\"missRate\":0,\"pace\":17.3},\"or\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"bor\":{\"seen\":1,\"missRate\":0,\"pace\":33.9},\"rn\":{\"seen\":1,\"missRate\":0,\"pace\":17.2},\"orn\":{\"seen\":1,\"missRate\":0,\"pace\":33.8},\"p\":{\"seen\":5,\"missRate\":0,\"pace\":16.1,\"startPace\":16.1},\"pr\":{\"seen\":1,\"missRate\":0,\"pace\":15.7},\"ro\":{\"seen\":1,\"missRate\":0,\"pace\":16.2},\"pro\":{\"seen\":1,\"missRate\":0,\"pace\":31.9},\"ob\":{\"seen\":1,\"missRate\":0,\"pace\":16.8},\"rob\":{\"seen\":1,\"missRate\":0,\"pace\":33},\"bl\":{\"seen\":1,\"missRate\":0,\"pace\":16.2},\"obl\":{\"seen\":1,\"missRate\":0,\"pace\":33},\"ble\":{\"seen\":1,\"missRate\":0,\"pace\":32.7},\"m\":{\"seen\":3,\"missRate\":0,\"pace\":16.1,\"startPace\":16.1},\"em\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"lem\":{\"seen\":1,\"missRate\":0,\"pace\":33.1},\",\":{\"seen\":2,\"missRate\":0,\"pace\":15.8},\"m,\":{\"seen\":1,\"missRate\":0,\"pace\":15.1},\"em,\":{\"seen\":1,\"missRate\":0,\"pace\":31.7},\"ma\":{\"seen\":1,\"missRate\":0,\"pace\":16.5},\"k\":{\"seen\":1,\"missRate\":0,\"pace\":16.7},\"ak\":{\"seen\":1,\"missRate\":0,\"pace\":16.7},\"mak\":{\"seen\":1,\"missRate\":0,\"pace\":33.2},\"ke\":{\"seen\":1,\"missRate\":0,\"pace\":16.7},\"ake\":{\"seen\":1,\"missRate\":0,\"pace\":33.4},\"de\":{\"seen\":1,\"missRate\":0,\"pace\":15.9},\"ev\":{\"seen\":1,\"missRate\":0,\"pace\":17},\"dev\":{\"seen\":1,\"missRate\":0,\"pace\":32.9},\"eve\":{\"seen\":1,\"missRate\":0,\"pace\":33.7},\"el\":{\"seen\":1,\"missRate\":0,\"pace\":18.3},\"vel\":{\"seen\":1,\"missRate\":0,\"pace\":35},\"lo\":{\"seen\":2,\"missRate\":0,\"pace\":16.8},\"elo\":{\"seen\":1,\"missRate\":0,\"pace\":35.3},\"op\":{\"seen\":2,\"missRate\":0,\"pace\":16.4},\"lop\":{\"seen\":1,\"missRate\":0,\"pace\":33.7},\"pm\":{\"seen\":1,\"missRate\":0,\"pace\":15.7},\"opm\":{\"seen\":1,\"missRate\":0,\"pace\":32.4},\"me\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"pme\":{\"seen\":1,\"missRate\":0,\"pace\":32.3},\"en\":{\"seen\":3,\"missRate\":0,\"pace\":16.6,\"startPace\":16.6},\"men\":{\"seen\":1,\"missRate\":0,\"pace\":33.2},\"t\":{\"seen\":6,\"missRate\":0,\"pace\":16.6,\"startPace\":16.6},\"nt\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"ent\":{\"seen\":1,\"missRate\":0,\"pace\":33.2},\".\":{\"seen\":3,\"missRate\":0,\"pace\":16.6,\"startPace\":16.6},\"t.\":{\"seen\":1,\"missRate\":0,\"pace\":16.7},\"nt.\":{\"seen\":1,\"missRate\":0,\"pace\":33.3},\"hi\":{\"seen\":1,\"missRate\":0,\"pace\":16.8},\"is\":{\"seen\":1,\"missRate\":0,\"pace\":16.8},\"his\":{\"seen\":1,\"missRate\":0,\"pace\":33.6},\"f\":{\"seen\":2,\"missRate\":0,\"pace\":16.9},\"af\":{\"seen\":1,\"missRate\":0,\"pace\":17.5},\"ft\":{\"seen\":2,\"missRate\":0,\"pace\":18.9},\"aft\":{\"seen\":1,\"missRate\":0,\"pace\":38.9},\"te\":{\"seen\":1,\"missRate\":0,\"pace\":21.2},\"fte\":{\"seen\":1,\"missRate\":0,\"pace\":42.6},\"er\":{\"seen\":2,\"missRate\":0,\"pace\":16.6},\"ter\":{\"seen\":1,\"missRate\":0,\"pace\":37.8},\";\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"5;\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"25;\":{\"seen\":1,\"missRate\":0,\"pace\":33.2},\"ef\":{\"seen\":1,\"missRate\":0,\"pace\":16.4},\"lef\":{\"seen\":1,\"missRate\":0,\"pace\":32.8},\"eft\":{\"seen\":1,\"missRate\":0,\"pace\":32.8},\"as\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"eas\":{\"seen\":1,\"missRate\":0,\"pace\":32.6},\"st\":{\"seen\":1,\"missRate\":0,\"pace\":16.5},\"ast\":{\"seen\":1,\"missRate\":0,\"pace\":33.1},\"t,\":{\"seen\":1,\"missRate\":0,\"pace\":16.5},\"st,\":{\"seen\":1,\"missRate\":0,\"pace\":33},\"os\":{\"seen\":2,\"missRate\":0,\"pace\":16.2},\"los\":{\"seen\":1,\"missRate\":0,\"pace\":32.5},\"ose\":{\"seen\":2,\"missRate\":0,\"pace\":32.4},\"u\":{\"seen\":4,\"missRate\":0,\"pace\":16.5,\"startPace\":16.5},\"su\":{\"seen\":1,\"missRate\":0,\"pace\":16.1},\"up\":{\"seen\":1,\"missRate\":0,\"pace\":15.8},\"sup\":{\"seen\":1,\"missRate\":0,\"pace\":31.9},\"pp\":{\"seen\":1,\"missRate\":0,\"pace\":16.2},\"upp\":{\"seen\":1,\"missRate\":0,\"pace\":32},\"po\":{\"seen\":1,\"missRate\":0,\"pace\":17.1},\"ppo\":{\"seen\":1,\"missRate\":0,\"pace\":33.3},\"pos\":{\"seen\":1,\"missRate\":0,\"pace\":33.6},\"ed\":{\"seen\":2,\"missRate\":0,\"pace\":16.4},\"sed\":{\"seen\":1,\"missRate\":0,\"pace\":32.4},\"bu\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"y\":{\"seen\":2,\"missRate\":0,\"pace\":17.1},\"uy\":{\"seen\":1,\"missRate\":0,\"pace\":16.2},\"buy\":{\"seen\":1,\"missRate\":0,\"pace\":32.8},\"ra\":{\"seen\":1,\"missRate\":0,\"pace\":16.7},\"ad\":{\"seen\":1,\"missRate\":0,\"pace\":18.2},\"rad\":{\"seen\":1,\"missRate\":0,\"pace\":34.9},\"di\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"adi\":{\"seen\":1,\"missRate\":0,\"pace\":34.8},\"io\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"dio\":{\"seen\":1,\"missRate\":0,\"pace\":33.2},\"?\":{\"seen\":1,\"missRate\":0,\"pace\":16.3},\"o?\":{\"seen\":1,\"missRate\":0,\"pace\":16.3},\"io?\":{\"seen\":1,\"missRate\":0,\"pace\":32.9},\"no\":{\"seen\":1,\"missRate\":0,\"pace\":15.8},\"eno\":{\"seen\":1,\"missRate\":0,\"pace\":32.6},\"ou\":{\"seen\":2,\"missRate\":0,\"pace\":16.5},\"nou\":{\"seen\":1,\"missRate\":0,\"pace\":32.3},\"g\":{\"seen\":2,\"missRate\":0,\"pace\":16.6},\"ug\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"oug\":{\"seen\":1,\"missRate\":0,\"pace\":33.1},\"gh\":{\"seen\":1,\"missRate\":0,\"pace\":15.9},\"ugh\":{\"seen\":1,\"missRate\":0,\"pace\":32.5},\"w\":{\"seen\":2,\"missRate\":0,\"pace\":0},\"wi\":{\"seen\":1,\"missRate\":0,\"pace\":21.6},\"it\":{\"seen\":1,\"missRate\":0,\"pace\":16.9},\"wit\":{\"seen\":1,\"missRate\":0,\"pace\":38.5},\"th\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"ith\":{\"seen\":1,\"missRate\":0,\"pace\":33.5},\"3.\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"13.\":{\"seen\":1,\"missRate\":0,\"pace\":33.4},\"wo\":{\"seen\":1,\"missRate\":0,\"pace\":16.5},\"wou\":{\"seen\":1,\"missRate\":0,\"pace\":33},\"ul\":{\"seen\":1,\"missRate\":0,\"pace\":16.5},\"oul\":{\"seen\":1,\"missRate\":0,\"pace\":33},\"ld\":{\"seen\":1,\"missRate\":0,\"pace\":16.8},\"uld\":{\"seen\":1,\"missRate\":0,\"pace\":33.3},\"tr\":{\"seen\":1,\"missRate\":0,\"pace\":17.3},\"ry\":{\"seen\":1,\"missRate\":0,\"pace\":17.9},\"try\":{\"seen\":1,\"missRate\":0,\"pace\":35.2},\"yi\":{\"seen\":1,\"missRate\":0,\"pace\":16},\"ryi\":{\"seen\":1,\"missRate\":0,\"pace\":33.9},\"in\":{\"seen\":1,\"missRate\":0,\"pace\":15.5},\"yin\":{\"seen\":1,\"missRate\":0,\"pace\":31.5},\"ng\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"ing\":{\"seen\":1,\"missRate\":0,\"pace\":32.1},\"ca\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"ar\":{\"seen\":1,\"missRate\":0,\"pace\":16.5},\"car\":{\"seen\":1,\"missRate\":0,\"pace\":33.1},\"re\":{\"seen\":1,\"missRate\":0,\"pace\":17},\"are\":{\"seen\":1,\"missRate\":0,\"pace\":33.5},\"ee\":{\"seen\":1,\"missRate\":0,\"pace\":16.5},\"ree\":{\"seen\":1,\"missRate\":0,\"pace\":33.5},\"eer\":{\"seen\":1,\"missRate\":0,\"pace\":33},\"pe\":{\"seen\":1,\"missRate\":0,\"pace\":16.5},\"ope\":{\"seen\":1,\"missRate\":0,\"pace\":32.6},\"pen\":{\"seen\":1,\"missRate\":0,\"pace\":33},\"ne\":{\"seen\":1,\"missRate\":0,\"pace\":15.9},\"ene\":{\"seen\":1,\"missRate\":0,\"pace\":32.4},\"ned\":{\"seen\":1,\"missRate\":0,\"pace\":32.4},\"d.\":{\"seen\":1,\"missRate\":0,\"pace\":16.6},\"ed.\":{\"seen\":1,\"missRate\":0,\"pace\":33.1}}},\"history\":[{\"when\":1798469659858,\"label\":\"ahead time 15, english 1k, punctuation, numbers, 8 hidden\",\"wpm\":703.2,\"raw\":703.2,\"accuracy\":1,\"consistency\":0.9785951220455423,\"duration\":15000,\"ahead\":{\"hidden\":8,\"peeked\":0},\"starts\":1},{\"when\":1798469663386,\"label\":\"ahead words 25, english 1k, punctuation, numbers, 8 hidden\",\"wpm\":726.2645388386738,\"raw\":726.2645388386738,\"accuracy\":1,\"consistency\":0.9815730828835605,\"duration\":2957.5999999046326,\"ahead\":{\"hidden\":8,\"peeked\":0},\"starts\":1},{\"when\":1798469665669,\"label\":\"ahead short, 8 hidden\",\"wpm\":732.7611037602802,\"raw\":732.7611037602802,\"accuracy\":1,\"consistency\":0.998775168273008,\"duration\":1735.8999999761581,\"ahead\":{\"hidden\":8,\"peeked\":0},\"starts\":1.01},{\"when\":1798469668717,\"label\":\"words 25, english 1k, punctuation, numbers\",\"wpm\":725.6998678430461,\"raw\":725.6998678430461,\"accuracy\":1,\"consistency\":0.9927698776049529,\"duration\":2496.899999976158,\"starts\":1},{\"when\":1798469671709,\"label\":\"push 25, english 1k, punctuation, numbers\",\"wpm\":732.4266753912318,\"raw\":732.4266753912318,\"accuracy\":1,\"consistency\":0.9995065748500405,\"duration\":2441.2000000476837,\"push\":{\"goal\":728,\"reached\":true},\"starts\":0.99},{\"when\":1798469673547,\"label\":\"ahead short, 8 hidden\",\"wpm\":736.6598457974605,\"raw\":736.6598457974605,\"accuracy\":1,\"consistency\":1,\"duration\":1270.5999999046326,\"ahead\":{\"hidden\":8,\"peeked\":0},\"starts\":1},{\"when\":1798469676026,\"label\":\"ahead custom 25, 8 hidden\",\"wpm\":740.1264641491739,\"raw\":740.1264641491739,\"accuracy\":1,\"consistency\":0.9886078885610166,\"duration\":1929.4000000953674,\"ahead\":{\"hidden\":8,\"peeked\":0},\"starts\":1.01}],\"custom\":{\"text\":\"The river had come up to the second step by the time anyone thought of the boat. We carried what we could to the attic, the bread first and then the books. Nobody had an answer to that. The river had come up to the second step by the time anyone thought of the boat. We carried what we could to the attic, the bread first and then the books. Nobody had an answer to that. The river had come up to the second step by the time anyone thought of the boat. We carried what we could to the attic, the bread first and then the books. Nobody had an answer to that. The river had come up to the second step by the time anyone thought of the boat. We carried what we could to the attic, the bread first and then the books. Nobody had an answer to that.\",\"at\":25},\"weeks\":[{\"when\":1797778444823,\"over\":{\"th\":142,\"ing\":96}}]}"
+}

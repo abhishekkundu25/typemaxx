@@ -247,6 +247,122 @@ test("ahead hides letters, more of them after a clean run, or as many as are set
   await expect(about(page)).toContainText("6 letters hidden");
 });
 
+const saved = (page: Page, key: string) =>
+  page.evaluate((k) => JSON.parse(localStorage.getItem(`fettle:${k}`) ?? "null"), key);
+
+test("letters can be hidden in the mode in use, and shown again with a click", async ({ page }) => {
+  await open(page, { mode: "words", count: 10 });
+  await expect(page.locator("[data-veil]")).toHaveCount(0);
+  await wish(page, "hidden 2");
+  await page.keyboard.press("Escape");
+  await expect(about(page)).toHaveText("words 10 english 2 letters hidden show them ");
+  await expect(page.locator(".app-mode[aria-current]")).toHaveText("words");
+  await expect(page.locator('[data-veil="shown"]')).toHaveCount(2);
+  await page.keyboard.type((await words(page)).slice(0, 1));
+  await expect(page.locator('[data-veil="hidden"]')).toHaveCount(2);
+
+  // While somebody types there are only the words. The mouse brings the rest back.
+  await page.mouse.move(300, 300);
+  await page.mouse.move(310, 310);
+  await about(page).getByRole("button", { name: "2 letters hidden" }).click();
+  await expect(page.locator('dialog.menu [data-row="hide"]')).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await page.keyboard.press("Escape");
+  await about(page).getByRole("button", { name: "show them" }).click();
+  await expect(about(page)).not.toContainText("hidden");
+  await expect(page.locator("[data-veil]")).toHaveCount(0);
+  // The words are ready for the keys again.
+  await page.keyboard.type((await words(page)).slice(0, 1));
+  await expect(page.locator(".stage-ok")).toHaveCount(1);
+});
+
+test("a run with hidden letters is not taken for an ordinary one", async ({ page }) => {
+  await store(page, "history", FAST);
+  await open(page, { mode: "words", count: 10, hide: "auto" });
+  await expect(about(page)).toContainText("3 letters hidden, auto");
+  await finish(page, 25);
+  await expect(page.locator(".results-label")).toHaveText("ahead words 10, english, 3 hidden");
+  await expect(page.locator(".results-unlearned")).toContainText("did not learn from this run");
+  await expect(page.getByRole("button", { name: "next, 4 letters hidden" })).toBeVisible();
+  expect(await saved(page, "model")).toBeNull();
+  expect((await saved(page, "history")).at(-1).ahead.hidden).toBe(3);
+  // Slower than the runs before it, it does not count for the speed push goes by.
+  await wish(page, "push");
+  await page.keyboard.press("Escape");
+  await expect(about(page)).toContainText("stay ahead of 302 wpm");
+  await expect(about(page)).not.toContainText("hidden");
+});
+
+test("with a clock, only the words that were reached can have come back", async ({ page }) => {
+  await page.clock.install({ time: 0 });
+  await open(page, { mode: "time", seconds: 15, hide: 2 });
+  await page.clock.pauseAt(60_000);
+  const text = await words(page);
+  const [first = "", second = "", third = ""] = text.split(" ");
+  await page.keyboard.type(`${first} #${second.slice(1)} ${third.charAt(0)}`);
+  await page.clock.runFor(900);
+  await page.keyboard.type(third.slice(1));
+  await page.clock.runFor(15_000);
+  await expect(screen(page)).toHaveAttribute("data-screen", "results");
+  await expect(page.locator(".results-follows")).toHaveText(
+    "1 of 3 words came back after a miss or a wait.",
+  );
+  await expect(page.locator(".results-label")).toHaveText("ahead time 15, english, 2 hidden");
+  expect((await saved(page, "history"))[0].ahead.peeked).toBeCloseTo(1 / 3);
+});
+
+test("a clock that ends in an earlier word still counts the words after it", async ({ page }) => {
+  await page.clock.install({ time: 0 });
+  await open(page, { mode: "time", seconds: 15, hide: 2 });
+  await page.clock.pauseAt(60_000);
+  const [first = ""] = (await words(page)).split(" ");
+  await page.keyboard.type(`${first.slice(0, -1)}# #`);
+  await page.keyboard.press("Backspace");
+  await page.keyboard.press("Backspace");
+  await page.clock.runFor(15_000);
+  await expect(screen(page)).toHaveAttribute("data-screen", "results");
+  await expect(page.locator(".results-follows")).toHaveText(
+    "2 of 2 words came back after a miss or a wait.",
+  );
+  // More than 1 would not be read back.
+  expect((await saved(page, "history"))[0].ahead.peeked).toBe(1);
+});
+
+test("passages with hidden letters are one exercise in quote and in ahead", async ({ page }) => {
+  await open(page, { mode: "quote", quoteLength: "short", hide: 4, hidden: 6 });
+  await expect(about(page)).toContainText("4 letters hidden");
+  await finish(page, 5);
+  await expect(page.locator(".results-label")).toHaveText("ahead short, 4 hidden");
+  // Ahead mode has its own number, and nothing to switch off.
+  await page.getByRole("button", { name: "ahead", exact: true }).click();
+  await expect(about(page)).toContainText("6 letters hidden");
+  await expect(about(page).getByRole("button", { name: "show them" })).toHaveCount(0);
+});
+
+test("the typist's own text hides letters too, adapt and drills never", async ({ page }) => {
+  await store(page, "custom", { text: "one two three four five six", at: 0 });
+  await store(page, "model", slowAtTh());
+  await open(page, { mode: "custom", count: 25, hide: 3 });
+  await expect(page.locator('[data-veil="shown"]')).toHaveText([..."one"]);
+  await expect(about(page)).toContainText("3 letters hidden");
+  await finish(page, 5);
+  await expect(page.locator(".results-label")).toHaveText("ahead custom 25, 3 hidden");
+  await page.getByRole("button", { name: "adapt", exact: true }).click();
+  await expect(about(page).locator(".app-target").first()).toHaveText("th");
+  await expect(page.locator("[data-veil]")).toHaveCount(0);
+  await page.getByRole("button", { name: "words", exact: true }).click();
+  await expect(page.locator('[data-veil="shown"]')).toHaveCount(3);
+  await wish(page, "practise weak spots");
+  await expect(about(page)).toHaveText(/^drill training th /);
+  await expect(page.locator("[data-veil]")).toHaveCount(0);
+  await page.keyboard.type((await words(page)).slice(0, 1));
+  await expect(page.locator(".stage-ok")).toHaveCount(1);
+  await expect(page.locator("[data-veil]")).toHaveCount(0);
+  expect((await saved(page, "settings")).hide).toBe(3);
+});
+
 test("a click on ahead shows at once what it will do", async ({ page }) => {
   await open(page);
   await page.keyboard.press("Escape");

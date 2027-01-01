@@ -11,8 +11,8 @@ import {
   applies,
   choose,
   closest,
+  elsewhere,
   type Hit,
-  modesFor,
   optionsOf,
   type Row,
   type SettingRow,
@@ -57,6 +57,7 @@ const TEST_KEYS: readonly SettingKey[] = [
   "words",
   "punctuation",
   "numbers",
+  "hide",
 ];
 
 interface RowView {
@@ -354,10 +355,8 @@ export function createMenu({ settings, actions, onOpen, onClose }: MenuOptions):
 
   /** A setting the mode has put away is worth naming: it is the likeliest reason for no match. */
   function noMatch(query: string): string {
-    const { mode } = settings.get();
-    const away = settingRows(settings.get()).filter((row) => !applies(row.id, mode));
-    const found = closest(search(away, query));
-    return found ? `“${query}” needs ${modesFor(found.row.id)} mode` : `nothing matches “${query}”`;
+    const modes = elsewhere(query, settings.get());
+    return modes ? `“${query}” needs ${modes} mode` : `nothing matches “${query}”`;
   }
 
   function preview(): void {

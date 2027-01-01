@@ -38,15 +38,17 @@ const ONLY_IN: Partial<Record<SettingKey, readonly Settings["mode"][]>> = {
   words: ["time", "words", "adapt", "push"],
   punctuation: ["time", "words", "adapt", "push"],
   numbers: ["time", "words", "adapt", "push"],
+  // Adapt has to see which letters are slow, and push has a marker to look at.
+  hide: ["time", "words", "quote", "custom"],
 };
 
 export function applies(key: SettingKey, mode: Settings["mode"]): boolean {
   return ONLY_IN[key]?.includes(mode) ?? true;
 }
 
-/** The modes that read a setting, as words: "time, words or adapt". */
-export function modesFor(key: SettingKey): string {
-  const modes = SCHEMA.mode.options.filter((mode) => applies(key, mode));
+/** The modes that read any of these settings, as words: "time, words or adapt". */
+export function modesFor(...keys: readonly SettingKey[]): string {
+  const modes = SCHEMA.mode.options.filter((mode) => keys.some((key) => applies(key, mode)));
   return modes.join(", ").replace(/, (?=\w+$)/, " or ");
 }
 
@@ -79,6 +81,17 @@ export function choose(settings: Settings, key: SettingKey, option: number): Set
   const setting = SCHEMA[key];
   const value = setting.kind === "toggle" ? option === 1 : setting.options[option];
   return value === undefined ? settings : { ...settings, [key]: value };
+}
+
+/** The modes, as words, that have what a query asks for and the mode in use has not. */
+export function elsewhere(query: string, settings: Settings): string | undefined {
+  const away = settingRows(settings).filter((row) => !applies(row.id, settings.mode));
+  const hits = search(away, query);
+  const found = closest(hits);
+  if (!found) return undefined;
+  // Hidden letters are two settings with one name.
+  const named = hits.filter(({ row }) => row.label === found.row.label);
+  return modesFor(...named.map(({ row }) => row.id));
 }
 
 /** The next index in `among`, coming round at the ends. */

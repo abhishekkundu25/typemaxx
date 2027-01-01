@@ -48,5 +48,17 @@ export default {
 
     await wish("auto");
     await expect(about).toContainText("7 letters hidden, auto");
+
+    // The same in another mode, and off again.
+    await page.locator(".app-mode", { hasText: "time" }).click();
+    await expect(page.locator("[data-veil]")).toHaveCount(0);
+    await wish("hidden 3");
+    await expect(about).toContainText("time 30 english 3 letters hidden");
+    await page.keyboard.type((await words(page)).slice(0, 14), { delay: 60 });
+    await expect(hidden).toHaveCount(3);
+    await shot(page, "in-time");
+    await page.keyboard.press("Tab");
+    await about.getByRole("button", { name: "show them" }).click();
+    await expect(page.locator("[data-veil]")).toHaveCount(0);
   },
 };

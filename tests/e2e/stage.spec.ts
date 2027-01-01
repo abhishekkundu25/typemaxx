@@ -478,6 +478,20 @@ test("the letters to come are marked before the first key, and hidden from it on
   await expect(veiled(page)).toHaveText([...second.replaceAll(" ", "").slice(0, 4)]);
 });
 
+test("with a clock, letters stay hidden while more words come in", async ({ page }) => {
+  await open(page);
+  // Four words to begin with, so the first line is drawn again at once.
+  await page.evaluate(() => {
+    const { stage, texts } = window.harness;
+    if (texts.clock) stage.load({ ...texts.clock, hidden: 6 });
+  });
+  await expect(marked(page)).toHaveText([..."startw"]);
+  await page.keyboard.type("start ");
+  await expect(veiled(page)).toHaveText([..."withfe"]);
+  await page.keyboard.type("with few words people");
+  await expect(veiled(page)).toHaveText([..."oftent"]);
+});
+
 test("a miss shows the letters until the word is left", async ({ page }) => {
   await open(page, "hidden=8");
   await page.keyboard.type("pe");
@@ -490,6 +504,24 @@ test("a miss shows the letters until the word is left", async ({ page }) => {
   await expect(veiled(page)).toHaveCount(0);
   await page.keyboard.type("e o");
   await expect(veiled(page)).toHaveText([..."ftenthin"]);
+});
+
+test("a space too early leaves the word, so the next one stays hidden", async ({ page }) => {
+  await open(page, "hidden=3");
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(60_000);
+  await page.keyboard.type("peo ");
+  await expect(veiled(page)).toHaveText([..."oft"]);
+  await expect(marked(page)).toHaveCount(0);
+  await page.keyboard.type("o");
+  await expect(veiled(page)).toHaveText([..."fte"]);
+  // A miss and a wait still show the word they happen in.
+  await page.keyboard.type("x");
+  await expect(marked(page)).toHaveText([..."ten"]);
+  await page.keyboard.type(" ");
+  await expect(veiled(page)).toHaveText([..."thi"]);
+  await page.clock.runFor(1000);
+  await expect(marked(page)).toHaveText([..."thi"]);
 });
 
 test("a wait shows the letters, and with hidden ones a pause goes back to the start", async ({

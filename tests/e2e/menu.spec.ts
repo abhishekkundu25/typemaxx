@@ -78,7 +78,7 @@ test("down visits every row once, in the order they are read", async ({ page }) 
   }
   expect(seen).toEqual(
     (
-      "theme mode seconds words punctuation numbers font size caret glide live keyboard sound vim " +
+      "theme mode seconds words punctuation numbers hide font size caret glide live keyboard sound vim " +
       "practise weak restart export import erase"
     ).split(" "),
   );
