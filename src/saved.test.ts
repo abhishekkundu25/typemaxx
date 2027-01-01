@@ -55,13 +55,13 @@ describe.each([...samples])("what %s saved", (_name, { options, storage, file })
     expect(parseWeeks(stored("weeks"))).toEqual(stored("weeks") ?? []);
   });
 
-  test("its export file imports to the same", () => {
-    expect(importProfile(file)).toEqual({
+  test("its export file imports to the same, and says nothing about what it did not have", () => {
+    expect(importProfile(file)).toStrictEqual({
       settings: parseSettings(stored("settings")),
       model: stored("model"),
       history: stored("history"),
-      custom: stored("custom") ?? NO_CUSTOM,
-      weeks: stored("weeks") ?? [],
+      ...("fettle:custom" in storage && { custom: stored("custom") }),
+      ...("fettle:weeks" in storage && { weeks: stored("weeks") }),
     });
   });
 });

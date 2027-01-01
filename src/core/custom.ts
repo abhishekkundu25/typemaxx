@@ -89,6 +89,8 @@ export function clean(raw: string): Cleaned {
         .replace(LOOSE_ACCENT, drop("rare"))
         // Parts of one letter can stand side by side only now.
         .normalize("NFC")
+        // So can the spaces of two long dashes.
+        .replace(/ +/g, " ")
         .trim()
     );
   };

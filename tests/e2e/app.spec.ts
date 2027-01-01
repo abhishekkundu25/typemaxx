@@ -6,14 +6,18 @@ const screen = (page: Page) => page.locator("#app");
 const words = async (page: Page) => (await page.locator("#stage-text").textContent()) ?? "";
 const about = (page: Page) => page.locator(".app-about");
 
-async function open(page: Page, settings: object = { mode: "words", count: 10 }) {
+async function open(
+  page: Page,
+  settings: object = { mode: "words", count: 10 },
+  shows = ".stage-line",
+) {
   await page.addInitScript((s) => {
     if (localStorage.getItem("fettle:settings") === null) {
       localStorage.setItem("fettle:settings", JSON.stringify(s));
     }
   }, settings);
   await page.goto("/");
-  await expect(page.locator(".stage-line").first()).toBeVisible();
+  await expect(page.locator(shows).first()).toBeVisible();
 }
 
 /** Types the text on screen. `slow` pairs take longer, the way a real weakness does. */
@@ -693,11 +697,27 @@ test("data goes out to a file, is erased after a second ask, and comes back", as
   expect(await runs()).toBe(1);
 });
 
-test("a run that finds no room is not lost in silence", async ({ page }) => {
-  await open(page);
-  await page.evaluate(() => {
+const notice = (page: Page) => page.locator(".app-notice");
+const stored = (page: Page) =>
+  page.evaluate(() =>
+    Object.fromEntries(Object.entries(localStorage).filter(([key]) => key.startsWith("fettle:"))),
+  );
+async function importFile(page: Page, file: string | object) {
+  const choosing = page.waitForEvent("filechooser");
+  await wish(page, "import");
+  await (await choosing).setFiles({
+    name: "typemaxx.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(typeof file === "string" ? file : JSON.stringify(file)),
+  });
+}
+const sample = async (version: string): Promise<string> =>
+  JSON.parse(await readFile(new URL(`../saved/${version}.json`, import.meta.url), "utf8")).file;
+/** Leaves no room for another character. */
+const fillStorage = (page: Page) =>
+  page.evaluate(() => {
     let size = 1 << 21;
-    for (let i = 0; size >= 8; i++) {
+    for (let i = 0; size >= 1; i++) {
       try {
         localStorage.setItem(`full${i}`, "x".repeat(size));
       } catch {
@@ -705,8 +725,157 @@ test("a run that finds no room is not lost in silence", async ({ page }) => {
       }
     }
   });
+
+/** Every message from now on, also one that is covered by the next. */
+async function listen(page: Page) {
+  await page.evaluate(() => {
+    const line = document.querySelector(".app-notice");
+    const said: (string | null)[] = [];
+    Object.assign(window, { said });
+    if (line) {
+      new MutationObserver(() => said.push(line.textContent)).observe(line, { childList: true });
+    }
+  });
+  return () => page.evaluate(() => (window as unknown as { said: string[] }).said);
+}
+
+const NOT_ALL_SAVED =
+  "Imported, but this browser has no room left to save all of it. Keep the file.";
+
+/** What somebody has who has been here for a while. */
+const WEEKS = [{ when: 1_700_000_000_000, over: { th: 142 } }];
+const OWN = { text: "One two three four. ".repeat(10).trim(), at: 4 };
+async function openWithData(page: Page) {
+  await store(page, "history", FAST);
+  await store(page, "model", slowAtTh());
+  await store(page, "weeks", WEEKS);
+  await store(page, "custom", OWN);
+  await open(page);
+}
+
+test("a file with a part missing or damaged changes nothing and says so", async ({ page }) => {
+  await openWithData(page);
+  const before = await stored(page);
+  const whole = JSON.parse(await sample("v0.10.2"));
+  for (const file of [
+    { app: "typemaxx", version: 1 },
+    { app: "typemaxx", version: 1, history: { a: 1 }, model: 5, settings: {} },
+    { ...whole, history: [...whole.history, { ...whole.history[0], wpm: null }] },
+    { ...whole, weeks: null },
+  ]) {
+    await importFile(page, file);
+    await expect(notice(page)).toHaveText(
+      "That file is not a typemaxx export, or a part of it is missing or cannot be read. Nothing was changed.",
+    );
+    expect(await stored(page)).toEqual(before);
+    // A reload takes the notice away before the next file.
+    await page.reload();
+    await expect(page.locator(".stage-line").first()).toBeVisible();
+    expect(await stored(page)).toEqual(before);
+  }
+});
+
+test("a file from before there were weeks and own texts leaves those alone", async ({ page }) => {
+  await openWithData(page);
+  await importFile(page, await sample("v0.2"));
+  await expect(notice(page)).toHaveText("Imported 4 runs, weak spots and settings.");
+  await page.reload();
+  const after = await stored(page);
+  expect(JSON.parse(after["fettle:history"] ?? "")).toHaveLength(4);
+  expect(JSON.parse(after["fettle:weeks"] ?? "")).toEqual(WEEKS);
+  expect(JSON.parse(after["fettle:custom"] ?? "")).toEqual(OWN);
+});
+
+test("a run that finds no room is not lost in silence", async ({ page }) => {
+  await open(page);
+  await fillStorage(page);
   await run(page);
-  await expect(page.locator(".app-notice")).toContainText("no room");
+  await expect(notice(page)).toHaveText(
+    "This browser has no room left, so the latest is not saved. Export your data from the menu.",
+  );
+});
+
+test("a pasted text that finds no room is not lost in silence", async ({ page }) => {
+  await open(page);
+  await fillStorage(page);
+  await wish(page, "your text");
+  await page.getByRole("textbox", { name: "Your text" }).fill(OWN.text);
+  await page.keyboard.press("ControlOrMeta+Enter");
+  await expect(about(page)).toContainText("passage 1 of");
+  await expect(notice(page)).toHaveText(
+    "This browser has no room left, so your text is not saved. Export your data from the menu.",
+  );
+});
+
+test("a setting that finds no room is not lost in silence", async ({ page }) => {
+  await open(page);
+  await fillStorage(page);
+  await page.getByRole("button", { name: "quote", exact: true }).click();
+  await expect(notice(page)).toHaveText(
+    "This browser has no room left, so this change is not saved. Export your data from the menu.",
+  );
+});
+
+test("without room, nothing is missed of what was taken away", async ({ page }) => {
+  // All settings are stored already, so another mode takes no more room.
+  const { settings } = JSON.parse(await sample("v0.10.2"));
+  await open(page, { ...settings, mode: "custom", vim: false }, ".custom-buttons");
+  await fillStorage(page);
+  const field = page.getByRole("textbox", { name: "Your text" });
+  await field.fill(OWN.text);
+  await page.keyboard.press("ControlOrMeta+Enter");
+  await expect(notice(page)).toContainText("your text is not saved");
+  const said = await listen(page);
+  await page.getByRole("button", { name: "change text" }).click();
+  await field.fill("");
+  await page.getByRole("button", { name: /remove my text/ }).click();
+  await expect(about(page)).not.toContainText("passage");
+  await wish(page, "erase");
+  await page.keyboard.press("Enter");
+  await expect(notice(page)).toHaveText("Everything is erased. This is a fresh start.");
+  expect((await said()).filter((words) => words.includes("no room"))).toEqual([]);
+});
+
+test("a place in a text that finds no room does not pass for the text", async ({ page }) => {
+  await store(page, "custom", { ...OWN, at: 8 });
+  await open(page, { mode: "custom", count: 10 });
+  await expect(about(page)).toContainText("passage 2 of");
+  await fillStorage(page);
+  // From word 8 to word 16: one character more.
+  await page.getByRole("button", { name: /next passage/ }).click();
+  await expect(about(page)).toContainText("passage 3 of");
+  await expect(notice(page)).toHaveText(
+    "This browser has no room left, so your place in your text is not saved. Export your data from the menu.",
+  );
+});
+
+for (const part of ["settings", "custom", "weeks"]) {
+  test(`an import that finds no room for its ${part} does not say that all is well`, async ({
+    page,
+  }) => {
+    const file = JSON.parse(await sample("v0.10.2"));
+    file.settings = { ...file.settings, mode: "words", vim: false };
+    // The rest is there already, so it takes no more room than it has.
+    for (const key of ["settings", "model", "history", "custom", "weeks"]) {
+      if (key !== part) await store(page, key, file[key]);
+    }
+    await open(page);
+    await fillStorage(page);
+    await importFile(page, file);
+    await expect(notice(page)).toHaveText(NOT_ALL_SAVED);
+  });
+}
+
+test("a list that will not load does not cover the warning about an import", async ({ page }) => {
+  await page.route(/english-5k/, (route) => route.abort());
+  await open(page);
+  await fillStorage(page);
+  const said = await listen(page);
+  const file = JSON.parse(await sample("v0.10.2"));
+  await importFile(page, { ...file, settings: { mode: "words", words: "english 5k" } });
+  // The line above the words names the list once it is given up.
+  await expect(about(page)).toContainText("english 5k");
+  expect((await said()).filter((words) => words !== "")).toEqual([NOT_ALL_SAVED]);
 });
 
 test("blocked storage and a list that will not load do not stop the typing", async ({ page }) => {

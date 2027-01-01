@@ -104,27 +104,42 @@ function labelOf(source: Source, s: Settings, text: TestText): string {
 }
 
 export function startApp(root: HTMLElement): void {
+  /** What to say of a change that found no room, until it is said. */
+  let waiting: string | undefined;
+  /** The last of these that was said. */
+  let warning: string | undefined;
+  /** Waits for the end of the step, because the end of a run clears the notice line. */
+  function warn(lost: string): void {
+    // A run is stored before the place in the text, and "the latest" is true of both.
+    if (waiting !== undefined) return;
+    waiting = `This browser has no room left, so ${lost} is not saved. Export your data from the menu.`;
+    queueMicrotask(() => {
+      warning = waiting;
+      waiting = undefined;
+      if (warning !== undefined) say(warning);
+    });
+  }
+
   // The site was called fettle. What earlier visits stored is under that name, so it stays.
-  const settings = createSavedStore("fettle:settings", parseSettings, mergeSettings);
+  const settings = createSavedStore("fettle:settings", parseSettings, mergeSettings, () =>
+    warn("this change"),
+  );
   const asked = settingsFromLink(location.search);
   if (Object.keys(asked).length > 0) {
     settings.set({ ...settings.get(), ...asked });
     // Asked once: a reload later must not undo what was chosen since.
     window.history.replaceState(null, "", location.pathname + location.hash);
   }
-  const model = createSavedStore("fettle:model", parseModel, mergeModel, onFull);
-  const history = createSavedStore("fettle:history", parseHistory, mergeHistory, onFull);
-  const custom = createSavedStore("fettle:custom", parseCustom);
-  const weeks = createSavedStore("fettle:weeks", parseWeeks, mergeWeeks);
-
-  /** The end of a run clears the notice line, so this waits until that is over. */
-  function onFull(): void {
-    queueMicrotask(() =>
-      say(
-        "This browser has no room left, so the latest is not saved. Export your data from the menu.",
-      ),
-    );
-  }
+  const model = createSavedStore("fettle:model", parseModel, mergeModel, () => warn("the latest"));
+  const history = createSavedStore("fettle:history", parseHistory, mergeHistory, () =>
+    warn("the latest"),
+  );
+  const custom = createSavedStore("fettle:custom", parseCustom, undefined, (next, stored) => {
+    // Without a text there is nothing to lose.
+    if (next.text === "") return;
+    warn(parseCustom(stored).text === next.text ? "your place in your text" : "your text");
+  });
+  const weeks = createSavedStore("fettle:weeks", parseWeeks, mergeWeeks, () => warn("the latest"));
 
   let screen: Screen = "test";
   let source: Source = FROM_SETTINGS;
@@ -392,7 +407,10 @@ export function startApp(root: HTMLElement): void {
       if (mine === request) put(loaded, s, from);
     } catch {
       if (mine !== request) return;
-      say("That list could not be loaded, so this is common English. Restart to try again.");
+      // Nobody asked for this message, so it does not cover the warning that something is lost.
+      if (notice.textContent !== warning) {
+        say("That list could not be loaded, so this is common English. Restart to try again.");
+      }
       put(FALLBACK, s, from);
     }
   }
@@ -696,14 +714,22 @@ export function startApp(root: HTMLElement): void {
     const picker = h("input", { type: "file", accept: ".json,application/json" });
     picker.addEventListener("change", async () => {
       const profile = importProfile((await picker.files?.[0]?.text()) ?? "");
-      if (!profile) return say("That file is not a typemaxx export. Nothing was changed.");
+      if (!profile) {
+        return say(
+          "That file is not a typemaxx export, or a part of it is missing or cannot be read. Nothing was changed.",
+        );
+      }
       model.set(profile.model);
       history.set(profile.history);
-      custom.set(profile.custom);
-      weeks.set(profile.weeks);
+      if (profile.custom) custom.set(profile.custom);
+      if (profile.weeks) weeks.set(profile.weeks);
       settings.set(profile.settings);
       firstRound();
       begin(FROM_SETTINGS);
+      if (waiting !== undefined) {
+        waiting = "Imported, but this browser has no room left to save all of it. Keep the file.";
+        return;
+      }
       const { length } = profile.history;
       say(`Imported ${length} ${length === 1 ? "run" : "runs"}, weak spots and settings.`);
     });
@@ -720,6 +746,8 @@ export function startApp(root: HTMLElement): void {
     settings.set(DEFAULTS);
     firstRound();
     begin(FROM_SETTINGS);
+    // An empty list may find no room either, and is not missed.
+    waiting = undefined;
     say("Everything is erased. This is a fresh start.");
   }
 
