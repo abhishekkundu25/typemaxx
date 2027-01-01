@@ -354,6 +354,13 @@ test("the typist's own text hides letters too, adapt and drills never", async ({
   await expect(page.locator("[data-veil]")).toHaveCount(0);
   await page.getByRole("button", { name: "words", exact: true }).click();
   await expect(page.locator('[data-veil="shown"]')).toHaveCount(3);
+  await wish(page, "practise weak spots");
+  await expect(about(page)).toHaveText(/^drill training th /);
+  await expect(page.locator("[data-veil]")).toHaveCount(0);
+  await page.keyboard.type((await words(page)).slice(0, 1));
+  await expect(page.locator(".stage-ok")).toHaveCount(1);
+  await expect(page.locator("[data-veil]")).toHaveCount(0);
+  expect((await saved(page, "settings")).hide).toBe(3);
 });
 
 test("a click on ahead shows at once what it will do", async ({ page }) => {
