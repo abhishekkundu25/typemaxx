@@ -1,9 +1,10 @@
 import { defineConfig } from "vite";
 import { PAGES, pageShell } from "./src/learn/shell.ts";
+import { siteHeaders } from "./src/site-headers.ts";
 
 export default defineConfig({
   base: "./",
-  plugins: [pageShell()],
+  plugins: [pageShell(), siteHeaders()],
   build: {
     target: "es2023",
     modulePreload: { polyfill: false },
