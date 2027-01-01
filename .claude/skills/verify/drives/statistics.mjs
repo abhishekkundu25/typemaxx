@@ -33,8 +33,8 @@ export default {
 
     // A stretch from the middle of the line, and the figures answer to it.
     const speed = page.locator(".statistics-value").first();
-    const before = await speed.textContent();
     await page.getByRole("button", { name: "all", exact: true }).click();
+    const all = [await title.textContent(), await speed.textContent()];
     const { x, y, width, height } = await line.boundingBox();
     await page.mouse.move(x + width * 0.2, y + height / 2);
     await page.mouse.down();
@@ -43,7 +43,8 @@ export default {
     await page.mouse.move(x + 10, y - 100);
     await expect(lead).toContainText("plain run");
     await expect(title).toContainText(" to ");
-    expect(await speed.textContent()).not.toBe(before);
+    expect(await title.textContent()).not.toBe(all[0]);
+    expect(await speed.textContent()).not.toBe(all[1]);
     await shot(page, "stretch");
 
     const downloading = page.waitForEvent("download");

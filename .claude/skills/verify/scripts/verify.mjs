@@ -58,6 +58,13 @@ async function step(name, work) {
   if (problem !== undefined) console.log(problem.replace(/^/gm, "      "));
 }
 
+// A drive that waits for a download or a file chooser and fails before it comes leaves that wait
+// behind. It must not take the other drives with it.
+process.on("unhandledRejection", (error) => {
+  results.push(false);
+  console.log(`FAIL  something a drive waited for never came: ${String(error).split("\n")[0]}`);
+});
+
 const run = (bin, ...rest) =>
   new Promise((resolve, reject) => {
     const child = spawn(join(root, "node_modules/.bin", bin), rest, { cwd: root });
@@ -155,7 +162,7 @@ let browser;
 try {
   await step("doctor", () => doctor(url));
   if (results[0] && wanted.length > 0) {
-    browser = await chromium.launch();
+    browser = await chromium.launch({ args: ["--mute-audio"] });
     const units = [
       ...new Set((await Promise.all(wanted.map(load))).flatMap(({ units = [] }) => units)),
     ];

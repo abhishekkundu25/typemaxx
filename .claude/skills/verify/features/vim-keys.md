@@ -5,7 +5,7 @@ A setting, off by default. With it on, letters move through the menu, the weak s
 ## Sub-features
 
 - `h j k l` do what the arrows do there. Where arrows only scroll, they scroll.
-- `gg` and `G` go to the first and the last row or gram, or to the top and the bottom of the page.
+- `gg` and `G` go to the first and the last row or gram, or to the top and the bottom of the page. On the line of the statistics, to its first and its last run in view.
 - The menu opens ready to move. `/` starts its filter, Enter chooses and Escape leaves it, and after both letters move again. `q` does what Escape does there.
 - On the weak spots `/` starts the search by letters. Backspace takes a letter back. Enter, Space, Tab or an arrow ends it, and Space picks as well. Escape gives it up and returns to where it began.
 - `q` goes back from the weak spots, the statistics and your text, as Escape does with vim keys and without.
@@ -13,7 +13,7 @@ A setting, off by default. With it on, letters move through the menu, the weak s
 
 ## How to get to it (user POV)
 
-- Escape, `vim`, Enter.
+- Escape or `menu`, type `vim`, Enter, or click the row. With vim keys on it takes `/vim`.
 
 ## Driving it with verify.mjs
 
@@ -31,5 +31,5 @@ Proof: `.verify/vim-keys/menu-moving.png`, `menu-finding.png`, `weak-spots-findi
 ## Gotchas
 
 - In a drive with vim keys on, press `/` before typing a wish into the menu.
-- A hint holds both names of its key, and the stylesheet shows one. Read it with `useInnerText`.
-- In the field of your text letters are letters. They move only when the focus is outside it.
+- Outside the menu a hint holds both names of its key, and the stylesheet shows one. Read it with `useInnerText`.
+- In the field of your text letters are letters. Outside it `j`, `k`, `gg` and `G` scroll, and with the focus nowhere a letter goes back into the field.

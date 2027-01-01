@@ -13,7 +13,7 @@ The surface is one web page. It is typed at, and everything else is behind Escap
 node .claude/skills/verify/scripts/verify.mjs <feature>...
 ```
 
-It runs the type checker, the linter, the feature's unit tests and its live drive at the same time, and prints one line for each with its time. Exit code 0 means all passed. One feature takes 1 to 7 seconds, all of them together about 7. Keep a drive under 20.
+It runs the type checker, the linter, the feature's unit tests and its live drive at the same time, and prints one line for each with its time. Exit code 0 means all passed. One feature takes 2 to 10 seconds, all of them together about 10. Keep a drive under 20.
 
 | Option | Does |
 |---|---|
@@ -25,7 +25,7 @@ This is the check while you work. It does not replace the full one before a rele
 
 ## Launch
 
-The script starts its own Vite server for this checkout on a free port and its own headless Chromium, and stops both when it ends, also when it fails. Two checks can run side by side, in one checkout or in several worktrees. A dev server of the same checkout does not disturb them, though `npm run e2e` refuses to start beside one. There is nothing to start first and nothing to tear down. Never drive a server you did not start: port 4173 or 5173 may be the user's.
+The script starts its own Vite server for this checkout on a free port and its own headless Chromium, which is muted, and stops both when it ends, also when it fails. Two checks can run side by side, in several worktrees, or in one checkout as long as they check different features: both write to `.verify/<feature>/`. A dev server of the same checkout does not disturb them, though `npm run e2e` refuses to start beside one. There is nothing to start first and nothing to tear down. Never drive a server you did not start: port 4173 or 5173 may be the user's.
 
 Dependencies come from `npm ci`, the browser once from `npx playwright install chromium`.
 

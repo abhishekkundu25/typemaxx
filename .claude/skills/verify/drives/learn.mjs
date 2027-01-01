@@ -11,6 +11,17 @@ export default {
     await expect(heading).toBeInViewport();
     await shot(page, "about");
 
+    // The rest of the bottom line leaves the page alone and opens elsewhere.
+    for (const [name, to] of [
+      ["feedback", /\/typemaxx\/issues\/new$/],
+      ["credits", /\/typemaxx#credits$/],
+      [/^v\d+\.\d+(\.[1-9]\d*)?$/, /\/typemaxx\/releases$/],
+    ]) {
+      const link = page.locator(".app-foot").getByRole("link", { name });
+      await expect(link).toHaveAttribute("href", to);
+      await expect(link).toHaveAttribute("target", "_blank");
+    }
+
     // Typing from down there brings the words back.
     await page.keyboard.type((await words(page)).slice(0, 2), { delay: 20 });
     await expect(page.locator(".stage-view")).toBeInViewport();
