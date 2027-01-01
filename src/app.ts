@@ -4,7 +4,7 @@ import { nextHidden, peeked } from "./core/ahead.ts";
 import { type CustomText, NO_CUSTOM, parseCustom, passage } from "./core/custom.ts";
 import { measure } from "./core/metrics.ts";
 import { FIRST_ROUND, nextGoal, nextRound, outcome, type Round, usualStarts } from "./core/push.ts";
-import type { Session } from "./core/session.ts";
+import { type Session, wordsReached } from "./core/session.ts";
 import { createDrill, createText, type Library } from "./core/text.ts";
 import type { Gram, RunRecord, TestText, WeakSpot } from "./core/types.ts";
 import {
@@ -533,7 +533,7 @@ export function startApp(root: HTMLElement): void {
     const result = measure(session);
     const push = done.pace === undefined ? undefined : outcome(result.wpm, done.pace);
     // A clock run has more words than anybody gets to.
-    const reached = Math.min(session.cursor.word + 1, session.words.length);
+    const reached = wordsReached(session.strokes);
     const ahead =
       done.hidden === undefined
         ? undefined

@@ -313,6 +313,23 @@ test("with a clock, only the words that were reached can have come back", async 
   expect((await saved(page, "history"))[0].ahead.peeked).toBeCloseTo(1 / 3);
 });
 
+test("a clock that ends in an earlier word still counts the words after it", async ({ page }) => {
+  await page.clock.install({ time: 0 });
+  await open(page, { mode: "time", seconds: 15, hide: 2 });
+  await page.clock.pauseAt(60_000);
+  const [first = ""] = (await words(page)).split(" ");
+  await page.keyboard.type(`${first.slice(0, -1)}# #`);
+  await page.keyboard.press("Backspace");
+  await page.keyboard.press("Backspace");
+  await page.clock.runFor(15_000);
+  await expect(screen(page)).toHaveAttribute("data-screen", "results");
+  await expect(page.locator(".results-follows")).toHaveText(
+    "2 of 2 words came back after a miss or a wait.",
+  );
+  // More than 1 would not be read back.
+  expect((await saved(page, "history"))[0].ahead.peeked).toBe(1);
+});
+
 test("passages with hidden letters are one exercise in quote and in ahead", async ({ page }) => {
   await open(page, { mode: "quote", quoteLength: "short", hide: 4, hidden: 6 });
   await expect(about(page)).toContainText("4 letters hidden");

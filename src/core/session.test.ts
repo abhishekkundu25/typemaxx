@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { createSession, type Session } from "./session.ts";
+import { createSession, type Session, wordsReached } from "./session.ts";
 
 /** Types a script one key per 100 ms. `<` erases a letter, `«` a word. */
 function play(session: Session, script: string, from = 0) {
@@ -212,4 +212,16 @@ test("a run can end while it is paused, and is over then", () => {
   expect(s.elapsed(0)).toBe(250);
   s.pause(9500);
   expect(s.phase).toBe("done");
+});
+
+test("the words reached are those with a key in them, also after going back", () => {
+  const reached = (script: string) => {
+    const s = createSession(["one", "two", "three"]);
+    play(s, script);
+    return wordsReached(s.strokes);
+  };
+  // After a space the next word has no key yet.
+  expect(["on", "one ", "one t", "onx <", "onx t<<", "one two three"].map(reached)).toEqual([
+    1, 1, 2, 1, 2, 3,
+  ]);
 });
