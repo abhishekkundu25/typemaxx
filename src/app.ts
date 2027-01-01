@@ -112,18 +112,29 @@ export function startApp(root: HTMLElement): void {
     // Asked once: a reload later must not undo what was chosen since.
     window.history.replaceState(null, "", location.pathname + location.hash);
   }
-  const model = createSavedStore("fettle:model", parseModel, mergeModel, onFull);
-  const history = createSavedStore("fettle:history", parseHistory, mergeHistory, onFull);
-  const custom = createSavedStore("fettle:custom", parseCustom);
-  const weeks = createSavedStore("fettle:weeks", parseWeeks, mergeWeeks);
+  const model = createSavedStore("fettle:model", parseModel, mergeModel, () => warn("the latest"));
+  const history = createSavedStore("fettle:history", parseHistory, mergeHistory, () =>
+    warn("the latest"),
+  );
+  const custom = createSavedStore("fettle:custom", parseCustom, undefined, (next, stored) =>
+    warn(parseCustom(stored).text === next.text ? "your place in your text" : "your text"),
+  );
+  const weeks = createSavedStore("fettle:weeks", parseWeeks, mergeWeeks, () => warn("the latest"));
 
-  /** The end of a run clears the notice line, so this waits until that is over. */
-  function onFull(): void {
-    queueMicrotask(() =>
-      say(
-        "This browser has no room left, so the latest is not saved. Export your data from the menu.",
-      ),
-    );
+  /** What to say of a change that found no room, until it is said. */
+  let waiting: string | undefined;
+  /** The last of these that was said. */
+  let warning: string | undefined;
+  /** Waits for the end of the step, because the end of a run clears the notice line. */
+  function warn(lost: string): void {
+    // A run is stored before the place in the text, and "the latest" is true of both.
+    if (waiting !== undefined) return;
+    waiting = `This browser has no room left, so ${lost} is not saved. Export your data from the menu.`;
+    queueMicrotask(() => {
+      warning = waiting;
+      waiting = undefined;
+      if (warning !== undefined) say(warning);
+    });
   }
 
   let screen: Screen = "test";
@@ -392,7 +403,10 @@ export function startApp(root: HTMLElement): void {
       if (mine === request) put(loaded, s, from);
     } catch {
       if (mine !== request) return;
-      say("That list could not be loaded, so this is common English. Restart to try again.");
+      // Nobody asked for this message, so it does not cover the warning that something is lost.
+      if (notice.textContent !== warning) {
+        say("That list could not be loaded, so this is common English. Restart to try again.");
+      }
       put(FALLBACK, s, from);
     }
   }
@@ -708,6 +722,10 @@ export function startApp(root: HTMLElement): void {
       settings.set(profile.settings);
       firstRound();
       begin(FROM_SETTINGS);
+      if (waiting !== undefined) {
+        waiting = "Imported, but this browser has no room left to save all of it. Keep the file.";
+        return;
+      }
       const { length } = profile.history;
       say(`Imported ${length} ${length === 1 ? "run" : "runs"}, weak spots and settings.`);
     });
