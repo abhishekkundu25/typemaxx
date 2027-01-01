@@ -5,6 +5,7 @@ import {
   applies,
   choose,
   closest,
+  elsewhere,
   modesFor,
   type Row,
   search,
@@ -105,6 +106,19 @@ test("each mode shows only the settings it reads", () => {
   expect(landing("60", inMode("words"))).toBeUndefined();
   expect(modesFor("seconds")).toBe("time");
   expect(modesFor("words")).toBe("time, words, adapt or push");
+});
+
+test.each([
+  ["hidden", "adapt", "time, words, quote, ahead or custom"],
+  ["hidden 3", "push", "time, words, quote, ahead or custom"],
+  ["auto", "push", "time, words, quote, ahead or custom"],
+  // Ahead mode cannot switch them off.
+  ["hidden off", "adapt", "time, words, quote or custom"],
+  ["60", "quote", "time"],
+  ["quote length", "adapt", "quote or ahead"],
+  ["zzz", "adapt", undefined],
+] as const)("%s, asked for in %s mode, is in %s", (query, mode, expected) => {
+  expect(elsewhere(query, { ...DEFAULTS, mode })).toBe(expected);
 });
 
 test("stepping goes round at both ends", () => {
