@@ -693,6 +693,67 @@ test("data goes out to a file, is erased after a second ask, and comes back", as
   expect(await runs()).toBe(1);
 });
 
+const notice = (page: Page) => page.locator(".app-notice");
+const stored = (page: Page) =>
+  page.evaluate(() =>
+    Object.fromEntries(Object.entries(localStorage).filter(([key]) => key.startsWith("fettle:"))),
+  );
+async function importFile(page: Page, file: string | object) {
+  const choosing = page.waitForEvent("filechooser");
+  await wish(page, "import");
+  await (await choosing).setFiles({
+    name: "typemaxx.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(typeof file === "string" ? file : JSON.stringify(file)),
+  });
+}
+const sample = async (version: string): Promise<string> =>
+  JSON.parse(await readFile(new URL(`../saved/${version}.json`, import.meta.url), "utf8")).file;
+
+/** What somebody has who has been here for a while. */
+const WEEKS = [{ when: 1_700_000_000_000, over: { th: 142 } }];
+const OWN = { text: "One two three four. ".repeat(10).trim(), at: 4 };
+async function openWithData(page: Page) {
+  await store(page, "history", FAST);
+  await store(page, "model", slowAtTh());
+  await store(page, "weeks", WEEKS);
+  await store(page, "custom", OWN);
+  await open(page);
+}
+
+test("a file with a part missing or damaged changes nothing and says so", async ({ page }) => {
+  await openWithData(page);
+  const before = await stored(page);
+  const whole = JSON.parse(await sample("v0.10.2"));
+  for (const file of [
+    { app: "typemaxx", version: 1 },
+    { app: "typemaxx", version: 1, history: { a: 1 }, model: 5, settings: {} },
+    { ...whole, history: [...whole.history, { ...whole.history[0], wpm: null }] },
+    { ...whole, weeks: null },
+  ]) {
+    await importFile(page, file);
+    await expect(notice(page)).toHaveText(
+      "That file is not a typemaxx export, or a part of it is missing or cannot be read. Nothing was changed.",
+    );
+    expect(await stored(page)).toEqual(before);
+    // A reload takes the notice away before the next file.
+    await page.reload();
+    await expect(page.locator(".stage-line").first()).toBeVisible();
+    expect(await stored(page)).toEqual(before);
+  }
+});
+
+test("a file from before there were weeks and own texts leaves those alone", async ({ page }) => {
+  await openWithData(page);
+  await importFile(page, await sample("v0.2"));
+  await expect(notice(page)).toHaveText("Imported 4 runs, weak spots and settings.");
+  await page.reload();
+  const after = await stored(page);
+  expect(JSON.parse(after["fettle:history"] ?? "")).toHaveLength(4);
+  expect(JSON.parse(after["fettle:weeks"] ?? "")).toEqual(WEEKS);
+  expect(JSON.parse(after["fettle:custom"] ?? "")).toEqual(OWN);
+});
+
 test("a run that finds no room is not lost in silence", async ({ page }) => {
   await open(page);
   await page.evaluate(() => {

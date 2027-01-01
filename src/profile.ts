@@ -22,6 +22,9 @@ export interface Profile {
   readonly weeks: readonly Week[];
 }
 
+/** What a file brings. The parts that its version did not export yet are absent. */
+export type Imported = Omit<Profile, "custom" | "weeks"> & Partial<Profile>;
+
 /** Years of daily practice. About 2.2 MB, and browsers give a site 5 MB of localStorage. */
 const KEPT = 10_000;
 
@@ -84,23 +87,40 @@ export const mergeHistory = mergeGrown<RunRecord>(KEPT);
 export const exportProfile = (profile: Profile): string =>
   JSON.stringify({ app: "typemaxx", version: 1, ...profile });
 
-/** Undefined when the text is not an export of ours. Files from when the site was fettle are. */
-export function importProfile(text: string): Profile | undefined {
+/** In any order of names. */
+const same = (a: unknown, b: unknown): boolean => {
+  if (!isRecord(a) || !isRecord(b)) return a === b;
+  const names = Object.keys(a);
+  return (
+    Array.isArray(a) === Array.isArray(b) &&
+    names.length === Object.keys(b).length &&
+    names.every((name) => same(a[name], b[name]))
+  );
+};
+
+/**
+ * Undefined when the text is not an export of ours, or not one that can be read to the last entry:
+ * an import replaces what the typist has, so nothing may be dropped on the way. Only settings that
+ * are unknown fall back. Files from when the site was fettle are ours.
+ */
+export function importProfile(text: string): Imported | undefined {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch {
     return undefined;
   }
-  if (!isRecord(raw) || raw.version !== 1) return undefined;
-  if (raw.app !== "typemaxx" && raw.app !== "fettle") return undefined;
-  return {
-    settings: parseSettings(raw.settings),
-    model: parseModel(raw.model),
-    history: parseHistory(raw.history),
+  if (!isRecord(raw)) return undefined;
+  const { app, version, settings, ...parts } = raw;
+  if (version !== 1 || (app !== "typemaxx" && app !== "fettle")) return undefined;
+  if (!isRecord(settings) || Array.isArray(settings)) return undefined;
+  const read = {
+    model: parseModel(parts.model),
+    history: parseHistory(parts.history),
     // Absent from files made before version 0.3.
-    custom: parseCustom(raw.custom),
+    ...("custom" in parts && { custom: parseCustom(parts.custom) }),
     // Absent from files made before version 0.7.
-    weeks: parseWeeks(raw.weeks),
+    ...("weeks" in parts && { weeks: parseWeeks(parts.weeks) }),
   };
+  return same(read, parts) ? { settings: parseSettings(settings), ...read } : undefined;
 }

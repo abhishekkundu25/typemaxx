@@ -696,11 +696,15 @@ export function startApp(root: HTMLElement): void {
     const picker = h("input", { type: "file", accept: ".json,application/json" });
     picker.addEventListener("change", async () => {
       const profile = importProfile((await picker.files?.[0]?.text()) ?? "");
-      if (!profile) return say("That file is not a typemaxx export. Nothing was changed.");
+      if (!profile) {
+        return say(
+          "That file is not a typemaxx export, or a part of it is missing or cannot be read. Nothing was changed.",
+        );
+      }
       model.set(profile.model);
       history.set(profile.history);
-      custom.set(profile.custom);
-      weeks.set(profile.weeks);
+      if (profile.custom) custom.set(profile.custom);
+      if (profile.weeks) weeks.set(profile.weeks);
       settings.set(profile.settings);
       firstRound();
       begin(FROM_SETTINGS);
